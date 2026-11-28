@@ -1,0 +1,144 @@
+{
+  "id": "f19-giro-diesis",
+  "title": "Il circolo delle quinte: i diesis",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Parti da {C} (nessuna alterazione) e sali di una **quinta giusta**: arrivi a {G}, che ha un diesis. Un'altra quinta: {D}, due diesis. Poi {A} (3), {E} (4), {B} (5), {F#} (6), {C#} (7).\n\nOgni passo aggiunge un diesis, e il diesis nuovo è sempre il **7° grado** della nuova tonalità: in {G} è {F#}, in {D} arriva {C#}, in {A} arriva {G#}.\n\nL'ordine dei diesis è: {F#} {C#} {G#} {D#} {A#} {E#} {B#}.\n\nSulla chitarra salire di quinta è facile: corda più acuta vicina, due tasti avanti."
+    },
+    {
+      "type": "fretboard",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3,
+          "note": "C"
+        },
+        {
+          "s": 4,
+          "f": 5,
+          "note": "G"
+        },
+        {
+          "s": 3,
+          "f": 7,
+          "note": "D"
+        },
+        {
+          "s": 2,
+          "f": 10,
+          "note": "A"
+        },
+        {
+          "s": 1,
+          "f": 12,
+          "note": "E"
+        }
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "labels": "note",
+      "colors": "none",
+      "caption": "{C} → {G} → {D} → {A} → {E}: ogni nota è una quinta sopra la precedente.",
+      "play": {
+        "positions": [
+          {
+            "s": 5,
+            "f": 3
+          },
+          {
+            "s": 4,
+            "f": 5
+          },
+          {
+            "s": 3,
+            "f": 7
+          },
+          {
+            "s": 2,
+            "f": 10
+          },
+          {
+            "s": 1,
+            "f": 12
+          }
+        ],
+        "mode": "seq"
+      },
+      "playLabel": "Ascolta le quinte"
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Hey Joe",
+          "artist": "The Jimi Hendrix Experience",
+          "listen": "Il giro di accordi {C}, {G}, {D}, {A}, {E}: ogni accordo è una quinta sopra il precedente."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quale tonalità maggiore ha 3 diesis?",
+      "options": [
+        "{D}",
+        "{A}",
+        "{E}"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "signature",
+          "root": "A",
+          "count": 3,
+          "answerCheck": false
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Una quinta sopra {D} c'è…",
+      "options": [
+        "{G}",
+        "{A}",
+        "{E}"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "circle",
+          "root": "D",
+          "steps": 1,
+          "is": "A"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Che diesis aggiunge {E} maggiore rispetto ad {A} maggiore?",
+      "options": [
+        "{D#}",
+        "{G#}",
+        "{A#}"
+      ],
+      "answer": 0,
+      "explain": "È il 7° grado di {E}.",
+      "check": [
+        {
+          "kind": "newSharp",
+          "from": "A",
+          "to": "E",
+          "is": "D#"
+        }
+      ]
+    }
+  ]
+}

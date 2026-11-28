@@ -1,0 +1,204 @@
+{
+  "id": "o06-brani-riferimento",
+  "title": "Brani di riferimento per gli intervalli",
+  "minutes": 4,
+  "requires": [
+    "f15-ottava-tritono"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Un trucco usato da tanti musicisti: legare ogni intervallo all'**inizio di una melodia famosa**. Quando senti un intervallo, chiediti: «a quale inizio somiglia?».\n\nScegli i tuoi riferimenti tra quelli qui sotto, o trovane di tuoi: funzionano meglio le melodie che conosci da sempre.\n\nCanta l'inizio della melodia, poi premi il pulsante e confronta."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Seconda minore",
+          "play": {
+            "root": "C3",
+            "interval": "b2"
+          }
+        },
+        {
+          "label": "Seconda maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "2"
+          }
+        },
+        {
+          "label": "Terza minore",
+          "play": {
+            "root": "C3",
+            "interval": "b3"
+          }
+        },
+        {
+          "label": "Terza maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "3"
+          }
+        },
+        {
+          "label": "Quarta giusta",
+          "play": {
+            "root": "C3",
+            "interval": "4"
+          }
+        },
+        {
+          "label": "Tritono",
+          "play": {
+            "root": "C3",
+            "interval": "#4"
+          }
+        },
+        {
+          "label": "Quinta giusta",
+          "play": {
+            "root": "C3",
+            "interval": "5"
+          }
+        },
+        {
+          "label": "Sesta maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "6"
+          }
+        },
+        {
+          "label": "Settima minore",
+          "play": {
+            "root": "C3",
+            "interval": "b7"
+          }
+        },
+        {
+          "label": "Ottava",
+          "play": {
+            "root": "C3",
+            "interval": "8"
+          }
+        }
+      ],
+      "caption": "Tutti gli intervalli salgono da {C}."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Lo squalo (tema del film)",
+          "artist": "John Williams",
+          "listen": "Seconda minore."
+        },
+        {
+          "title": "Tanti auguri a te",
+          "artist": "tradizionale",
+          "listen": "Seconda maggiore (dopo le due note uguali)."
+        },
+        {
+          "title": "Greensleeves",
+          "artist": "tradizionale",
+          "listen": "Terza minore che sale."
+        },
+        {
+          "title": "Hey Jude",
+          "artist": "The Beatles",
+          "listen": "Terza minore che scende."
+        },
+        {
+          "title": "When the Saints Go Marching In",
+          "artist": "tradizionale",
+          "listen": "Terza maggiore."
+        },
+        {
+          "title": "Marcia nuziale (dal Lohengrin)",
+          "artist": "Richard Wagner",
+          "listen": "Quarta giusta."
+        },
+        {
+          "title": "I Simpson (sigla)",
+          "artist": "Danny Elfman",
+          "listen": "Tritono: le prime due note."
+        },
+        {
+          "title": "Star Wars (tema principale)",
+          "artist": "John Williams",
+          "listen": "Quinta giusta: il primo grande salto."
+        },
+        {
+          "title": "My Bonnie Lies Over the Ocean",
+          "artist": "tradizionale",
+          "listen": "Sesta maggiore."
+        },
+        {
+          "title": "Somewhere (da West Side Story)",
+          "artist": "Leonard Bernstein",
+          "listen": "Settima minore."
+        },
+        {
+          "title": "Over the Rainbow (dal Mago di Oz)",
+          "artist": "Harold Arlen",
+          "listen": "Ottava: le prime due note."
+        }
+      ],
+      "title": "Inizi da ricordare"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Che intervallo senti?",
+      "play": {
+        "root": "C3",
+        "interval": "8"
+      },
+      "ask": "interval",
+      "options": [
+        "quinta giusta",
+        "ottava",
+        "tritono"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q2",
+      "type": "listen",
+      "prompt": "Che intervallo senti?",
+      "play": {
+        "root": "D3",
+        "interval": "#4"
+      },
+      "ask": "interval",
+      "options": [
+        "quarta giusta",
+        "tritono",
+        "quinta giusta"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q3",
+      "type": "listen",
+      "prompt": "Che intervallo senti?",
+      "play": {
+        "root": "G2",
+        "interval": "6"
+      },
+      "ask": "interval",
+      "options": [
+        "sesta maggiore",
+        "settima minore",
+        "terza maggiore"
+      ],
+      "answer": 0,
+      "transpose": true
+    }
+  ]
+}

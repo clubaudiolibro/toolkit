@@ -1,0 +1,95 @@
+{
+  "id": "f03-diesis-bemolle",
+  "title": "Diesis e bemolle",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Le note tra due naturali hanno **due nomi**.\n\n- **Diesis** (#) alza di un semitono: {F#} è un tasto sopra {F}.\n- **Bemolle** (b) abbassa di un semitono: {Gb} è un tasto sotto {G}.\n\n{F#} e {Gb} sono lo stesso tasto e lo stesso suono: due nomi per una nota. Si dicono **enarmoniche**.\n\nQuale nome si usa? Dipende dalla tonalità: lo vedrai con le scale. Per ora ricorda che il suono non cambia.\n\nAttenzione ai due punti senza note in mezzo: un semitono sopra {E} c'è già {F}, un semitono sopra {B} c'è {C}."
+    },
+    {
+      "type": "fretboard",
+      "positions": [
+        {
+          "s": 6,
+          "f": 1,
+          "note": "F"
+        },
+        {
+          "s": 6,
+          "f": 2,
+          "note": "F#",
+          "label": "{F#}"
+        },
+        {
+          "s": 6,
+          "f": 3,
+          "note": "G"
+        }
+      ],
+      "frets": [
+        0,
+        5
+      ],
+      "colors": "none",
+      "caption": "Sulla 6ª corda il tasto 2 si chiama {F#} (da {F} sali) oppure {Gb} (da {G} scendi)."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Un altro nome di {A#} è…",
+      "options": [
+        "{Ab}",
+        "{Bb}",
+        "{B}"
+      ],
+      "answer": 1,
+      "explain": "{A#} è un semitono sopra {A}, {Bb} un semitono sotto {B}: è lo stesso tasto.",
+      "check": [
+        {
+          "kind": "enharmonic",
+          "a": "A#",
+          "b": "Bb"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Un semitono sopra {E} c'è…",
+      "options": [
+        "{F}",
+        "{F#}",
+        "{Eb}"
+      ],
+      "answer": 0,
+      "explain": "Tra {E} e {F} non ci sono altre note.",
+      "check": [
+        {
+          "kind": "transpose",
+          "root": "E",
+          "interval": "b2",
+          "is": "F"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "tap",
+      "prompt": "Sulla corda di {D}, tocca {Eb}.",
+      "target": {
+        "note": "Eb"
+      },
+      "strings": [
+        4
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "explain": "{Eb} è un semitono sotto {E}: tasto 1, lo stesso di {D#}."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "paths": [
+    {
+      "id": "fondamenti",
+      "title": "Fondamenti",
+      "description": "Toni e semitoni, scala maggiore, intervalli, tonalità e circolo delle quinte.",
+      "lessons": [
+        "fondamenti/f01-cromatica-semitono.json",
+        "fondamenti/f02-tono-mi-fa-si-do.json",
+        "fondamenti/f03-diesis-bemolle.json",
+        "fondamenti/f04-formula-maggiore.json",
+        "fondamenti/f05-do-maggiore-corda.json",
+        "fondamenti/f06-sol-maggiore.json",
+        "fondamenti/f07-re-la-mi-fa.json",
+        "fondamenti/f08-scala-in-posizione.json",
+        "fondamenti/f09-contare-gradi.json",
+        "fondamenti/f10-seconde.json",
+        "fondamenti/f11-terze.json",
+        "fondamenti/f12-quarta-quinta.json",
+        "fondamenti/f13-seste.json",
+        "fondamenti/f14-settime.json",
+        "fondamenti/f15-ottava-tritono.json",
+        "fondamenti/f16-forme-intervalli.json",
+        "fondamenti/f17-tonalita.json",
+        "fondamenti/f18-alterazioni-chiave.json",
+        "fondamenti/f19-giro-diesis.json",
+        "fondamenti/f20-giro-bemolli.json",
+        "fondamenti/f21-relative-minore.json",
+        "fondamenti/f22-trovare-tonalita.json"
+      ]
+    },
+    {
+      "id": "orecchio",
+      "title": "Orecchio",
+      "description": "Riconoscere a orecchio direzione, intervalli e accordi.",
+      "lessons": [
+        "orecchio/o01-sale-scende.json",
+        "orecchio/o02-semitono-tono.json",
+        "orecchio/o03-terze.json",
+        "orecchio/o04-quarta-quinta.json",
+        "orecchio/o05-accordo-maggiore-minore.json",
+        "orecchio/o06-brani-riferimento.json"
+      ]
+    },
+    {
+      "id": "accordi",
+      "title": "Accordi e armonia",
+      "description": "Come nascono gli accordi e come si muovono in una tonalità.",
+      "lessons": []
+    },
+    {
+      "id": "improvvisazione",
+      "title": "Improvvisazione",
+      "description": "Usare scale e arpeggi per suonare sopra un giro di accordi.",
+      "lessons": []
+    }
+  ]
+}

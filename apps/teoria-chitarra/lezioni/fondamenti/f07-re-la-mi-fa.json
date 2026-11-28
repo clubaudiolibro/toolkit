@@ -1,0 +1,99 @@
+{
+  "id": "f07-re-la-mi-fa",
+  "title": "Le scale di {D}, {A}, {E} e {F}",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Con la stessa formula costruisci qualsiasi scala maggiore. Ecco quattro tonalità comode sulla chitarra:\n\n- {D} maggiore: {D} {E} {F#} {G} {A} {B} {C#} – due diesis\n- {A} maggiore: {A} {B} {C#} {D} {E} {F#} {G#} – tre diesis\n- {E} maggiore: {E} {F#} {G#} {A} {B} {C#} {D#} – quattro diesis\n- {F} maggiore: {F} {G} {A} {Bb} {C} {D} {E} – un bemolle\n\nGuarda {F}: dopo {A} la formula vuole un semitono. Il tasto dopo {A} potrebbe chiamarsi {A#}, ma la lettera A è già usata. Quindi è **{Bb}**: in {F} maggiore c'è {Bb}, mai {A#}."
+    },
+    {
+      "type": "fretboard",
+      "root": "F",
+      "scale": "major",
+      "strings": [
+        6
+      ],
+      "frets": [
+        1,
+        13
+      ],
+      "labels": "note",
+      "toggle": true,
+      "caption": "{F} maggiore sulla 6ª corda: il 4° grado è {Bb}.",
+      "play": {
+        "root": "F2",
+        "scale": "major"
+      },
+      "playLabel": "Ascolta {F} maggiore"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "In {F} maggiore il 4° grado si chiama…",
+      "options": [
+        "{A#}",
+        "{Bb}",
+        "{B}"
+      ],
+      "answer": 1,
+      "explain": "Ogni lettera una volta sola: dopo {A} viene una B, quindi {Bb}.",
+      "check": [
+        {
+          "kind": "degree",
+          "root": "F",
+          "scale": "major",
+          "degree": 4,
+          "is": "Bb"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Quanti diesis ha {A} maggiore?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "{F#}, {C#} e {G#}.",
+      "check": [
+        {
+          "kind": "signature",
+          "root": "A",
+          "count": 3,
+          "notes": [
+            "F#",
+            "C#",
+            "G#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Qual è il 7° grado di {E} maggiore?",
+      "options": [
+        "{D}",
+        "{D#}",
+        "{Eb}"
+      ],
+      "answer": 1,
+      "explain": "Il 7° grado è un semitono sotto la tonica: sotto {E} c'è {D#} (la lettera D, alzata).",
+      "check": [
+        {
+          "kind": "degree",
+          "root": "E",
+          "scale": "major",
+          "degree": 7,
+          "is": "D#"
+        }
+      ]
+    }
+  ]
+}

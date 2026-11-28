@@ -1,0 +1,107 @@
+{
+  "id": "f21-relative-minore",
+  "title": "Le relative e la minore naturale",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Prendi le note di {C} maggiore e parti da {A}: {A} {B} {C} {D} {E} {F} {G}. Stesse note, un'altra casa. È la scala di **{A} minore naturale**.\n\n{C} maggiore e {A} minore sono **relative**: hanno le stesse alterazioni in chiave. La relativa minore sta sul **6° grado** della maggiore, cioè una terza minore sotto: tre tasti indietro.\n\nLa formula della minore naturale è T – S – T – T – S – T – T. Rispetto alla maggiore con la stessa tonica ha **terza, sesta e settima abbassate**: 1 2 b3 4 5 b6 b7.\n\nIn parte la conosci già: la pentatonica minore è la minore naturale senza il 2° e il 6° grado."
+    },
+    {
+      "type": "fretboard",
+      "root": "A",
+      "scale": "minor",
+      "frets": [
+        4,
+        8
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{A} minore naturale tra il tasto 4 e l'8: dentro c'è la forma della pentatonica che conosci, più due note.",
+      "play": {
+        "root": "A2",
+        "scale": "minor"
+      },
+      "playLabel": "Ascolta"
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Stand by Me",
+          "artist": "Ben E. King",
+          "listen": "Il giro {A}, {F#}m, {D}, {E}: {F#}m è la relativa minore di {A} maggiore."
+        },
+        {
+          "title": "Let It Be",
+          "artist": "The Beatles",
+          "listen": "Il giro {C}, {G}, {A}m, {F}: {A}m è la relativa minore di {C} maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Qual è la relativa minore di {G} maggiore?",
+      "options": [
+        "{E} minore",
+        "{D} minore",
+        "{B} minore"
+      ],
+      "answer": 0,
+      "explain": "Il 6° grado di {G} maggiore è {E}.",
+      "check": [
+        {
+          "kind": "relativeMinor",
+          "root": "G",
+          "is": "E"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Quante alterazioni ha {A} minore naturale?",
+      "options": [
+        "nessuna",
+        "una ({F#})",
+        "una ({Bb})"
+      ],
+      "answer": 0,
+      "explain": "Stesse note di {C} maggiore.",
+      "check": [
+        {
+          "kind": "signature",
+          "root": "A",
+          "mode": "minor",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Rispetto alla maggiore con la stessa tonica, la minore naturale abbassa…",
+      "options": [
+        "terza, sesta e settima",
+        "solo la terza",
+        "seconda e quinta"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "formulaDiff",
+          "a": "major",
+          "b": "minor",
+          "is": [
+            3,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

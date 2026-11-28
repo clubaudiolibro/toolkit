@@ -1,0 +1,28 @@
+# Teoria Chitarra — verifica automatica di teoria, regole e lezioni.
+# Ricalcola scale, intervalli e note del manico e controlla ogni file in apps/teoria-chitarra/lezioni/.
+name: Teoria Chitarra — verifica lezioni
+
+on:
+  pull_request:
+    paths:
+      - 'apps/teoria-chitarra/**'
+      - '.github/workflows/teoria-chitarra.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/teoria-chitarra/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verifica
+        run: node apps/teoria-chitarra/test/verifica.mjs --brani

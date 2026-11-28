@@ -1,0 +1,115 @@
+{
+  "id": "o04-quarta-quinta",
+  "title": "Quarta e quinta a orecchio",
+  "minutes": 3,
+  "requires": [
+    "f12-quarta-quinta"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Quarta e quinta giuste suonano **vuote e stabili**: non hanno il colore maggiore o minore delle terze.\n\nPer distinguerle:\n\n- la **quarta** sembra aprire una porta, ha un piccolo slancio;\n- la **quinta** è più larga e solida: è il suono del power chord.\n\nAscolta, poi suonale tu: tonica sulla 6ª corda, quarta sulla corda vicina allo stesso tasto, quinta due tasti avanti."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Quarta giusta",
+          "play": {
+            "root": "A2",
+            "interval": "4"
+          }
+        },
+        {
+          "label": "Quinta giusta",
+          "play": {
+            "root": "A2",
+            "interval": "5"
+          }
+        },
+        {
+          "label": "Quarta (insieme)",
+          "play": {
+            "root": "A2",
+            "interval": "4",
+            "mode": "harmonic"
+          }
+        },
+        {
+          "label": "Quinta (insieme)",
+          "play": {
+            "root": "A2",
+            "interval": "5",
+            "mode": "harmonic"
+          }
+        }
+      ]
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Marcia nuziale (dal Lohengrin)",
+          "artist": "Richard Wagner",
+          "listen": "Le prime due note: quarta giusta che sale."
+        },
+        {
+          "title": "Star Wars (tema principale)",
+          "artist": "John Williams",
+          "listen": "Il primo grande salto: quinta giusta che sale."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Quarta o quinta?",
+      "play": {
+        "root": "C3",
+        "interval": "4"
+      },
+      "ask": "interval",
+      "options": [
+        "quarta giusta",
+        "quinta giusta"
+      ],
+      "answer": 0,
+      "transpose": true
+    },
+    {
+      "id": "q2",
+      "type": "listen",
+      "prompt": "Quarta o quinta?",
+      "play": {
+        "root": "A2",
+        "interval": "5"
+      },
+      "ask": "interval",
+      "options": [
+        "quarta giusta",
+        "quinta giusta"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q3",
+      "type": "listen",
+      "prompt": "Quarta o quinta? (le note suonano insieme)",
+      "play": {
+        "root": "E3",
+        "interval": "5",
+        "mode": "harmonic"
+      },
+      "ask": "interval",
+      "options": [
+        "quarta giusta",
+        "quinta giusta"
+      ],
+      "answer": 1,
+      "transpose": true
+    }
+  ]
+}

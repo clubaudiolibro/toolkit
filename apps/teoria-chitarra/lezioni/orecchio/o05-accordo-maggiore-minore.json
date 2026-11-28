@@ -1,0 +1,182 @@
+{
+  "id": "o05-accordo-maggiore-minore",
+  "title": "Accordo maggiore e minore",
+  "minutes": 4,
+  "requires": [
+    "f11-terze"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Un accordo maggiore e quello minore con la stessa tonica hanno **due note su tre uguali**: la tonica e la quinta. Cambia solo la **terza**: maggiore nel primo, minore nel secondo.\n\nBasta un semitono per cambiare tutto il colore.\n\nLo sai già con le dita: da {E} a {E}m sollevi un solo dito, quello sulla corda di {G}. La terza {G#} diventa {G}."
+    },
+    {
+      "type": "fretboard",
+      "root": "E",
+      "positions": [
+        {
+          "s": 6,
+          "f": 0
+        },
+        {
+          "s": 5,
+          "f": 2
+        },
+        {
+          "s": 4,
+          "f": 2
+        },
+        {
+          "s": 3,
+          "f": 1,
+          "note": "G#"
+        },
+        {
+          "s": 2,
+          "f": 0
+        },
+        {
+          "s": 1,
+          "f": 0
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "interval",
+      "toggle": true,
+      "caption": "{E}: la terza maggiore {G#} è sulla corda di {G}, tasto 1.",
+      "play": {
+        "root": "E2",
+        "chord": "maj",
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta {E}"
+    },
+    {
+      "type": "fretboard",
+      "root": "E",
+      "positions": [
+        {
+          "s": 6,
+          "f": 0
+        },
+        {
+          "s": 5,
+          "f": 2
+        },
+        {
+          "s": 4,
+          "f": 2
+        },
+        {
+          "s": 3,
+          "f": 0,
+          "note": "G"
+        },
+        {
+          "s": 2,
+          "f": 0
+        },
+        {
+          "s": 1,
+          "f": 0
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "interval",
+      "toggle": true,
+      "caption": "{E}m: la corda di {G} a vuoto dà la terza minore {G}.",
+      "play": {
+        "root": "E2",
+        "chord": "min",
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta {E}m"
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "{E} insieme",
+          "play": {
+            "root": "E2",
+            "chord": "maj",
+            "mode": "block"
+          }
+        },
+        {
+          "label": "{E}m insieme",
+          "play": {
+            "root": "E2",
+            "chord": "min",
+            "mode": "block"
+          }
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Accordo maggiore o minore?",
+      "play": {
+        "root": "A2",
+        "chord": "maj",
+        "mode": "block"
+      },
+      "ask": "quality",
+      "options": [
+        "maggiore",
+        "minore"
+      ],
+      "answer": 0,
+      "transpose": true
+    },
+    {
+      "id": "q2",
+      "type": "listen",
+      "prompt": "Accordo maggiore o minore? (arpeggiato)",
+      "play": {
+        "root": "D3",
+        "chord": "min",
+        "mode": "arp"
+      },
+      "ask": "quality",
+      "options": [
+        "maggiore",
+        "minore"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Che cosa cambia tra {A} e {A}m?",
+      "options": [
+        "la terza: {C#} diventa {C}",
+        "la quinta: {E} diventa {Eb}",
+        "la tonica"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "chordDiff",
+          "root": "A",
+          "a": "maj",
+          "b": "min",
+          "is": [
+            "C#",
+            "C"
+          ]
+        }
+      ]
+    }
+  ]
+}

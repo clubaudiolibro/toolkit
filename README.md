@@ -8,6 +8,7 @@ Web app statica (PWA installabile) che raccoglie:
 - **TabShelf** — `apps/tabshelf/` (libreria di tablature con tag e filtri: si carica dal PC, si studia dal tablet; dati e file su Supabase. Guida completa più sotto)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
 - **FilmShelf** — `apps/filmshelf/` (film visti e watchlist con ricerca su TMDB, pensato per il telefono; dati su Supabase. Vedi «FilmShelf» più sotto)
+- **Teoria Chitarra** — `apps/teoria-chitarra/` (teoria musicale applicata alla chitarra: lezioni brevi, manico interattivo, ascolto e ripassi; progressi su Supabase. Vedi «Teoria Chitarra» più sotto)
 - `apps/tablature/` — contiene solo il reindirizzamento a TabShelf della vecchia *Guitar Tab Library* (vedi «Vecchia Guitar Tab Library»)
 
 Nessun build step e nessun framework: HTML, CSS e JavaScript (moduli ES) con percorsi relativi.
@@ -325,3 +326,19 @@ Stile comune della Toolbox (vedi «Stile e tema»), accento della categoria Film
   mai Supabase né TMDB). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file,
   aggiornando l'elenco `CORE`.
 - `APP_VERSION` in `apps/filmshelf/js/config.js` va tenuta uguale alla versione di `filmshelf` in `assets/js/apps.js`.
+
+## Teoria Chitarra
+
+Teoria musicale applicata alla chitarra (sezione Chitarra), pensata per tablet e telefono anche con la chitarra in mano. Separata da TabShelf: dati e codice distinti.
+
+- **Schermate:** Oggi (lezioni nuove della settimana «X di 3» e ripassi in scadenza), Percorsi, Manico (strumento libero: 12 toniche, scale maggiore, minore naturale, pentatoniche, blues; accordi maggiore, minore, maj7, 7, m7; etichette nota / intervallo / grado / nessuna), Progresso (solo la percentuale per percorso), Lezione, Ripasso.
+- **Contenuti come dati:** `apps/teoria-chitarra/lezioni/` (un JSON per lezione + `manifest.json`). Il formato è spiegato in [`docs/teoria-formato-lezioni.md`](docs/teoria-formato-lezioni.md): per aggiungere lezioni si creano solo nuovi file.
+- **Regole** in un unico file, `apps/teoria-chitarra/js/config.js`: quota settimanale (3, da lunedì a domenica, non si accumula), sblocco dei percorsi (Accordi al 35% di Fondamenti; Improvvisazione al 50% di Fondamenti e 25% di Accordi; uno sblocco resta), scatole del ripasso (1, 3, 7, 21, 60, 120 giorni), 10 ripassi per sessione. Niente contatori di giorni consecutivi né notifiche.
+- **Teoria calcolata:** `js/theory.js` calcola note, intervalli, scale, accordi e alterazioni (diesis o bemolle secondo la tonalità). `node apps/teoria-chitarra/test/verifica.mjs` controlla la teoria, le regole e ogni lezione (le risposte con `check` vengono ricalcolate); gira anche su GitHub (`.github/workflows/teoria-chitarra.yml`). Con `--brani` stampa l'elenco dei brani citati.
+- **Manico:** SVG (`js/fretboard.js`), destrimano, accordatura standard, 15 tasti; orizzontale su tablet e PC, verticale sul telefono. **Audio:** Web Audio API, corda pizzicata Karplus-Strong (`js/audio.js`), nessun file audio.
+- **Notazione:** pulsante «C / Do» in alto (anglosassone di default); i testi usano segnaposto come `{Bb}`. La scelta è salvata con i progressi.
+- **Database:** `supabase/teoria-chitarra.sql` (una volta sola nel SQL Editor; rilanciabile). Tabelle `teoria_lezioni`, `teoria_schede`, `teoria_impostazioni` con RLS (ognuno vede e scrive solo le proprie righe), nessun accesso per `anon`. Versione dello schema in `teoria_schema_version()` e in `SCHEMA_VERSION` di `js/config.js` (attuale: 1). Se il database non è pronto l'app lo dice e tiene i progressi sul dispositivo.
+- **Sincronizzazione** (`js/store.js`): ogni modifica va prima nel browser (`localStorage`, chiave `teoria.v1.<id utente>`) e poi su Supabase (subito, al ritorno della rete, quando l'app torna in primo piano e ogni minuto). Se Supabase non risponde l'app resta utilizzabile e invia dopo; tra due dispositivi vince la modifica più recente, una lezione completata resta completata.
+- **Schermo acceso** durante lezioni, ripassi e Manico (Screen Wake Lock, `js/wakelock.js`).
+- **Installazione (PWA):** `manifest.json` + `service-worker.js` (cache `teoria-app-*`, prima la rete; non tocca mai Supabase). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file del codice (le lezioni no: vengono salvate al primo caricamento).
+- `APP_VERSION` in `apps/teoria-chitarra/js/config.js` va tenuta uguale alla versione di `teoria-chitarra` in `assets/js/apps.js`.

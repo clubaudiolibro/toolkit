@@ -1,0 +1,123 @@
+{
+  "id": "f13-seste",
+  "title": "Sesta maggiore e minore",
+  "minutes": 3,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "- **sesta maggiore** (6M): 9 semitoni. Es. {C}–{A}.\n- **sesta minore** (6m): 8 semitoni. Es. {C}–{Ab}.\n\nUn trucco per trovarle: la sesta è un'**ottava meno una terza**.\n\nSesta maggiore = 12 – 3 (terza minore) = 9 semitoni. Sesta minore = 12 – 4 (terza maggiore) = 8 semitoni.\n\nPer questo {A} è una sesta maggiore sopra {C}, e {C} è una terza minore sopra {A}: sono due facce della stessa coppia di note."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 11,
+          "note": "Ab"
+        },
+        {
+          "s": 5,
+          "f": 12
+        }
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "labels": "interval",
+      "toggle": true,
+      "caption": "Da {C} (tasto 3 della corda di {A}): {Ab} è la sesta minore, {A} la sesta maggiore."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Sesta maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "6"
+          }
+        },
+        {
+          "label": "Sesta minore",
+          "play": {
+            "root": "C3",
+            "interval": "b6"
+          }
+        }
+      ]
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "My Bonnie Lies Over the Ocean",
+          "artist": "tradizionale",
+          "listen": "Le prime due note salgono di una sesta maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "{C}–{A} è una…",
+      "options": [
+        "sesta minore",
+        "sesta maggiore",
+        "quinta giusta"
+      ],
+      "answer": 1,
+      "explain": "9 semitoni: sesta maggiore.",
+      "check": [
+        {
+          "kind": "interval",
+          "from": "C",
+          "to": "A",
+          "is": "6"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Quanti semitoni ha una sesta minore?",
+      "options": [
+        "8",
+        "9",
+        "10"
+      ],
+      "answer": 0,
+      "explain": "Ottava (12) meno terza maggiore (4).",
+      "check": [
+        {
+          "kind": "semitonesOf",
+          "interval": "b6",
+          "is": 8
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "listen",
+      "prompt": "Che intervallo senti?",
+      "play": {
+        "root": "D3",
+        "interval": "6"
+      },
+      "ask": "interval",
+      "options": [
+        "sesta minore",
+        "sesta maggiore"
+      ],
+      "answer": 1,
+      "transpose": true
+    }
+  ]
+}

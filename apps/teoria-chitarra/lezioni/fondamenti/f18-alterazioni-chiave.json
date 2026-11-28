@@ -1,0 +1,79 @@
+{
+  "id": "f18-alterazioni-chiave",
+  "title": "Le alterazioni in chiave",
+  "minutes": 3,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Ogni tonalità maggiore ha un numero fisso di diesis o di bemolle: le **alterazioni in chiave**. Sullo spartito si scrivono all'inizio di ogni rigo e valgono per tutto il brano.\n\nUna tonalità usa **o i diesis o i bemolle, mai tutti e due**.\n\n- {C} maggiore: nessuna alterazione\n- {G} maggiore: un diesis ({F#})\n- {D} maggiore: due diesis ({F#}, {C#})\n- {F} maggiore: un bemolle ({Bb})\n\nAnche senza leggere lo spartito ti serve: sapere le alterazioni vuol dire sapere quali tasti sono «dentro» la tonalità."
+    },
+    {
+      "type": "fretboard",
+      "root": "D",
+      "scale": "major",
+      "frets": [
+        2,
+        5
+      ],
+      "labels": "note",
+      "toggle": true,
+      "caption": "{D} maggiore tra il tasto 2 e il 5: le uniche note alterate sono {F#} e {C#}."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali alterazioni ha {D} maggiore?",
+      "options": [
+        "solo {F#}",
+        "{F#} e {C#}",
+        "{Bb} ed {Eb}"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "signature",
+          "root": "D",
+          "notes": [
+            "F#",
+            "C#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Una tonalità maggiore può avere sia diesis sia bemolle?",
+      "options": [
+        "No, o gli uni o gli altri",
+        "Sì"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "noMixedSignatures"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Quante alterazioni ha {C} maggiore?",
+      "options": [
+        "nessuna",
+        "una",
+        "due"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "signature",
+          "root": "C",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}
