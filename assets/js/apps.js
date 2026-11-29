@@ -65,13 +65,13 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="3" height="13" rx="1"/><rect x="8.5" y="7" width="3" height="11" rx="1"/><path d="M3 21h18"/><path d="M17 16V6l3 1"/><circle cx="15.5" cy="16" r="1.6"/></svg>'
   },
   {
-    id: "music-theory",
-    title: "Music Theory",
-    description: "Teoria musicale sulla chitarra: lezioni brevi, manico interattivo, ascolto e ripassi a intervalli.",
-    url: "./apps/music-theory/index.html",
+    id: "guitar-trainer",
+    title: "Guitar Trainer",
+    description: "Palestra di esercizi brevi: note sul manico, scale con metronomo, orecchio e teoria, con record personali.",
+    url: "./apps/guitar-trainer/index.html",
     category: "chitarra",
-    version: "1.4",
-    tags: ["Lezioni", "Fretboard", "Orecchio"],
+    version: "2.0",
+    tags: ["Esercizi", "Metronomo", "Microfono"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M4 6v12M10 6v12M16 6v12"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="8" r="1.6" fill="currentColor"/></svg>'
   },
   {
@@ -103,12 +103,14 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
-  { date: "2026-11-29", app: "music-theory", version: "1.4", text: "Tutti i percorsi e tutte le lezioni sono aperti da subito: si possono seguire nell'ordine che si preferisce. Oggi continua a proporre la prossima lezione di ogni percorso." },
-  { date: "2026-11-29", app: "music-theory", version: "1.3", text: "Accordi e armonia, secondo blocco: 24 lezioni sugli accordi di settima (maj7, 7, m7, semidiminuito), forme sulla 6ª, 5ª e sulle corde alte, accordi aperti, note guida e forme a tre note, sigle, sus e add9, blues di 12 battute (varianti, minore, quattro tonalità), ii – V – I, dominanti secondarie e collegamento delle forme. La verifica automatica ricalcola anche settime, blues e dominanti." },
-  { date: "2026-11-29", app: "music-theory", version: "1.2", text: "Niente più limite di 3 lezioni a settimana: la lezione successiva si apre appena completi la precedente (restano l'ordine e i requisiti). La sezione Manico si chiama ora Fretboard. Corretta l'etichetta del pulsante di ascolto sotto il manico, che mostrava i nomi delle note tra graffe, e il doppio elenco in Oggi quando si apre un nuovo percorso." },
-  { date: "2026-11-29", app: "music-theory", version: "1.1", text: "Percorso Accordi e armonia, primo blocco: 21 lezioni, dalle triadi (maggiore, minore, diminuita, aumentata, power chord) a forme aperte, barré, rivolti e triadi sulle corde alte, fino all'armonizzazione della scala maggiore, i gradi, i giri più comuni, il trasporto con il capotasto, il bVII del rock e le cadenze. La verifica automatica ora ricalcola anche accordi, gradi e progressioni." },
+  { date: "2026-11-29", app: "guitar-trainer", version: "2.0", text: "Music Theory diventa Guitar Trainer: al posto di lezioni e percorsi, 8 esercizi brevi (note sul manico anche col microfono, scale con metronomo, intervalli, accordi a orecchio, scale maggiori, accordi, gradi) con record personali, storico e mappa dei punti deboli." },
+  { date: "2026-11-29", app: "toolbox", version: "3.3", text: "Il backup globale salva Guitar Trainer (sessioni, flashcard, impostazioni) al posto di Music Theory." },
+  { date: "2026-11-29", app: "guitar-trainer", version: "1.4", text: "Music Theory: Tutti i percorsi e tutte le lezioni sono aperti da subito: si possono seguire nell'ordine che si preferisce. Oggi continua a proporre la prossima lezione di ogni percorso." },
+  { date: "2026-11-29", app: "guitar-trainer", version: "1.3", text: "Music Theory: Accordi e armonia, secondo blocco: 24 lezioni sugli accordi di settima (maj7, 7, m7, semidiminuito), forme sulla 6ª, 5ª e sulle corde alte, accordi aperti, note guida e forme a tre note, sigle, sus e add9, blues di 12 battute (varianti, minore, quattro tonalità), ii – V – I, dominanti secondarie e collegamento delle forme. La verifica automatica ricalcola anche settime, blues e dominanti." },
+  { date: "2026-11-29", app: "guitar-trainer", version: "1.2", text: "Music Theory: Niente più limite di 3 lezioni a settimana: la lezione successiva si apre appena completi la precedente (restano l'ordine e i requisiti). La sezione Manico si chiama ora Fretboard. Corretta l'etichetta del pulsante di ascolto sotto il manico, che mostrava i nomi delle note tra graffe, e il doppio elenco in Oggi quando si apre un nuovo percorso." },
+  { date: "2026-11-29", app: "guitar-trainer", version: "1.1", text: "Music Theory: Percorso Accordi e armonia, primo blocco: 21 lezioni, dalle triadi (maggiore, minore, diminuita, aumentata, power chord) a forme aperte, barré, rivolti e triadi sulle corde alte, fino all'armonizzazione della scala maggiore, i gradi, i giri più comuni, il trasporto con il capotasto, il bVII del rock e le cadenze. La verifica automatica ora ricalcola anche accordi, gradi e progressioni." },
   { date: "2026-11-29", app: "toolbox", version: "3.2", text: "Il backup globale («Esporta tutto» / «Ripristina…») include anche Music Theory: lezioni completate, schede di ripasso e impostazioni; il ripristino aggiunge ciò che manca senza cancellare nulla." },
-  { date: "2026-11-28", app: "music-theory", version: "1.0", text: "Prima versione: percorsi Fondamenti (22 lezioni) e Orecchio (6), con Accordi e armonia e Improvvisazione in arrivo; quota di 3 lezioni nuove a settimana, ripassi a intervalli, manico interattivo con scale e accordi, suono sintetizzato, notazione C/Do. Richiede supabase/music-theory.sql." },
+  { date: "2026-11-28", app: "guitar-trainer", version: "1.0", text: "Music Theory: Prima versione: percorsi Fondamenti (22 lezioni) e Orecchio (6), con Accordi e armonia e Improvvisazione in arrivo; quota di 3 lezioni nuove a settimana, ripassi a intervalli, manico interattivo con scale e accordi, suono sintetizzato, notazione C/Do. Richiede supabase/music-theory.sql." },
   { date: "2026-11-28", app: "citazioni", version: "1.4", text: "Nome dei file esportati nel formato «XX_Titolo Libro - Nome Autore»: maiuscole come nel file caricato e XX = numero di riga (la prima citazione è 1)." },
   { date: "2026-11-25", app: "audiolibri", version: "1.4", text: "Filtri molto più compatti: resta solo la voce «Filtri», che al tocco apre i controlli; tolti i pulsanti con i filtri predefiniti (Tutto, Anno corrente, ecc.)." },
   { date: "2026-11-24", app: "filmshelf", version: "1.8", text: "Filtro «Tag» in Visti: premendo «Applica» senza scegliere alcun tag si vedono i film senza tag («Azzera» toglie il filtro)." },

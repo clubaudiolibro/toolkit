@@ -130,7 +130,7 @@ const README = [
   '  gymlog/          GymLog (gymlog.json è anche un backup valido per «Altro → Backup» di GymLog)',
   '  filmshelf/       FilmShelf (film e tag; la chiave TMDB non è inclusa)',
   '  tabshelf/        TabShelf (dati, file delle tablature e miniature; il cestino non è incluso)',
-  '  music-theory/    Music Theory (lezioni completate, schede di ripasso, impostazioni)',
+  '  guitar-trainer/  Guitar Trainer (sessioni degli esercizi, flashcard, impostazioni)',
   '  audiolibri/, citazioni/, postcard-audiolibri/   impostazioni e template salvati nel browser',
   '',
   'Non condividere questo file: contiene i tuoi dati personali.',
