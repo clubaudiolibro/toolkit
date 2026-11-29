@@ -4,7 +4,7 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "music-theory" in assets/js/apps.js. */
-export const APP_VERSION = '1.3';
+export const APP_VERSION = '1.4';
 
 /** Versione del database (vedi supabase/music-theory.sql, funzione musictheory_schema_version). */
 export const SCHEMA_VERSION = 1;
@@ -18,9 +18,16 @@ export const SCHEMA_VERSION = 1;
 export const UNLOCK = {
   fondamenti: [],
   orecchio: [],
-  accordi: [{ path: 'fondamenti', percent: 35 }],
-  improvvisazione: [{ path: 'fondamenti', percent: 50 }, { path: 'accordi', percent: 25 }],
+  accordi: [],          // prima: [{ path: 'fondamenti', percent: 35 }]
+  improvvisazione: [],  // prima: [{ path: 'fondamenti', percent: 50 }, { path: 'accordi', percent: 25 }]
 };
+
+/**
+ * Lezioni libere: true = ogni lezione si apre subito, in qualsiasi ordine.
+ * L'ordine del percorso e i "requires" restano solo un consiglio (Oggi propone la prima lezione non completata).
+ * false = una lezione si apre solo dopo la precedente del percorso e dopo i suoi "requires".
+ */
+export const FREE_ORDER = true;
 
 /** Ripasso a scatole: giorni di attesa per scatola 1, 2, 3… Risposta giusta: scatola dopo; sbagliata: prima scatola. */
 export const REVIEW_INTERVALS = [1, 3, 7, 21, 60, 120];

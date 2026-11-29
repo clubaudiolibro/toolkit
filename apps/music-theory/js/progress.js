@@ -1,7 +1,7 @@
 /**
  * progress.js — regole di avanzamento, senza DOM e senza rete (le prova test/verifica.mjs).
  *  - percentuale per percorso (sulle lezioni pubblicate)
- *  - sblocco dei percorsi e delle lezioni (ordine nel percorso + "requires")
+ *  - sblocco dei percorsi e delle lezioni (ordine nel percorso + "requires", disattivabili con FREE_ORDER)
  *  - ripasso a scatole
  *
  * Stato (lo stesso che sta in store.js):
@@ -77,6 +77,7 @@ export function lessonStatuses(manifest, state, cfg) {
       const lesson = cfg.lessons[id] || {};
       if (state.lessons[id]) { out[id] = { status: 'done' }; return; }
       if (!unlocked.has(p.id)) { out[id] = { status: 'locked', reason: { type: 'path', missing } }; return; }
+      if (cfg.freeOrder) { out[id] = { status: 'available' }; return; }   // lezioni libere: niente ordine né requires
       const prev = i > 0 ? p.lessons[i - 1] : null;
       if (prev && !state.lessons[prev]) { out[id] = { status: 'locked', reason: { type: 'order', lesson: prev } }; return; }
       const req = (lesson.requires || []).filter(r => !state.lessons[r]);

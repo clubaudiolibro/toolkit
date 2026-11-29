@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import * as T from '../js/theory.js';
 import * as B from '../js/blocks.js';
 import * as P from '../js/progress.js';
-import { UNLOCK, REVIEW_INTERVALS } from '../js/config.js';
+import { UNLOCK, REVIEW_INTERVALS, FREE_ORDER } from '../js/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -315,18 +315,29 @@ function hBlues(key, mode = 'major', quick = false, turnaround = false) {
   ] };
   const done = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['f' + i, { completed_at: iso(2026, 0, 1) }]));
   const lessons = { o1: { requires: ['f3'] } };
-  const cfg = { unlock: UNLOCK, lessons };
-  let u = P.unlockedPaths(man, st(done(6)), UNLOCK);
+
+  // Regole attuali (config.js): tutti i percorsi e tutte le lezioni aperti da subito
+  ok(Object.values(UNLOCK).every(r => r.length === 0), 'config.js: nessuna soglia di sblocco dei percorsi');
+  eq(FREE_ORDER, true, 'config.js: lezioni libere');
+  const man3 = { paths: man.paths.map(p => p.id === 'improvvisazione' ? { ...p, lessons: ['i0', 'i1'] } : p) };
+  const free = P.lessonStatuses(man3, st({}), { unlock: UNLOCK, lessons, freeOrder: FREE_ORDER });
+  ok(Object.values(free).every(x => x.status === 'available'), 'Senza lezioni completate tutte le lezioni di tutti i percorsi sono disponibili');
+  eq(P.lessonStatuses(man3, st(done(1)), { unlock: UNLOCK, lessons, freeOrder: true }).f0.status, 'done', 'Lezioni libere: le completate restano completate');
+
+  // Il meccanismo resta (si può riattivare in config.js): prova con le soglie di prima e l'ordine obbligatorio
+  const UNLOCK_OLD = { fondamenti: [], orecchio: [], accordi: [{ path: 'fondamenti', percent: 35 }], improvvisazione: [{ path: 'fondamenti', percent: 50 }, { path: 'accordi', percent: 25 }] };
+  const cfg = { unlock: UNLOCK_OLD, lessons };
+  let u = P.unlockedPaths(man, st(done(6)), UNLOCK_OLD);
   ok(u.unlocked.has('fondamenti') && u.unlocked.has('orecchio') && !u.unlocked.has('accordi'), 'Partono subito Fondamenti e Orecchio');
-  u = P.unlockedPaths(man, st(done(7)), UNLOCK);
+  u = P.unlockedPaths(man, st(done(7)), UNLOCK_OLD);
   ok(u.unlocked.has('accordi') && u.newly.includes('accordi'), 'Accordi al 35% di Fondamenti (7/20)');
   ok(!u.unlocked.has('improvvisazione'), 'Improvvisazione chiuso');
   const s50 = st({ ...done(10), a0: { completed_at: iso(2026, 0, 1) } });
-  ok(P.unlockedPaths(man, s50, UNLOCK).unlocked.has('improvvisazione') === false, 'Improvvisazione: senza lezioni resta chiuso');
+  ok(P.unlockedPaths(man, s50, UNLOCK_OLD).unlocked.has('improvvisazione') === false, 'Improvvisazione: senza lezioni resta chiuso');
   const man2 = { paths: man.paths.map(p => p.id === 'improvvisazione' ? { ...p, lessons: ['i0'] } : p) };
-  ok(P.unlockedPaths(man2, s50, UNLOCK).unlocked.has('improvvisazione'), 'Improvvisazione al 50% di Fondamenti e 25% di Accordi');
-  ok(!P.unlockedPaths(man2, st(done(10)), UNLOCK).unlocked.has('improvvisazione'), 'Improvvisazione: serve anche il 25% di Accordi');
-  ok(P.unlockedPaths(man, st(done(2), ['accordi']), UNLOCK).unlocked.has('accordi'), 'Lo sblocco resta anche se la percentuale scende');
+  ok(P.unlockedPaths(man2, s50, UNLOCK_OLD).unlocked.has('improvvisazione'), 'Improvvisazione al 50% di Fondamenti e 25% di Accordi');
+  ok(!P.unlockedPaths(man2, st(done(10)), UNLOCK_OLD).unlocked.has('improvvisazione'), 'Improvvisazione: serve anche il 25% di Accordi');
+  ok(P.unlockedPaths(man, st(done(2), ['accordi']), UNLOCK_OLD).unlocked.has('accordi'), 'Lo sblocco resta anche se la percentuale scende');
 
   const sReq = st(done(2));
   let ls = P.lessonStatuses(man, sReq, cfg);

@@ -4,10 +4,10 @@
 import { content, pathById } from '../content.js';
 import * as store from '../store.js';
 import { lessonStatuses, dueCards, localDay, pathPercent } from '../progress.js';
-import { UNLOCK } from '../config.js';
+import { UNLOCK, FREE_ORDER } from '../config.js';
 import { el, icon, notes } from '../ui.js';
 
-export const cfg = () => ({ unlock: UNLOCK, lessons: content.lessons });
+export const cfg = () => ({ unlock: UNLOCK, lessons: content.lessons, freeOrder: FREE_ORDER });
 export const statuses = () => lessonStatuses(content.manifest, store.getState(), cfg());
 export const due = () => dueCards(store.getState(), localDay(), new Set(Object.keys(content.lessons)));
 export const percent = id => pathPercent(content.manifest, store.getState(), id);

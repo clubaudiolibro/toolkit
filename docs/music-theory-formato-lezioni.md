@@ -33,14 +33,15 @@ Non serve toccare altro: l'app legge il manifest all'apertura.
 
 - Gli `id` dei percorsi sono fissi: `fondamenti`, `orecchio`, `accordi`, `improvvisazione` (gli stessi di `UNLOCK` in `js/config.js`).
 - Un percorso con `"lessons": []` compare come **«In arrivo»**.
-- L'ordine conta: una lezione si apre solo dopo la precedente dello stesso percorso.
+- L'ordine è quello consigliato (Oggi propone la prima lezione non completata). Con le regole attuali tutte le lezioni sono aperte da subito; se in `config.js` si mette `FREE_ORDER = false`, una lezione si apre solo dopo la precedente dello stesso percorso.
 - Le percentuali (Progresso e sblocco) si calcolano **sulle lezioni pubblicate**, cioè su quelle elencate qui. Uno sblocco già ottenuto resta valido anche se in seguito si aggiungono lezioni.
 
 ### Regole (in `apps/music-theory/js/config.js`)
 
 | Costante | Valore attuale | Significato |
 |---|---|---|
-| `UNLOCK` | Accordi: 35% di Fondamenti; Improvvisazione: 50% di Fondamenti e 25% di Accordi | quando si apre un percorso |
+| `UNLOCK` | nessuna soglia: tutti i percorsi aperti (prima: Accordi al 35% di Fondamenti; Improvvisazione al 50% di Fondamenti e 25% di Accordi) | quando si apre un percorso |
+| `FREE_ORDER` | `true` | lezioni libere: ordine e `requires` non bloccano |
 | `REVIEW_INTERVALS` | 1, 3, 7, 21, 60, 120 | giorni di attesa delle scatole del ripasso |
 | `REVIEW_SESSION` | 10 | ripassi per sessione |
 
@@ -64,7 +65,7 @@ Non serve toccare altro: l'app legge il manifest all'apertura.
 | `id` | sì | minuscole, numeri e trattini; **uguale al nome del file** (senza `.json`). Non va mai cambiato dopo la pubblicazione: i progressi sono salvati con questo id |
 | `title` | sì | può contenere nomi di nota con i segnaposto (`"{C} maggiore su una corda"`) |
 | `minutes` | no | durata indicativa mostrata nell'elenco |
-| `requires` | no | id di lezioni (anche di altri percorsi) da completare prima, oltre alla precedente nel percorso. Es. la lezione di Orecchio sulle terze ha `"requires": ["f11-terze"]` |
+| `requires` | no | id di lezioni (anche di altri percorsi) da studiare prima, oltre alla precedente nel percorso. Con `FREE_ORDER = true` è solo un'indicazione: blocca la lezione solo con `FREE_ORDER = false`. Es. la lezione di Orecchio sulle terze ha `"requires": ["f11-terze"]` |
 | `blocks` | sì | il contenuto, in ordine (vedi sotto) |
 | `questions` | sì | 2 o 3 domande finali (vedi sotto) |
 
