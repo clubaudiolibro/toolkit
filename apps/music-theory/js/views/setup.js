@@ -13,7 +13,7 @@ export function render(ctx) {
     el('ol', {},
       el('li', { html: 'Dal PC apri <strong>supabase.com</strong>, entra nel progetto della Toolbox e scegli <strong>SQL Editor</strong> nel menu a sinistra.' }),
       el('li', { html: 'Premi <strong>New query</strong>.' }),
-      el('li', { html: 'Apri il file <a href="https://github.com/clubaudiolibro/toolkit/blob/main/supabase/teoria-chitarra.sql" target="_blank" rel="noopener">supabase/teoria-chitarra.sql</a> e copialo tutto (icona «Copy raw file» in alto a destra).' }),
+      el('li', { html: 'Apri il file <a href="https://github.com/clubaudiolibro/toolkit/blob/main/supabase/music-theory.sql" target="_blank" rel="noopener">supabase/music-theory.sql</a> e copialo tutto (icona «Copy raw file» in alto a destra).' }),
       el('li', { html: 'Incollalo nella query vuota e premi <strong>Run</strong>: in fondo devono comparire 3 righe con <code>true</code>.' }),
       el('li', { text: 'Torna qui e premi «Controlla di nuovo».' })),
     el('button', {

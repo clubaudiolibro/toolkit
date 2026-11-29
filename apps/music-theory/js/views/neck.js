@@ -8,7 +8,7 @@ import { FRET_COUNT } from '../config.js';
 import { getNotation } from '../store.js';
 import { playResolved } from '../questions.js';
 
-const KEY = 'teoria.manico';
+const KEY = 'musictheory.manico';
 const SCALE_LIST = ['major', 'minor', 'pentaMinor', 'pentaMajor', 'blues'];
 const CHORD_LIST = ['maj', 'min', 'maj7', 'dom7', 'min7'];
 const CHORD_LABEL = { maj: 'Maggiore', min: 'Minore', maj7: 'maj7', dom7: '7', min7: 'm7' };

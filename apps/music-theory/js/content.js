@@ -1,7 +1,7 @@
 /**
  * content.js — legge i contenuti (lezioni/manifest.json e i file delle lezioni).
  * Le lezioni sono dati, non codice: per aggiungerne una basta creare il file e citarlo nel manifest
- * (vedi docs/teoria-formato-lezioni.md).
+ * (vedi docs/music-theory-formato-lezioni.md).
  */
 const BASE = './lezioni/';
 

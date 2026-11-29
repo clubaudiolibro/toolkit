@@ -1,5 +1,5 @@
 /**
- * app.js — avvio di Teoria Chitarra e navigazione tra le schermate (indirizzi con #/...).
+ * app.js — avvio di Music Theory e navigazione tra le schermate (indirizzi con #/...).
  */
 import { el, icon, toast } from './js/ui.js';
 import * as store from './js/store.js';
@@ -70,7 +70,7 @@ function paintNotation() {
 function makeCtx(params, path) {
   return {
     params, path, view: $('view'),
-    setTitle(t) { $('top-title').textContent = t; document.title = t === 'Teoria Chitarra' ? t : t + ' · Teoria Chitarra'; },
+    setTitle(t) { $('top-title').textContent = t; document.title = t === 'Music Theory' ? t : t + ' · Music Theory'; },
     setBack(back) {
       const box = $('top-left');
       box.textContent = '';
@@ -115,7 +115,7 @@ async function route(force = false) {
   setActiveTab(match.tab);
   const ctx = makeCtx(match.params, path);
   ctx.setBack(null);
-  ctx.setTitle('Teoria Chitarra');
+  ctx.setTitle('Music Theory');
   const view = $('view');
   view.className = 'view view--' + match.tab;
   const y = window.scrollY;
@@ -140,7 +140,7 @@ function paintSync() {
   if (s.dbMissing) {
     banner.hidden = false;
     banner.textContent = '';
-    banner.appendChild(el('span', { text: 'Il database di Teoria Chitarra non è ancora pronto: i progressi restano su questo dispositivo. ' }));
+    banner.appendChild(el('span', { text: 'Il database di Music Theory non è ancora pronto: i progressi restano su questo dispositivo. ' }));
     banner.appendChild(el('a', { href: '#/database', text: 'Come prepararlo' }));
   } else if (s.status === 'offline' && s.pending) {
     banner.hidden = false;

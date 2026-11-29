@@ -1,12 +1,12 @@
 /**
- * config.js — TUTTE le regole di Teoria Chitarra in un unico posto.
+ * config.js — TUTTE le regole di Music Theory in un unico posto.
  * Si può modificare senza toccare il resto del codice.
  */
 
-/** Versione dell'app: tenerla uguale a quella di "teoria-chitarra" in assets/js/apps.js. */
+/** Versione dell'app: tenerla uguale a quella di "music-theory" in assets/js/apps.js. */
 export const APP_VERSION = '1.0';
 
-/** Versione del database (vedi supabase/teoria-chitarra.sql, funzione teoria_schema_version). */
+/** Versione del database (vedi supabase/music-theory.sql, funzione musictheory_schema_version). */
 export const SCHEMA_VERSION = 1;
 
 /** Lezioni NUOVE al massimo per settimana (da lunedì a domenica). Le quote non usate non si accumulano. */

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * verifica.mjs — controllo automatico di Teoria Chitarra.
+ * verifica.mjs — controllo automatico di Music Theory.
  *
- *   node apps/teoria-chitarra/test/verifica.mjs
+ *   node apps/music-theory/test/verifica.mjs
  *
  * 1. Teoria: note del manico, scale, intervalli e alterazioni, confrontati con regole indipendenti.
  * 2. Regole: quota settimanale, sblocco dei percorsi e delle lezioni, ripasso a scatole.
  * 3. Contenuti: ogni lezione di lezioni/ (formato, segnaposto delle note, manico, ascolto, domande).
  *    Le risposte delle domande con "check" vengono RICALCOLATE e confrontate con quella indicata.
  *
- * Esce con codice 1 se trova errori (lo usa anche GitHub, vedi .github/workflows/teoria-chitarra.yml).
+ * Esce con codice 1 se trova errori (lo usa anche GitHub, vedi .github/workflows/music-theory.yml).
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
