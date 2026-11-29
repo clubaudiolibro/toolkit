@@ -4,7 +4,7 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "music-theory" in assets/js/apps.js. */
-export const APP_VERSION = '1.2';
+export const APP_VERSION = '1.3';
 
 /** Versione del database (vedi supabase/music-theory.sql, funzione musictheory_schema_version). */
 export const SCHEMA_VERSION = 1;

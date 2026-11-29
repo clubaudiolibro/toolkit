@@ -1,0 +1,248 @@
+{
+  "id": "a45-ripasso-armonizzare",
+  "title": "Ripasso: armonizza una tonalità con le settime",
+  "minutes": 4,
+  "requires": [
+    "a44-collegare-forme",
+    "a26-armonizzare-settime",
+    "f22-trovare-tonalita"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Ultimo passo del blocco: armonizza da solo una tonalità con le settime e suonala. Esempio in {D} maggiore ({F#} e {C#} in chiave):\n\n- **scrivi la scala**: {D} {E} {F#} {G} {A} {B} {C#};\n- **applica lo schema** maj7 – m7 – m7 – maj7 – 7 – m7 – ø7: {D}maj7, {E}m7, {F#}m7, {G}maj7, {A}7, {B}m7, {C#}m7b5;\n- **controlla le settime**: la settima di ogni accordo è la nota della scala un grado sotto la sua tonica ({D}maj7 → {C#}, {A}7 → {G});\n- **suonali** senza grandi salti, per esempio il ii – V – I con lo schema A: {E}m7 sulla 5ª corda al tasto 7, {A}7 sulla 6ª al tasto 5, {D}maj7 sulla 5ª al tasto 5.\n\nPoi scegli un'altra tonalità ({A}, {G}, {F}…) e rifai i quattro passi: le domande qui sotto ti fanno da guida."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I · {D}maj7",
+          "play": {
+            "notes": [
+              "D3",
+              "F#3",
+              "A3",
+              "C#4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "D",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ii · {E}m7",
+          "play": {
+            "notes": [
+              "E3",
+              "G3",
+              "B3",
+              "D4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "E",
+                  "min7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "iii · {F#}m7",
+          "play": {
+            "notes": [
+              "F#3",
+              "A3",
+              "C#4",
+              "E4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "F#",
+                  "min7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "IV · {G}maj7",
+          "play": {
+            "notes": [
+              "G2",
+              "B2",
+              "D3",
+              "F#3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "G",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "V · {A}7",
+          "play": {
+            "notes": [
+              "A2",
+              "C#3",
+              "E3",
+              "G3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "A",
+                  "dom7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "vi · {B}m7",
+          "play": {
+            "notes": [
+              "B2",
+              "D3",
+              "F#3",
+              "A3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "B",
+                  "min7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "vii · {C#}m7b5",
+          "play": {
+            "notes": [
+              "C#3",
+              "E3",
+              "G3",
+              "B3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "C#",
+                  "m7b5"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "caption": "Le sette settime di {D} maggiore."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "In {A} maggiore, che accordo nasce sul iii?",
+      "options": [
+        "{C#}m7",
+        "{C#}7",
+        "{Db}m7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "A",
+          "degree": 3,
+          "seventh": true,
+          "is": [
+            "C#",
+            "min7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In {Bb} maggiore, qual è il viiø7?",
+      "options": [
+        "{A}m7b5",
+        "{A}m7",
+        "{Bb}m7b5"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "Bb",
+          "degree": 7,
+          "seventh": true,
+          "is": [
+            "A",
+            "m7b5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "tap",
+      "prompt": "In {G} maggiore il vi7 è {E}m7. Sulla 6ª corda, tocca la sua tonica (non a vuoto).",
+      "target": {
+        "root": "G",
+        "interval": "6"
+      },
+      "strings": [
+        6
+      ],
+      "frets": [
+        1,
+        12
+      ],
+      "explain": "Tasto 12."
+    }
+  ]
+}

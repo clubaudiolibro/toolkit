@@ -1,0 +1,373 @@
+{
+  "id": "a38-blues-tonalita",
+  "title": "Il blues in quattro tonalità",
+  "minutes": 4,
+  "requires": [
+    "a37-blues-minore",
+    "a27-forme-sesta-corda",
+    "a28-forme-quinta-corda",
+    "a30-aperti-settima"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Le tonalità più comode per il blues alla chitarra sono {E}, {A}, {G} e {C}.\n\n- **{E}**: {E}7, {A}7, {B}7 aperti.\n- **{A}**: {A}7 sulla 6ª corda al tasto 5, {D}7 sulla 5ª al tasto 5, {E}7 sulla 5ª al tasto 7.\n- **{G}**: {G}7 sulla 6ª al tasto 3, {C}7 sulla 5ª al tasto 3, {D}7 sulla 5ª al tasto 5.\n- **{C}**: {C}7 sulla 5ª al tasto 3, {F}7 sulla 6ª al tasto 1, {G}7 sulla 6ª al tasto 3.\n\nCon le forme mobili c'è uno schema che vale in ogni tonalità:\n\n- I sulla **6ª corda** → IV sulla 5ª **allo stesso tasto**, V sulla 5ª **due tasti più su**;\n- I sulla **5ª corda** → IV sulla 6ª **due tasti più giù**, V sulla 6ª **allo stesso tasto**.\n\nCosì la mano resta sempre nella stessa zona: impara lo schema una volta e cambi tonalità solo spostandolo."
+    },
+    {
+      "type": "fretboard",
+      "root": "A",
+      "positions": [
+        {
+          "s": 6,
+          "f": 5,
+          "label": "I"
+        },
+        {
+          "s": 5,
+          "f": 5,
+          "label": "IV"
+        },
+        {
+          "s": 5,
+          "f": 7,
+          "label": "V"
+        }
+      ],
+      "frets": [
+        3,
+        9
+      ],
+      "labels": "note",
+      "toggle": false,
+      "caption": "Blues in {A}: le toniche di {A}7, {D}7 ed {E}7.",
+      "check": [
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 5,
+          "is": "A"
+        },
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 5,
+          "is": "D"
+        },
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 7,
+          "is": "E"
+        },
+        {
+          "kind": "progression",
+          "key": "A",
+          "degrees": [
+            "I7",
+            "IV7",
+            "V7"
+          ],
+          "is": [
+            [
+              "A",
+              "dom7"
+            ],
+            [
+              "D",
+              "dom7"
+            ],
+            [
+              "E",
+              "dom7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3,
+          "label": "I"
+        },
+        {
+          "s": 6,
+          "f": 1,
+          "label": "IV"
+        },
+        {
+          "s": 6,
+          "f": 3,
+          "label": "V"
+        }
+      ],
+      "frets": [
+        0,
+        5
+      ],
+      "labels": "note",
+      "toggle": false,
+      "caption": "Blues in {C}: le toniche di {C}7, {F}7 e {G}7.",
+      "check": [
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 3,
+          "is": "C"
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 1,
+          "is": "F"
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 3,
+          "is": "G"
+        },
+        {
+          "kind": "progression",
+          "key": "C",
+          "degrees": [
+            "I7",
+            "IV7",
+            "V7"
+          ],
+          "is": [
+            [
+              "C",
+              "dom7"
+            ],
+            [
+              "F",
+              "dom7"
+            ],
+            [
+              "G",
+              "dom7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "{A}7 · 5 7 5 6 5 5",
+          "play": {
+            "positions": [
+              {
+                "s": 6,
+                "f": 5
+              },
+              {
+                "s": 5,
+                "f": 7
+              },
+              {
+                "s": 4,
+                "f": 5
+              },
+              {
+                "s": 3,
+                "f": 6
+              },
+              {
+                "s": 2,
+                "f": 5
+              },
+              {
+                "s": 1,
+                "f": 5
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "A",
+                  "dom7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "{D}7 · x 5 7 5 7 5",
+          "play": {
+            "positions": [
+              {
+                "s": 5,
+                "f": 5
+              },
+              {
+                "s": 4,
+                "f": 7
+              },
+              {
+                "s": 3,
+                "f": 5
+              },
+              {
+                "s": 2,
+                "f": 7
+              },
+              {
+                "s": 1,
+                "f": 5
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "D",
+                  "dom7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "{E}7 · x 7 9 7 9 7",
+          "play": {
+            "positions": [
+              {
+                "s": 5,
+                "f": 7
+              },
+              {
+                "s": 4,
+                "f": 9
+              },
+              {
+                "s": 3,
+                "f": 7
+              },
+              {
+                "s": 2,
+                "f": 9
+              },
+              {
+                "s": 1,
+                "f": 7
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "E",
+                  "dom7"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "caption": "Il blues in {A} con le forme mobili."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Blues in {G}: quali sono I7, IV7 e V7?",
+      "options": [
+        "{G}7, {C}7, {D}7",
+        "{G}7, {C}7, {D}m7",
+        "{G}7, {D}7, {A}7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "G",
+          "degrees": [
+            "I7",
+            "IV7",
+            "V7"
+          ],
+          "is": [
+            [
+              "G",
+              "dom7"
+            ],
+            [
+              "C",
+              "dom7"
+            ],
+            [
+              "D",
+              "dom7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "tap",
+      "prompt": "Blues in {B}, con il I7 sulla 6ª corda al tasto 7. Sulla 5ª corda, tocca la tonica del IV7.",
+      "target": {
+        "root": "B",
+        "interval": "4"
+      },
+      "strings": [
+        5
+      ],
+      "frets": [
+        5,
+        12
+      ],
+      "explain": "{E}, allo stesso tasto: 7."
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Blues in {C} con il I7 sulla 5ª corda al tasto 3: dove trovi il V7?",
+      "options": [
+        "{G}7 sulla 6ª corda al tasto 3",
+        "{G}7 sulla 5ª corda al tasto 5",
+        "{F}7 sulla 6ª corda al tasto 1"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "C",
+          "degrees": [
+            "V7"
+          ],
+          "is": [
+            [
+              "G",
+              "dom7"
+            ]
+          ]
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 3,
+          "is": "G"
+        }
+      ]
+    }
+  ]
+}

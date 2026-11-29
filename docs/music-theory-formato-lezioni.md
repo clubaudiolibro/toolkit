@@ -218,7 +218,7 @@ Completare la lezione = rispondere una volta a tutte (anche sbagliando). Ogni do
 | `chordDiff` | `root`, `a`, `b`, `is: [da, a]` | nota che cambia tra due accordi |
 | `noMixedSignatures` | — | nessuna tonalità ha diesis e bemolli insieme |
 
-**Controlli per Accordi e armonia.** Qualità degli accordi: `maj`, `min`, `dim` (diminuito), `aug` (aumentato), `5` (power chord), `maj7`, `dom7`, `min7`. Un accordo si scrive `["C", "maj"]`, con il basso facoltativo: `["C", "maj", "E"]` = {C}/{E}. I gradi si scrivono in numeri romani: maiuscolo maggiore, minuscolo minore, `°` diminuito, `b` davanti per un grado abbassato (`"bVII"`). Le sigle attese nelle risposte sono `{C}`, `{A}m`, `{B}dim`, `{C}/{E}`; le progressioni `{C}, {G}, {A}m, {F}`; i gradi `I – V – vi – IV`. Per questi controlli la risposta giusta deve **cominciare** con la sigla calcolata.
+**Controlli per Accordi e armonia.** Qualità degli accordi: `maj`, `min`, `dim` (diminuito), `aug` (aumentato), `5` (power chord), `maj7`, `dom7`, `min7`, `m7b5` (semidiminuito, ø), `sus2`, `sus4`, `add9`, `6`. Le ultime cinque esistono solo nella verifica: nel manico vanno mostrate con `positions` o `notes`, nell'ascolto con `notes` o `positions` (il campo `chord` dell'app accetta solo `maj`, `min`, `maj7`, `dom7`, `min7`). Un accordo si scrive `["C", "maj"]`, con il basso facoltativo: `["C", "maj", "E"]` = {C}/{E}. I gradi si scrivono in numeri romani: maiuscolo maggiore, minuscolo minore, `°` diminuito, `b` davanti per un grado abbassato (`"bVII"`). Le sigle attese nelle risposte sono `{C}`, `{A}m`, `{B}dim`, `{C}/{E}`; le progressioni `{C}, {G}, {A}m, {F}`; i gradi `I – V – vi – IV`. Per questi controlli la risposta giusta deve **cominciare** con la sigla calcolata.
 
 | `kind` | Campi | Controlla |
 |---|---|---|
@@ -240,6 +240,16 @@ Completare la lezione = rispondere una volta a tutte (anche sbagliando). Ogni do
 | `coverScale` | `key`, `degrees`, `is` (true/false) | gli accordi insieme contengono tutta la scala |
 
 Un grado con `b` o `#` viene accettato solo se l'accordo esiste nella scala maggiore, minore naturale o mixolidia della tonica.
+
+**Settime nei gradi.** `Imaj7`, `ii7`, `iii7`, `IVmaj7`, `V7`, `vi7`, `viiø7`: maiuscolo + `7` = settima di dominante, minuscolo + `7` = minore settima, `maj7` solo maiuscolo, `ø7` solo minuscolo. Un `7` maiuscolo è accettato anche dove la scala ha la triade maggiore (I7 e IV7 del blues). `progression` e `romanOf` accettano `"mode": "minor"` per controllare maiuscolo/minuscolo sulla scala minore.
+
+| `kind` | Campi | Controlla |
+|---|---|---|
+| `diatonic`, `diatonicQuality`, `diatonicCount` | come sopra + `"seventh": true` | stessi controlli con gli accordi di settima |
+| `dominantOf` | `target`, `is` (es. `["D", "dom7"]`) | settima di dominante che porta a `target` (una quinta sopra) |
+| `blues` | `key`, `mode` (`major`/`minor`), `quick`, `turnaround`, `bar` (1–12), `is` | accordo di una battuta del blues di 12 battute (senza `bar`: tutte e 12) |
+
+`chordShape`, `chordName` e `playChords` accettano `"omit": ["5"]` per le forme senza quinta (shell voicings). Nel percorso Accordi ogni manico con almeno tre posizioni e ogni voce di ascolto con note o posizioni deve avere un `check`: la verifica lo richiede.
 
 **Controlli sui blocchi.** Anche un blocco `fretboard`, `text` o `tip` può avere `"check": [ … ]`, e ogni voce di un blocco `listen` può averne uno: l'app li ignora, la verifica li ricalcola. Esempio: un manico con la forma di un accordo e `"check": [{ "kind": "chordShape", "is": ["C", "maj", "E"] }]`.
 

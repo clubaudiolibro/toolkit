@@ -1,0 +1,211 @@
+{
+  "id": "a22-cos-e-settima",
+  "title": "Cos'è un accordo di settima",
+  "minutes": 4,
+  "requires": [
+    "f14-settime",
+    "a10-armonizzare"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Una triade è fatta di due terze impilate: 1 – 3 – 5. Se ne aggiungi **una terza in più**, sopra la quinta, ottieni un accordo di **quattro note**: 1 – 3 – 5 – 7. È un **accordo di settima**.\n\nEsempio su {C}: {C} {E} {G} è la triade; una terza sopra {G}, nella scala di {C}, c'è {B}. {C} {E} {G} {B} è un accordo di settima.\n\nSi chiama così perché la nota nuova sta a una **settima** dalla tonica: {C}–{B} è la settima maggiore che hai visto in Fondamenti.\n\nIl tipo di accordo dipende da due scelte:\n\n- la **triade** di partenza (maggiore o minore);\n- la **settima** aggiunta: maggiore (11 semitoni) o minore (10 semitoni).\n\nNelle prossime lezioni vedrai le tre settime più usate: **maj7**, **7** e **m7**. Suonano più ricche della triade: è il colore del jazz, del soul e di molto pop."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 4,
+          "f": 2
+        },
+        {
+          "s": 3,
+          "f": 0
+        },
+        {
+          "s": 2,
+          "f": 0
+        },
+        {
+          "s": 1,
+          "f": 0
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "Il {C} aperto senza il dito sulla corda di {B}: a vuoto suona {B}, la settima. È {C}maj7.",
+      "play": {
+        "positions": [
+          {
+            "s": 5,
+            "f": 3
+          },
+          {
+            "s": 4,
+            "f": 2
+          },
+          {
+            "s": 3,
+            "f": 0
+          },
+          {
+            "s": 2,
+            "f": 0
+          },
+          {
+            "s": 1,
+            "f": 0
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "C",
+            "maj7"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Triade · {C} {E} {G}",
+          "play": {
+            "notes": [
+              "C3",
+              "E3",
+              "G3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "C",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Con la settima · {C} {E} {G} {B}",
+          "play": {
+            "notes": [
+              "C3",
+              "E3",
+              "G3",
+              "B3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "C",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "caption": "Ascolta la nota in più in cima."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quante note diverse ha un accordo di settima?",
+      "options": [
+        "4",
+        "3",
+        "5"
+      ],
+      "answer": 0,
+      "explain": "Tonica, terza, quinta e settima.",
+      "check": [
+        {
+          "kind": "chord",
+          "root": "C",
+          "quality": "maj7",
+          "is": [
+            "C",
+            "E",
+            "G",
+            "B"
+          ],
+          "answerCheck": false
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "tap",
+      "prompt": "Sulla corda di {A}, {C} è al tasto 3: tocca la settima maggiore di {C}, salendo.",
+      "target": {
+        "root": "C",
+        "interval": "7"
+      },
+      "strings": [
+        5
+      ],
+      "frets": [
+        3,
+        15
+      ],
+      "explain": "Tasto 14: 11 tasti sopra {C}, uno sotto il {C} all'ottava (tasto 15)."
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "In {G} maggiore impili una terza in più sopra {G} {B} {D}, usando solo note della scala. Quale nota aggiungi?",
+      "options": [
+        "{F#}",
+        "{F}",
+        "{E}"
+      ],
+      "answer": 0,
+      "explain": "Una terza sopra {D}, nella scala di {G}, c'è {F#}: {G} {B} {D} {F#}.",
+      "check": [
+        {
+          "kind": "degree",
+          "root": "G",
+          "scale": "major",
+          "degree": 7,
+          "is": "F#"
+        },
+        {
+          "kind": "diatonic",
+          "key": "G",
+          "degree": 1,
+          "seventh": true,
+          "is": [
+            "G",
+            "maj7"
+          ],
+          "answerCheck": false
+        }
+      ]
+    }
+  ]
+}

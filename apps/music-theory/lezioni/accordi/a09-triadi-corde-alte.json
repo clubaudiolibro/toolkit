@@ -54,7 +54,17 @@
       ],
       "labels": "degree",
       "toggle": true,
-      "caption": "Le tre forme di {G} sulle corde alte."
+      "caption": "Le tre forme di {G} sulle corde alte.",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "G",
+            "maj",
+            "B"
+          ]
+        }
+      ]
     },
     {
       "type": "listen",
