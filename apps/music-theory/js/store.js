@@ -7,12 +7,12 @@
  * resta utilizzabile e sincronizza dopo. Tra due dispositivi vince la modifica più recente
  * (campo updated_at); una lezione completata resta completata.
  *
- * Tabelle (supabase/teoria-chitarra.sql): teoria_lezioni, teoria_schede, teoria_impostazioni.
+ * Tabelle (supabase/music-theory.sql): musictheory_lezioni, musictheory_schede, musictheory_impostazioni.
  */
 import { SCHEMA_VERSION } from './config.js';
 
 const AUTH_KEY = 'tabshelf.auth';            // sessione del login unico della Toolbox
-const NOTATION_KEY = 'teoria.notation';      // copia rapida della notazione (vale anche prima del login)
+const NOTATION_KEY = 'musictheory.notation';      // copia rapida della notazione (vale anche prima del login)
 
 let client = null;
 let userId = null;
@@ -50,7 +50,7 @@ function localUserId() {
 
 function homeRedirect() {
   const home = window.Toolbox ? window.Toolbox.homeUrl() : '../../index.html';
-  location.replace(home + '?next=' + encodeURIComponent('apps/teoria-chitarra/'));
+  location.replace(home + '?next=' + encodeURIComponent('apps/music-theory/'));
 }
 
 /**
@@ -70,7 +70,7 @@ export async function init() {
     if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') userId = 'locale';
     else { homeRedirect(); return false; }
   }
-  key = 'teoria.v1.' + userId;
+  key = 'musictheory.v1.' + userId;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || 'null');
     if (saved && saved.lessons) {
@@ -162,13 +162,13 @@ export async function pull() {
   }
   if (!client || userId === 'locale') { setStatus(userId === 'locale' ? 'local' : 'offline'); return; }
   try {
-    const v = check(await client.rpc('teoria_schema_version'));
+    const v = check(await client.rpc('musictheory_schema_version'));
     if (v == null || v < SCHEMA_VERSION) { sync.dbMissing = true; setStatus('error', 'Database da preparare'); return; }
     sync.dbMissing = false;
     const [lez, sch, imp] = await Promise.all([
-      fetchAll('teoria_lezioni', 'lesson_id'),
-      fetchAll('teoria_schede', 'card_id'),
-      client.from('teoria_impostazioni').select('*').maybeSingle().then(check),
+      fetchAll('musictheory_lezioni', 'lesson_id'),
+      fetchAll('musictheory_schede', 'card_id'),
+      client.from('musictheory_impostazioni').select('*').maybeSingle().then(check),
     ]);
     merge(lez, sch, imp);
     persist();
@@ -235,13 +235,13 @@ async function flush() {
       lapses: c.lapses || 0, last_review: c.last_review, updated_at: c.updated_at || now() };
   });
   const sentAt = { lessons: [...q.lessons], cards: cards.map(c => [c.card_id, c.updated_at]), settings: state.settings.updated_at };
-  if (lessons.length) check(await client.from('teoria_lezioni').upsert(lessons, { onConflict: 'user_id,lesson_id', ignoreDuplicates: true }));
+  if (lessons.length) check(await client.from('musictheory_lezioni').upsert(lessons, { onConflict: 'user_id,lesson_id', ignoreDuplicates: true }));
   for (let i = 0; i < cards.length; i += 500) {
-    check(await client.from('teoria_schede').upsert(cards.slice(i, i + 500), { onConflict: 'user_id,card_id' }));
+    check(await client.from('musictheory_schede').upsert(cards.slice(i, i + 500), { onConflict: 'user_id,card_id' }));
   }
   if (q.settings) {
     const { updated_at, ...dati } = state.settings;
-    check(await client.from('teoria_impostazioni').upsert({ user_id: userId, dati, updated_at: updated_at || now() }, { onConflict: 'user_id' }));
+    check(await client.from('musictheory_impostazioni').upsert({ user_id: userId, dati, updated_at: updated_at || now() }, { onConflict: 'user_id' }));
   }
   // togli dalla coda solo ciò che non è cambiato nel frattempo
   q.lessons = q.lessons.filter(id => !sentAt.lessons.includes(id));

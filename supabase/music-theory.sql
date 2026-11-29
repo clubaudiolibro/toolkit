@@ -1,21 +1,21 @@
 -- =====================================================================
--- Teoria Chitarra — preparazione del database Supabase
+-- Music Theory — preparazione del database Supabase
 --
 -- Come si usa: Supabase → SQL Editor → New query → incolla TUTTO questo
 -- file → Run. Si può rilanciare quante volte si vuole: non cancella dati
 -- e non tocca le tabelle delle altre app (tutte le tabelle qui hanno il
--- prefisso teoria_).
+-- prefisso musictheory_).
 --
 -- Contiene:
---   * teoria_lezioni       lezioni completate (una riga per lezione)
---   * teoria_schede        stato delle schede di ripasso (scatola e scadenza)
---   * teoria_impostazioni  notazione scelta e percorsi già sbloccati
+--   * musictheory_lezioni       lezioni completate (una riga per lezione)
+--   * musictheory_schede        stato delle schede di ripasso (scatola e scadenza)
+--   * musictheory_impostazioni  notazione scelta e percorsi già sbloccati
 --   * sicurezza a livello di riga (RLS): ognuno vede e scrive solo le proprie righe
 --   * nessun accesso al ruolo "anon" (chi non ha fatto login)
 --
--- I contenuti delle lezioni NON stanno qui: sono file nella repo (apps/teoria-chitarra/lezioni/).
+-- I contenuti delle lezioni NON stanno qui: sono file nella repo (apps/music-theory/lezioni/).
 --
--- Versione dello schema: 1 (vedi teoria_schema_version e apps/teoria-chitarra/js/config.js)
+-- Versione dello schema: 1 (vedi musictheory_schema_version e apps/music-theory/js/config.js)
 -- =====================================================================
 
 
@@ -23,7 +23,7 @@
 -- 1. TABELLE
 -- ---------------------------------------------------------------------
 
-create table if not exists public.teoria_lezioni (
+create table if not exists public.musictheory_lezioni (
   user_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
   lesson_id     text not null,                       -- id della lezione (nome del file senza .json)
   completed_at  timestamptz not null default now(),  -- prima volta che è stata completata
@@ -31,7 +31,7 @@ create table if not exists public.teoria_lezioni (
   primary key (user_id, lesson_id)
 );
 
-create table if not exists public.teoria_schede (
+create table if not exists public.musictheory_schede (
   user_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
   card_id      text not null,                        -- "<id lezione>:<id domanda>", es. "f11-terze:q2"
   lesson_id    text not null,
@@ -44,13 +44,13 @@ create table if not exists public.teoria_schede (
   primary key (user_id, card_id)
 );
 
-create table if not exists public.teoria_impostazioni (
+create table if not exists public.musictheory_impostazioni (
   user_id     uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   dati        jsonb not null default '{}'::jsonb,    -- { "notation": "anglo" | "it", "unlocked": ["accordi", …] }
   updated_at  timestamptz not null default now()
 );
 
-create index if not exists teoria_schede_due_idx on public.teoria_schede (user_id, due);
+create index if not exists musictheory_schede_due_idx on public.musictheory_schede (user_id, due);
 
 
 -- ---------------------------------------------------------------------
@@ -61,7 +61,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['teoria_lezioni', 'teoria_schede', 'teoria_impostazioni']
+  foreach t in array array['musictheory_lezioni', 'musictheory_schede', 'musictheory_impostazioni']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from anon', t);
@@ -78,14 +78,14 @@ end $$;
 -- 3. VERSIONE DELLO SCHEMA (l'app la controlla all'avvio)
 -- ---------------------------------------------------------------------
 
-create or replace function public.teoria_schema_version()
+create or replace function public.musictheory_schema_version()
 returns integer
 language sql immutable
 set search_path = ''
 as $$ select 1 $$;
 
-revoke all on function public.teoria_schema_version() from public, anon;
-grant execute on function public.teoria_schema_version() to authenticated;
+revoke all on function public.musictheory_schema_version() from public, anon;
+grant execute on function public.musictheory_schema_version() to authenticated;
 
 
 -- ---------------------------------------------------------------------
@@ -93,5 +93,5 @@ grant execute on function public.teoria_schema_version() to authenticated;
 -- ---------------------------------------------------------------------
 
 select tablename, rowsecurity from pg_tables
-where schemaname = 'public' and tablename like 'teoria\_%'
+where schemaname = 'public' and tablename like 'musictheory\_%'
 order by tablename;

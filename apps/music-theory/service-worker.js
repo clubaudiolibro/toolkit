@@ -1,5 +1,5 @@
 /**
- * service-worker.js — Teoria Chitarra
+ * service-worker.js — Music Theory
  *
  * Serve a installare l'app sulla Home e a tenerne una copia dei file (HTML, CSS, JS, icone, lezioni).
  * NON tocca mai i dati: le richieste a Supabase passano sempre dalla rete.
@@ -7,12 +7,12 @@
  * Strategia: prima la rete (ogni modifica pubblicata si vede subito), la copia in cache
  * serve solo se la rete non risponde.
  *
- * CACHE_VERSION: incrementala (teoria-app-v1 → v2) quando aggiungi, rinomini o togli file
+ * CACHE_VERSION: incrementala (musictheory-app-v1 → v2) quando aggiungi, rinomini o togli file
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
- * cache con prefisso "teoria-app-" (mai quelle delle altre app).
+ * cache con prefisso "musictheory-app-" (mai quelle delle altre app).
  */
-const CACHE_VERSION = 'teoria-app-v1';
-const APP_CACHE_PREFIX = 'teoria-app-';
+const CACHE_VERSION = 'musictheory-app-v1';
+const APP_CACHE_PREFIX = 'musictheory-app-';
 
 const CORE = [
   './',

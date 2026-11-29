@@ -17,5 +17,6 @@ import { audiolibri, citazioni, postcard } from './local-apps.js';
 import tabshelf from './tabshelf.js';
 import gymlog from './gymlog.js';
 import filmshelf from './filmshelf.js';
+import musicTheory from './music-theory.js';
 
-export const ADAPTERS = [audiolibri, citazioni, postcard, tabshelf, gymlog, filmshelf];
+export const ADAPTERS = [audiolibri, citazioni, postcard, tabshelf, musicTheory, gymlog, filmshelf];

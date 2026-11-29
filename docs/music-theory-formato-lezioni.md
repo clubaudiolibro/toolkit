@@ -1,10 +1,10 @@
-# Teoria Chitarra — formato delle lezioni
+# Music Theory — formato delle lezioni
 
 Le lezioni sono **file di dati** (JSON), non codice. Per aggiungere una lezione basta:
 
-1. creare il file `apps/teoria-chitarra/lezioni/<percorso>/<id>.json`;
-2. aggiungerlo all'elenco del suo percorso in `apps/teoria-chitarra/lezioni/manifest.json`;
-3. lanciare la verifica: `node apps/teoria-chitarra/test/verifica.mjs` (la stessa verifica gira da sola su GitHub a ogni pull request).
+1. creare il file `apps/music-theory/lezioni/<percorso>/<id>.json`;
+2. aggiungerlo all'elenco del suo percorso in `apps/music-theory/lezioni/manifest.json`;
+3. lanciare la verifica: `node apps/music-theory/test/verifica.mjs` (la stessa verifica gira da sola su GitHub a ogni pull request).
 
 Non serve toccare altro: l'app legge il manifest all'apertura.
 
@@ -36,7 +36,7 @@ Non serve toccare altro: l'app legge il manifest all'apertura.
 - L'ordine conta: una lezione si apre solo dopo la precedente dello stesso percorso.
 - Le percentuali (Progresso e sblocco) si calcolano **sulle lezioni pubblicate**, cioè su quelle elencate qui. Uno sblocco già ottenuto resta valido anche se in seguito si aggiungono lezioni.
 
-### Regole (in `apps/teoria-chitarra/js/config.js`)
+### Regole (in `apps/music-theory/js/config.js`)
 
 | Costante | Valore attuale | Significato |
 |---|---|---|
@@ -169,7 +169,7 @@ Codici degli intervalli: `1`, `b2`, `2`, `b3`, `3`, `4`, `#4`, `b5`, `5`, `#5`, 
 }
 ```
 
-Regole: 1–2 brani per lezione, **solo titolo, artista e cosa ascoltare**, mai testi delle canzoni. Inserire un brano solo se si è sicuri al 100% che l'esempio è corretto. Per avere l'elenco di tutti i brani citati: `node apps/teoria-chitarra/test/verifica.mjs --brani`.
+Regole: 1–2 brani per lezione, **solo titolo, artista e cosa ascoltare**, mai testi delle canzoni. Inserire un brano solo se si è sicuri al 100% che l'esempio è corretto. Per avere l'elenco di tutti i brani citati: `node apps/music-theory/test/verifica.mjs --brani`.
 
 ---
 

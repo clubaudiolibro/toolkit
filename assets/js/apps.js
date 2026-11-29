@@ -65,10 +65,10 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="3" height="13" rx="1"/><rect x="8.5" y="7" width="3" height="11" rx="1"/><path d="M3 21h18"/><path d="M17 16V6l3 1"/><circle cx="15.5" cy="16" r="1.6"/></svg>'
   },
   {
-    id: "teoria-chitarra",
-    title: "Teoria Chitarra",
+    id: "music-theory",
+    title: "Music Theory",
     description: "Teoria musicale sulla chitarra: lezioni brevi, manico interattivo, ascolto e ripassi a intervalli.",
-    url: "./apps/teoria-chitarra/index.html",
+    url: "./apps/music-theory/index.html",
     category: "chitarra",
     version: "1.0",
     tags: ["Lezioni", "Manico", "Orecchio"],
@@ -103,7 +103,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
-  { date: "2026-11-28", app: "teoria-chitarra", version: "1.0", text: "Prima versione: percorsi Fondamenti (22 lezioni) e Orecchio (6), con Accordi e armonia e Improvvisazione in arrivo; quota di 3 lezioni nuove a settimana, ripassi a intervalli, manico interattivo con scale e accordi, suono sintetizzato, notazione C/Do. Richiede supabase/teoria-chitarra.sql." },
+  { date: "2026-11-29", app: "toolbox", version: "3.2", text: "Il backup globale («Esporta tutto» / «Ripristina…») include anche Music Theory: lezioni completate, schede di ripasso e impostazioni; il ripristino aggiunge ciò che manca senza cancellare nulla." },
+  { date: "2026-11-28", app: "music-theory", version: "1.0", text: "Prima versione: percorsi Fondamenti (22 lezioni) e Orecchio (6), con Accordi e armonia e Improvvisazione in arrivo; quota di 3 lezioni nuove a settimana, ripassi a intervalli, manico interattivo con scale e accordi, suono sintetizzato, notazione C/Do. Richiede supabase/music-theory.sql." },
   { date: "2026-11-28", app: "citazioni", version: "1.4", text: "Nome dei file esportati nel formato «XX_Titolo Libro - Nome Autore»: maiuscole come nel file caricato e XX = numero di riga (la prima citazione è 1)." },
   { date: "2026-11-25", app: "audiolibri", version: "1.4", text: "Filtri molto più compatti: resta solo la voce «Filtri», che al tocco apre i controlli; tolti i pulsanti con i filtri predefiniti (Tutto, Anno corrente, ecc.)." },
   { date: "2026-11-24", app: "filmshelf", version: "1.8", text: "Filtro «Tag» in Visti: premendo «Applica» senza scegliere alcun tag si vedono i film senza tag («Azzera» toglie il filtro)." },

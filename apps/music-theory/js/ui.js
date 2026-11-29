@@ -1,7 +1,7 @@
 /**
  * ui.js — piccoli aiuti per costruire l'interfaccia, icone e testo delle lezioni.
  *
- * Testo delle lezioni (vedi docs/teoria-formato-lezioni.md):
+ * Testo delle lezioni (vedi docs/music-theory-formato-lezioni.md):
  *   {C} {F#} {Bb}   nome di nota: si scrive nella notazione scelta (C / Do)
  *   **parola**      grassetto
  *   riga vuota      nuovo paragrafo;  righe che iniziano con "- " = elenco

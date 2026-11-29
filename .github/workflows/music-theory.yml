@@ -1,0 +1,28 @@
+# Music Theory — verifica automatica di teoria, regole e lezioni.
+# Ricalcola scale, intervalli e note del manico e controlla ogni file in apps/music-theory/lezioni/.
+name: Music Theory — verifica lezioni
+
+on:
+  pull_request:
+    paths:
+      - 'apps/music-theory/**'
+      - '.github/workflows/music-theory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/music-theory/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verifica
+        run: node apps/music-theory/test/verifica.mjs --brani
