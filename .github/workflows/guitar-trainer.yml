@@ -1,0 +1,29 @@
+# Guitar Trainer — test automatici del motore di teoria e del rilevamento della nota.
+# Controlla note, scale, posizioni sul manico, intervalli, accordi, gradi, flashcard, record
+# e il rilevamento della nota con segnali sintetici a frequenze note.
+name: Guitar Trainer — test
+
+on:
+  pull_request:
+    paths:
+      - 'apps/guitar-trainer/**'
+      - '.github/workflows/guitar-trainer.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/guitar-trainer/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test del motore
+        run: node --test apps/guitar-trainer/test/*.test.mjs

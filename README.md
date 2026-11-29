@@ -8,7 +8,7 @@ Web app statica (PWA installabile) che raccoglie:
 - **TabShelf** — `apps/tabshelf/` (libreria di tablature con tag e filtri: si carica dal PC, si studia dal tablet; dati e file su Supabase. Guida completa più sotto)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
 - **FilmShelf** — `apps/filmshelf/` (film visti e watchlist con ricerca su TMDB, pensato per il telefono; dati su Supabase. Vedi «FilmShelf» più sotto)
-- **Music Theory** — `apps/music-theory/` (teoria musicale applicata alla chitarra: lezioni brevi, manico interattivo, ascolto e ripassi; progressi su Supabase. Vedi «Music Theory» più sotto)
+- **Guitar Trainer** — `apps/guitar-trainer/` (palestra di esercizi brevi per la chitarra: manico, scale con metronomo, orecchio e teoria, con record personali; dati su Supabase. Vedi «Guitar Trainer» più sotto). Il vecchio indirizzo `apps/music-theory/` porta qui.
 - `apps/tablature/` — contiene solo il reindirizzamento a TabShelf della vecchia *Guitar Tab Library* (vedi «Vecchia Guitar Tab Library»)
 
 Nessun build step e nessun framework: HTML, CSS e JavaScript (moduli ES) con percorsi relativi.
@@ -46,12 +46,12 @@ LEGGIMI.txt
 gymlog/gymlog.json    stesso formato del backup di GymLog (usabile anche da «Altro → Backup»)
 filmshelf/filmshelf.json   film e tag (la chiave TMDB NON è inclusa)
 tabshelf/             tabshelf.json + documenti/ + miniature/ (il cestino non è incluso)
-music-theory/music-theory.json   lezioni completate, schede di ripasso, impostazioni
+guitar-trainer/guitar-trainer.json   sessioni degli esercizi, flashcard, impostazioni
 audiolibri/, citazioni/, postcard-audiolibri/   impostazioni e template salvati nel browser (+ copertine)
 ```
 Come si comporta il ripristino:
 - **GymLog**: sostituisce tutto, in un'unica operazione (se si interrompe non cambia niente).
-- **Music Theory**: *integra* come la sincronizzazione dell'app: aggiunge lezioni completate e schede mancanti; una scheda già presente cambia solo se nel backup è più recente; dei percorsi sbloccati fa l'unione. Non cancella nulla.
+- **Guitar Trainer**: *integra* come la sincronizzazione dell'app: aggiunge le sessioni che mancano; impostazioni e flashcard cambiano solo se nel backup sono più recenti. Non cancella nulla. (Nei backup fatti prima, la parte di Music Theory viene indicata come «non supportata»: quei dati non esistono più.)
 - **FilmShelf** e **TabShelf**: *integrano*, non cancellano e non modificano nulla di ciò che c'è già (film con lo stesso id o id TMDB, categorie/tag con lo stesso nome, tablature con lo stesso id vengono riusati). TabShelf controlla prima lo spazio disponibile (1 GB), carica i file e solo dopo registra la scheda; se qualcosa va storto toglie i file appena caricati. Se si interrompe basta ripetere lo stesso ripristino: riparte dalle tablature che mancano. Ciò che è nel cestino non viene ripristinato.
 - **Diario, Citazioni, Postcard**: sostituiscono le impostazioni di *questo browser* (il CSV del Diario non è incluso: arriva ogni notte da Notion).
 - Prima di sostituire qualcosa (GymLog, impostazioni) la home scarica una copia di sicurezza `toolbox-prima-del-ripristino-AAAA-MM-GG.zip`; senza quella il ripristino non parte.
@@ -329,19 +329,22 @@ Stile comune della Toolbox (vedi «Stile e tema»), accento della categoria Film
   aggiornando l'elenco `CORE`.
 - `APP_VERSION` in `apps/filmshelf/js/config.js` va tenuta uguale alla versione di `filmshelf` in `assets/js/apps.js`.
 
-## Music Theory
+## Guitar Trainer
 
-Teoria musicale applicata alla chitarra (sezione Chitarra), pensata per tablet e telefono anche con la chitarra in mano. Separata da TabShelf: dati e codice distinti.
+Palestra di esercizi brevi (2–5 minuti) per la chitarra, pensata per tablet Android e telefono (sezione Chitarra). Ha sostituito Music Theory (lezioni e percorsi): il vecchio indirizzo `apps/music-theory/` è solo un reindirizzamento, che toglie anche la vecchia app installata.
 
-- **Schermate:** Oggi (la prossima lezione di ogni percorso aperto e i ripassi in scadenza), Percorsi, Fretboard (strumento libero: 12 toniche, scale maggiore, minore naturale, pentatoniche, blues; accordi maggiore, minore, maj7, 7, m7; etichette nota / intervallo / grado / nessuna), Progresso (solo la percentuale per percorso), Lezione, Ripasso.
-- **Contenuti come dati:** `apps/music-theory/lezioni/` (un JSON per lezione + `manifest.json`). Il formato è spiegato in [`docs/music-theory-formato-lezioni.md`](docs/music-theory-formato-lezioni.md): per aggiungere lezioni si creano solo nuovi file.
-- **Regole** in un unico file, `apps/music-theory/js/config.js`: tutti i percorsi e tutte le lezioni aperti da subito, da seguire nell'ordine che si preferisce (`FREE_ORDER = true`; con `false` una lezione si apre dopo la precedente e i suoi «requires»; le soglie di sblocco dei percorsi sono in `UNLOCK`, oggi vuote), scatole del ripasso (1, 3, 7, 21, 60, 120 giorni), 10 ripassi per sessione. Niente contatori di giorni consecutivi né notifiche.
-- **Teoria calcolata:** `js/theory.js` calcola note, intervalli, scale, accordi e alterazioni (diesis o bemolle secondo la tonalità). `node apps/music-theory/test/verifica.mjs` controlla la teoria, le regole e ogni lezione (le risposte con `check` vengono ricalcolate); gira anche su GitHub (`.github/workflows/music-theory.yml`). Con `--brani` stampa l'elenco dei brani citati.
-- **Fretboard (manico):** SVG (`js/fretboard.js`), destrimano, accordatura standard, 15 tasti; orizzontale su tablet e PC, verticale sul telefono. **Audio:** Web Audio API, corda pizzicata Karplus-Strong (`js/audio.js`), nessun file audio.
-- **Notazione:** pulsante «C / Do» in alto (anglosassone di default); i testi usano segnaposto come `{Bb}`. La scelta è salvata con i progressi.
-- **Database:** `supabase/music-theory.sql` (una volta sola nel SQL Editor; rilanciabile). Tabelle `musictheory_lezioni`, `musictheory_schede`, `musictheory_impostazioni` con RLS (ognuno vede e scrive solo le proprie righe), nessun accesso per `anon`. Versione dello schema in `musictheory_schema_version()` e in `SCHEMA_VERSION` di `js/config.js` (attuale: 1). Se il database non è pronto l'app lo dice e tiene i progressi sul dispositivo.
-- **Sincronizzazione** (`js/store.js`): ogni modifica va prima nel browser (`localStorage`, chiave `musictheory.v1.<id utente>`) e poi su Supabase (subito, al ritorno della rete, quando l'app torna in primo piano e ogni minuto). Se Supabase non risponde l'app resta utilizzabile e invia dopo; tra due dispositivi vince la modifica più recente, una lezione completata resta completata.
-- **Schermo acceso** durante lezioni, ripassi e Fretboard (Screen Wake Lock, `js/wakelock.js`).
-- **Backup globale:** incluso nel backup della home (`assets/js/backup/adapters/music-theory.js`). Contiene ciò che è già sul cloud: i progressi ancora in attesa di invio (senza rete) entrano nel backup successivo. **Se si aggiunge una tabella va aggiunta anche nell'adattatore.**
-- **Installazione (PWA):** `manifest.json` + `service-worker.js` (cache `musictheory-app-*`, prima la rete; non tocca mai Supabase). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file del codice (le lezioni no: vengono salvate al primo caricamento).
-- `APP_VERSION` in `apps/music-theory/js/config.js` va tenuta uguale alla versione di `music-theory` in `assets/js/apps.js`.
+- **Esercizi** (home dell'app, raggruppati; ogni card mostra il record):
+  - *Manico* — **Trova la nota** (tocco o microfono) e **Che nota è** (12 pulsanti). Impostazioni: corde, tasti, numero di domande. Le posizioni deboli (errori e lentezza) escono più spesso; la mappa dei punti deboli è condivisa dai due esercizi.
+  - *Scale* — **Scale con metronomo**: pentatonica minore e maggiore, blues (5 box), maggiore e minore naturale (5 posizioni CAGED) o tutto il manico; nomi o gradi; metronomo 40–220 BPM con suddivisioni, accento, ±5, tap tempo e nota evidenziata a tempo. «Pulita» salva il BPM per scala + posizione + suddivisione (la tonica non conta).
+  - *Orecchio* — **Intervalli** (per nome, sul manico, a orecchio; sottoinsieme a scelta) e **Accordi a orecchio** (3 livelli, tabella delle confusioni).
+  - *Teoria* — **Scale maggiori a memoria** (flashcard Leitner a 5 livelli, contate a sessioni), **Costruisci l'accordo**, **Gradi della tonalità**.
+- **Progressi:** per ogni esercizio record, grafico dello storico e dettagli (mappa del manico, precisione per intervallo e per tipo di accordo, confusioni, livelli delle flashcard). Nessun contatore di giorni consecutivi.
+- **Impostazioni:** notazione (C D E di default, oppure Do Re Mi), volume, tasti (0–12, fino a 15), orientamento del manico sul telefono, sensibilità del microfono, prova del microfono (accordatore).
+- **Motore separato dall'interfaccia:** `js/engine/` (nessun DOM) — `theory.js` (note, intervalli, scale, accordi, tonalità, gradi, spelling enarmonico: F# maggiore contiene E#, A7 = A C# E G), `neck.js` (box e posizioni CAGED), `pitch.js` (rilevamento della nota con l'algoritmo YIN; nota accettata se ferma ~150 ms entro ±50 cent), `quiz.js` (domande e controllo delle risposte), `leitner.js`, `weak.js` (punti deboli), `stats.js` (record e storico, ricalcolati sempre dalle sessioni).
+- **Test:** `node --test apps/guitar-trainer/test/*.test.mjs` (teoria, posizioni sul manico, domande, flashcard, record e rilevamento della nota con segnali sintetici). Girano anche su GitHub (`.github/workflows/guitar-trainer.yml`).
+- **Audio:** tutto sintetizzato nel browser (corda pizzicata Karplus-Strong in `js/audio.js`; clic del metronomo in `js/metronome.js`, programmato con l'orologio di Web Audio e lookahead). **Microfono:** `js/mic.js`; se il permesso è negato l'esercizio prosegue a tocco con un messaggio.
+- **Database:** `supabase/guitar-trainer.sql` (una volta sola nel SQL Editor; rilanciabile). Tabelle `guitartrainer_sessioni` (una riga per sessione: esercizio, impostazioni, metriche, dettagli) e `guitartrainer_stato` (impostazioni, ultime impostazioni degli esercizi, flashcard) con RLS: ognuno vede e scrive solo le proprie righe, nessun accesso per `anon`. Versione dello schema in `guitartrainer_schema_version()` e in `SCHEMA_VERSION` di `js/config.js` (attuale: 1). Le vecchie tabelle `musictheory_*` si cancellano con `supabase/music-theory-rimozione.sql`.
+- **Sincronizzazione** (`js/store.js`): ogni modifica va prima nel browser (`localStorage`, chiave `guitartrainer.v1.<id utente>`) e poi su Supabase (subito, al ritorno della rete, quando l'app torna in primo piano e ogni minuto). Le sessioni si sommano tra dispositivi; per lo stato vince la modifica più recente.
+- **Backup globale:** incluso nel backup della home (`assets/js/backup/adapters/guitar-trainer.js`). **Se si aggiunge una tabella va aggiunta anche nell'adattatore.**
+- **Installazione (PWA):** `manifest.json` + `service-worker.js` (cache `guitartrainer-app-*`, prima la rete; non tocca mai Supabase). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file del codice.
+- `APP_VERSION` in `apps/guitar-trainer/js/config.js` va tenuta uguale alla versione di `guitar-trainer` in `assets/js/apps.js`.

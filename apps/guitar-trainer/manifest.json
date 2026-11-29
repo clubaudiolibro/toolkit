@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "Guitar Trainer",
+  "short_name": "Guitar Trainer",
+  "description": "Palestra di esercizi brevi per la chitarra: manico, scale con metronomo, orecchio e teoria, con record personali.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#eef1f4",
+  "background_color": "#eef1f4",
+  "categories": [
+    "education",
+    "music"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
