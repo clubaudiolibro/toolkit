@@ -1,0 +1,151 @@
+{
+  "id": "f16-forme-intervalli",
+  "title": "Le forme degli intervalli sul manico",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Sul manico ogni intervallo ha una **forma** che si ripete ovunque. Dalla tonica, sulla corda più acuta vicina:\n\n- due tasti indietro: terza minore\n- un tasto indietro: terza maggiore\n- stesso tasto: quarta giusta\n- un tasto avanti: tritono\n- due tasti avanti: quinta giusta\n\nDue corde sopra e due tasti avanti c'è l'ottava.\n\n**L'eccezione**: le corde {G} e {B} distano una terza maggiore, non una quarta. Quando una forma passa dalla corda di {G} a quella di {B}, si sposta di **un tasto in avanti**."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 4,
+          "f": 1,
+          "note": "Eb"
+        },
+        {
+          "s": 4,
+          "f": 2
+        },
+        {
+          "s": 4,
+          "f": 3
+        },
+        {
+          "s": 4,
+          "f": 4,
+          "note": "F#"
+        },
+        {
+          "s": 4,
+          "f": 5
+        },
+        {
+          "s": 3,
+          "f": 5
+        }
+      ],
+      "frets": [
+        0,
+        6
+      ],
+      "labels": "interval",
+      "caption": "Tutte le forme a partire da {C} sulla corda di {A}."
+    },
+    {
+      "type": "fretboard",
+      "root": "A",
+      "positions": [
+        {
+          "s": 3,
+          "f": 2
+        },
+        {
+          "s": 2,
+          "f": 2,
+          "note": "C#"
+        },
+        {
+          "s": 2,
+          "f": 3
+        },
+        {
+          "s": 2,
+          "f": 5
+        }
+      ],
+      "frets": [
+        0,
+        6
+      ],
+      "labels": "interval",
+      "caption": "Dalla corda di {G} a quella di {B}: terza, quarta e quinta di {A} sono un tasto più avanti del solito."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Tonica sulla corda di {A}. Sulla corda di {D}, allo stesso tasto, trovi la…",
+      "options": [
+        "quarta giusta",
+        "quinta giusta",
+        "terza maggiore"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "shape",
+          "from": [
+            5,
+            3
+          ],
+          "to": [
+            4,
+            3
+          ],
+          "is": "4"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Tonica sulla 6ª corda. Sulla corda di {A}, due tasti avanti, trovi la…",
+      "options": [
+        "terza maggiore",
+        "quinta giusta",
+        "ottava"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "shape",
+          "from": [
+            6,
+            5
+          ],
+          "to": [
+            5,
+            7
+          ],
+          "is": "5"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "tap",
+      "prompt": "{D} è sulla corda di {G}, tasto 7. Sulla corda di {B}, tocca la sua quinta.",
+      "target": {
+        "root": "D",
+        "interval": "5"
+      },
+      "strings": [
+        2
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "explain": "La quinta è {A}. Passando da {G} a {B} la forma si sposta di un tasto: tasto 10, non 9."
+    }
+  ]
+}

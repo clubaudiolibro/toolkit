@@ -1,0 +1,143 @@
+{
+  "id": "f22-trovare-tonalita",
+  "title": "Trovare la tonalità di un brano",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Un metodo semplice, usando gli accordi:\n\n- Guarda il **primo e l'ultimo accordo**: spesso sono la tonica.\n- Cerca l'accordo su cui il brano «si riposa», di solito alla fine delle frasi.\n- Controlla le note degli accordi: devono stare tutte nella scala della tonalità.\n\nEsempio: {A}, {F#}m, {D}, {E}. Le note sono {A} {C#} {E}, {F#} {A} {C#}, {D} {F#} {A}, {E} {G#} {B}. Ci sono {F#}, {C#} e {G#}: tre diesis, cioè {A} maggiore (o la sua relativa {F#} minore). Il giro parte e si chiude su {A}: la tonalità è **{A} maggiore**.\n\nSe l'accordo di riposo è minore, pensa alla relativa minore: stesse note, altra casa."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Stand by Me",
+          "artist": "Ben E. King",
+          "listen": "Nella versione originale il giro è proprio {A}, {F#}m, {D}, {E}: tonalità di {A} maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Accordi {G}, {C}, {D}, {E}m: in che tonalità maggiore stanno?",
+      "options": [
+        "{G} maggiore",
+        "{C} maggiore",
+        "{D} maggiore"
+      ],
+      "answer": 0,
+      "explain": "C'è {F#} (in {D}) e c'è {C} (in {C}): solo {G} maggiore li contiene tutti.",
+      "check": [
+        {
+          "kind": "keyOfChords",
+          "chords": [
+            [
+              "G",
+              "maj"
+            ],
+            [
+              "C",
+              "maj"
+            ],
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "E",
+              "min"
+            ]
+          ],
+          "is": [
+            "G"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Accordi {D}, {G}, {A}, {B}m: che tonalità è?",
+      "options": [
+        "{D} maggiore",
+        "{G} maggiore",
+        "{A} maggiore"
+      ],
+      "answer": 0,
+      "explain": "Note alterate: {F#} e {C#}. Due diesis: {D} maggiore.",
+      "check": [
+        {
+          "kind": "keyOfChords",
+          "chords": [
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "G",
+              "maj"
+            ],
+            [
+              "A",
+              "maj"
+            ],
+            [
+              "B",
+              "min"
+            ]
+          ],
+          "is": [
+            "D"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Un brano usa {A}m, {F}, {C}, {G} e si chiude su {A}m. Che tonalità è?",
+      "options": [
+        "{A} minore",
+        "{C} maggiore",
+        "{F} maggiore"
+      ],
+      "answer": 0,
+      "explain": "Le note sono quelle di {C} maggiore, ma la casa è {A}m: è la relativa, {A} minore.",
+      "check": [
+        {
+          "kind": "keyOfChords",
+          "chords": [
+            [
+              "A",
+              "min"
+            ],
+            [
+              "F",
+              "maj"
+            ],
+            [
+              "C",
+              "maj"
+            ],
+            [
+              "G",
+              "maj"
+            ]
+          ],
+          "is": [
+            "C"
+          ],
+          "answerCheck": false
+        },
+        {
+          "kind": "relativeMinor",
+          "root": "C",
+          "is": "A"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "f17-tonalita",
+  "title": "Che cos'è una tonalità",
+  "minutes": 3,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Quando un brano gira intorno a una nota, quella nota è la **tonica** e il brano è in quella **tonalità**.\n\nUn brano in {G} maggiore usa soprattutto le note della scala di {G} maggiore, e alla fine sembra «tornare a casa» su {G}.\n\nLa tonalità ti dice due cose: la casa (la tonica) e le note da usare (la scala). Se un brano è in {G}, sai già che userai {F#} e non {F}.\n\nAnche gli accordi principali nascono dalla scala: in {G} maggiore ci sono {G}, {C}, {D} ed {E}m, accordi aperti che conosci bene."
+    },
+    {
+      "type": "fretboard",
+      "root": "G",
+      "scale": "major",
+      "frets": [
+        2,
+        5
+      ],
+      "labels": "note",
+      "toggle": true,
+      "caption": "Le note di {G} maggiore tra il tasto 2 e il 5.",
+      "play": {
+        "root": "G2",
+        "scale": "major"
+      },
+      "playLabel": "Ascolta {G} maggiore"
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Knockin' on Heaven's Door",
+          "artist": "Bob Dylan",
+          "listen": "Gli accordi {G}, {D}, {A}m e {C} appartengono tutti alla tonalità di {G} maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "In {G} maggiore quale nota usi?",
+      "options": [
+        "{F}",
+        "{F#}"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "signature",
+          "root": "G",
+          "notes": [
+            "F#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Quale accordo NON appartiene a {G} maggiore?",
+      "options": [
+        "{C}",
+        "{D}",
+        "{F}"
+      ],
+      "answer": 2,
+      "explain": "{F} contiene {F}, ma in {G} maggiore c'è {F#}.",
+      "check": [
+        {
+          "kind": "chordInKey",
+          "key": "G",
+          "root": "F",
+          "chord": "maj",
+          "is": false
+        },
+        {
+          "kind": "chordInKey",
+          "key": "G",
+          "root": "C",
+          "chord": "maj",
+          "is": true
+        },
+        {
+          "kind": "chordInKey",
+          "key": "G",
+          "root": "D",
+          "chord": "maj",
+          "is": true
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "La tonica è…",
+      "options": [
+        "la nota su cui il brano torna a casa",
+        "la nota più acuta del brano",
+        "il primo accordo del ritornello"
+      ],
+      "answer": 0
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "o01-sale-scende",
+  "title": "Salire e scendere",
+  "minutes": 3,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "L'orecchio si allena come le dita: poco alla volta. Primo passo: capire se due note **salgono** o **scendono**.\n\nAscolta le coppie qui sotto. Non cercare ancora il nome dell'intervallo: senti solo la direzione.\n\nAiutati con la voce: canticchia le due note, anche a bocca chiusa. La voce sa dove va prima che tu sappia spiegarlo.\n\nI salti grandi sono più facili; i passi piccoli chiedono più attenzione. È normale."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Sale (salto grande)",
+          "play": {
+            "root": "C3",
+            "interval": "5",
+            "mode": "up"
+          }
+        },
+        {
+          "label": "Scende (salto grande)",
+          "play": {
+            "root": "C3",
+            "interval": "5",
+            "mode": "down"
+          }
+        },
+        {
+          "label": "Sale (passo piccolo)",
+          "play": {
+            "root": "E3",
+            "interval": "2",
+            "mode": "up"
+          }
+        },
+        {
+          "label": "Scende (passo piccolo)",
+          "play": {
+            "root": "E3",
+            "interval": "2",
+            "mode": "down"
+          }
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Le due note salgono o scendono?",
+      "play": {
+        "root": "D3",
+        "interval": "6",
+        "mode": "down"
+      },
+      "ask": "direction",
+      "options": [
+        "salgono",
+        "scendono"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q2",
+      "type": "listen",
+      "prompt": "Le due note salgono o scendono?",
+      "play": {
+        "root": "G2",
+        "interval": "4",
+        "mode": "up"
+      },
+      "ask": "direction",
+      "options": [
+        "salgono",
+        "scendono"
+      ],
+      "answer": 0,
+      "transpose": true
+    },
+    {
+      "id": "q3",
+      "type": "listen",
+      "prompt": "E queste, più vicine?",
+      "play": {
+        "root": "A2",
+        "interval": "2",
+        "mode": "down"
+      },
+      "ask": "direction",
+      "options": [
+        "salgono",
+        "scendono"
+      ],
+      "answer": 1,
+      "transpose": true
+    }
+  ]
+}

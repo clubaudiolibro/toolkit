@@ -1,0 +1,127 @@
+{
+  "id": "f10-seconde",
+  "title": "Seconda maggiore e minore",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Una **seconda** sta tra due lettere vicine. Ha due misure:\n\n- **seconda minore** (2m): 1 semitono, 1 tasto. Es. {E}–{F}, {B}–{C}.\n- **seconda maggiore** (2M): 2 semitoni, 2 tasti. Es. {C}–{D}, {G}–{A}.\n\nSono il semitono e il tono che conosci già, con il loro nome da intervallo.\n\nLa seconda minore suona stretta e tesa. La seconda maggiore è il passo normale di una melodia."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 4,
+          "note": "Db"
+        },
+        {
+          "s": 5,
+          "f": 5
+        }
+      ],
+      "frets": [
+        0,
+        7
+      ],
+      "labels": "interval",
+      "toggle": true,
+      "caption": "Da {C} (tasto 3): {Db} è la seconda minore, {D} la seconda maggiore."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Seconda minore",
+          "play": {
+            "root": "C3",
+            "interval": "b2"
+          }
+        },
+        {
+          "label": "Seconda maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Yesterday",
+          "artist": "The Beatles",
+          "listen": "Le prime due note della melodia scendono di una seconda maggiore."
+        },
+        {
+          "title": "Tanti auguri a te",
+          "artist": "tradizionale",
+          "listen": "Dopo le due note uguali iniziali, la melodia sale di una seconda maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Che intervallo senti?",
+      "play": {
+        "root": "D3",
+        "interval": "b2",
+        "mode": "up"
+      },
+      "ask": "interval",
+      "options": [
+        "seconda minore",
+        "seconda maggiore"
+      ],
+      "answer": 0,
+      "transpose": true,
+      "explain": "Un solo semitono: il passo più stretto."
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "{B}–{C} è una…",
+      "options": [
+        "seconda minore",
+        "seconda maggiore"
+      ],
+      "answer": 0,
+      "explain": "Tra {B} e {C} c'è un solo semitono.",
+      "check": [
+        {
+          "kind": "interval",
+          "from": "B",
+          "to": "C",
+          "is": "b2"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "tap",
+      "prompt": "Sulla corda di {G}, tocca la seconda maggiore sopra {A} (tasto 2).",
+      "target": {
+        "root": "A",
+        "interval": "2"
+      },
+      "strings": [
+        3
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "explain": "Due tasti sopra {A}: {B}, al tasto 4."
+    }
+  ]
+}

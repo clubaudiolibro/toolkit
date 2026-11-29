@@ -1,0 +1,151 @@
+{
+  "id": "f11-terze",
+  "title": "Terza maggiore e minore",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "La terza è l'intervallo più importante: decide se un accordo è **maggiore o minore**.\n\n- **terza maggiore** (3M): 4 semitoni, 4 tasti. Es. {C}–{E}.\n- **terza minore** (3m): 3 semitoni, 3 tasti. Es. {A}–{C}.\n\nSulla stessa corda conti 4 tasti per la maggiore, 3 per la minore.\n\nScorciatoia: sulla corda più acuta vicina la terza maggiore è **un tasto indietro**, la minore **due tasti indietro**. Tra le corde di {G} e {B} tutto si sposta di un tasto in avanti."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 7
+        },
+        {
+          "s": 4,
+          "f": 2
+        }
+      ],
+      "frets": [
+        0,
+        8
+      ],
+      "labels": "interval",
+      "caption": "Terza maggiore di {C}: {E}, 4 tasti sopra oppure sulla corda di {D} un tasto indietro."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 6,
+          "note": "Eb"
+        },
+        {
+          "s": 4,
+          "f": 1,
+          "note": "Eb"
+        }
+      ],
+      "frets": [
+        0,
+        8
+      ],
+      "labels": "interval",
+      "caption": "Terza minore di {C}: {Eb}, 3 tasti sopra oppure sulla corda di {D} due tasti indietro."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "Terza maggiore",
+          "play": {
+            "root": "C3",
+            "interval": "3"
+          }
+        },
+        {
+          "label": "Terza minore",
+          "play": {
+            "root": "C3",
+            "interval": "b3"
+          }
+        }
+      ]
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "When the Saints Go Marching In",
+          "artist": "tradizionale",
+          "listen": "Le prime due note salgono di una terza maggiore."
+        },
+        {
+          "title": "Hey Jude",
+          "artist": "The Beatles",
+          "listen": "Le due note di «Hey Jude» all'inizio scendono di una terza minore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "{A}–{C} è una…",
+      "options": [
+        "terza minore",
+        "terza maggiore"
+      ],
+      "answer": 0,
+      "explain": "{A} {A#} {B} {C}: 3 semitoni.",
+      "check": [
+        {
+          "kind": "interval",
+          "from": "A",
+          "to": "C",
+          "is": "b3"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "tap",
+      "prompt": "Sulla corda di {A}, tocca la terza maggiore di {C} ({C} è al tasto 3).",
+      "target": {
+        "root": "C",
+        "interval": "3"
+      },
+      "strings": [
+        5
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "explain": "4 tasti sopra {C}: {E}, al tasto 7."
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Quanti semitoni ha una terza minore?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "check": [
+        {
+          "kind": "semitonesOf",
+          "interval": "b3",
+          "is": 3
+        }
+      ]
+    }
+  ]
+}
