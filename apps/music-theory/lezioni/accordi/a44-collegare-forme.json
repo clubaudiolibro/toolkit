@@ -1,0 +1,354 @@
+{
+  "id": "a44-collegare-forme",
+  "title": "Collegare le forme più vicine",
+  "minutes": 4,
+  "requires": [
+    "a43-scegliere-forma",
+    "a40-ii-v-i-manico"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Per accompagnare bene non basta conoscere le forme: bisogna **collegarle**. La regola è una: **muovi la mano il meno possibile**.\n\n- scegli la forma del primo accordo;\n- per il successivo, cerca la tonica **vicina**: spesso sull'altra corda (6ª ↔ 5ª), entro due o tre tasti;\n- tieni ferme le **note in comune** quando puoi, e muovi le altre di un tasto o due.\n\nEsempio, I – vi – ii – V in {C}, tutto tra il tasto 3 e il 7:\n\n- {C}maj7: x 3 5 4 5 3 (5ª corda)\n- {A}m7: 5 7 5 5 5 5 (6ª corda)\n- {D}m7: x 5 7 5 6 5 (5ª corda)\n- {G}7: 3 5 3 4 3 3 (6ª corda)\n\nLe note in comune aiutano: {C}maj7 e {A}m7 condividono {C}, {E} e {G}; {D}m7 e {G}7 condividono {D} e {F}. Più note restano, più il cambio suona morbido."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3,
+          "label": "I"
+        },
+        {
+          "s": 6,
+          "f": 5,
+          "label": "vi"
+        },
+        {
+          "s": 5,
+          "f": 5,
+          "label": "ii"
+        },
+        {
+          "s": 6,
+          "f": 3,
+          "label": "V"
+        }
+      ],
+      "frets": [
+        1,
+        7
+      ],
+      "labels": "note",
+      "toggle": false,
+      "caption": "Le toniche di {C}maj7, {A}m7, {D}m7 e {G}7: tutte nella stessa zona.",
+      "check": [
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 3,
+          "is": "C"
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 5,
+          "is": "A"
+        },
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 5,
+          "is": "D"
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 3,
+          "is": "G"
+        },
+        {
+          "kind": "progression",
+          "key": "C",
+          "degrees": [
+            "Imaj7",
+            "vi7",
+            "ii7",
+            "V7"
+          ],
+          "is": [
+            [
+              "C",
+              "maj7"
+            ],
+            [
+              "A",
+              "min7"
+            ],
+            [
+              "D",
+              "min7"
+            ],
+            [
+              "G",
+              "dom7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I · {C}maj7",
+          "play": {
+            "positions": [
+              {
+                "s": 5,
+                "f": 3
+              },
+              {
+                "s": 4,
+                "f": 5
+              },
+              {
+                "s": 3,
+                "f": 4
+              },
+              {
+                "s": 2,
+                "f": 5
+              },
+              {
+                "s": 1,
+                "f": 3
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "C",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "vi · {A}m7",
+          "play": {
+            "positions": [
+              {
+                "s": 6,
+                "f": 5
+              },
+              {
+                "s": 5,
+                "f": 7
+              },
+              {
+                "s": 4,
+                "f": 5
+              },
+              {
+                "s": 3,
+                "f": 5
+              },
+              {
+                "s": 2,
+                "f": 5
+              },
+              {
+                "s": 1,
+                "f": 5
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "A",
+                  "min7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ii · {D}m7",
+          "play": {
+            "positions": [
+              {
+                "s": 5,
+                "f": 5
+              },
+              {
+                "s": 4,
+                "f": 7
+              },
+              {
+                "s": 3,
+                "f": 5
+              },
+              {
+                "s": 2,
+                "f": 6
+              },
+              {
+                "s": 1,
+                "f": 5
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "D",
+                  "min7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "V · {G}7",
+          "play": {
+            "positions": [
+              {
+                "s": 6,
+                "f": 3
+              },
+              {
+                "s": 5,
+                "f": 5
+              },
+              {
+                "s": 4,
+                "f": 3
+              },
+              {
+                "s": 3,
+                "f": 4
+              },
+              {
+                "s": 2,
+                "f": 3
+              },
+              {
+                "s": 1,
+                "f": 3
+              }
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "G",
+                  "dom7"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "caption": "Suonali in fila senza spostare la mano."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali note hanno in comune {C}maj7 e {A}m7?",
+      "options": [
+        "{C}, {E} e {G}",
+        "solo {C}",
+        "{A} e {B}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "common",
+          "a": [
+            "C",
+            "maj7"
+          ],
+          "b": [
+            "A",
+            "min7"
+          ],
+          "is": [
+            "C",
+            "E",
+            "G"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "tap",
+      "prompt": "Dopo {G}7 al tasto 3 della 6ª corda, cerca il {C}maj7 più vicino: tocca la sua tonica sulla 5ª corda.",
+      "target": {
+        "note": "C"
+      },
+      "strings": [
+        5
+      ],
+      "frets": [
+        0,
+        12
+      ],
+      "explain": "Tasto 3, proprio sotto: stesso tasto, corda accanto."
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Suoni {C}maj7 x 3 5 4 5 3 e poi vuoi {F}maj7. Quale forma è più vicina?",
+      "options": [
+        "tonica sulla 6ª corda al tasto 1",
+        "tonica sulla 5ª corda al tasto 8",
+        "tonica sulla 6ª corda al tasto 13"
+      ],
+      "answer": 0,
+      "explain": "1 x 2 2 1 x: la mano scende solo di due tasti.",
+      "check": [
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 1,
+          "is": "F",
+          "answerCheck": false
+        },
+        {
+          "kind": "fret",
+          "string": 5,
+          "fret": 8,
+          "is": "F",
+          "answerCheck": false
+        },
+        {
+          "kind": "fret",
+          "string": 6,
+          "fret": 13,
+          "is": "F",
+          "answerCheck": false
+        }
+      ]
+    }
+  ]
+}

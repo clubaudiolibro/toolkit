@@ -1,0 +1,195 @@
+{
+  "id": "a39-ii-v-i",
+  "title": "Il ii – V – I",
+  "minutes": 4,
+  "requires": [
+    "a26-armonizzare-settime",
+    "a31-terza-settima",
+    "f19-giro-diesis"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Il **ii – V – I** è la cadenza più importante del jazz, e la trovi anche nel soul, nel pop e nella bossa nova. Con le settime:\n\n- in {C}: {D}m7 – {G}7 – {C}maj7\n- in {G}: {A}m7 – {D}7 – {G}maj7\n- in {F}: {G}m7 – {C}7 – {F}maj7\n- in {Bb}: {C}m7 – {F}7 – {Bb}maj7\n\nPerché funziona:\n\n- ogni tonica è una **quarta sopra** la precedente ({D} → {G} → {C}): è il movimento più forte del basso, quello del V – I;\n- il ii prepara il V: {D}m7 e {G}7 hanno due note in comune, {D} e {F};\n- le note guida si muovono di pochissimo, come hai visto in «Terza e settima».\n\nIl V – I lo conosci già dalle cadenze: il ii davanti lo rende ancora più chiaro. Quando senti un m7 seguito da un 7 una quarta sopra, aspettati il I."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "ii – V – I in {C}",
+          "play": {
+            "notes": [
+              "D3",
+              "F3",
+              "A3",
+              "C4",
+              "G2",
+              "B2",
+              "D3",
+              "F3",
+              "C3",
+              "E3",
+              "G3",
+              "B3"
+            ]
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "D",
+                  "min7"
+                ],
+                [
+                  "G",
+                  "dom7"
+                ],
+                [
+                  "C",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ii – V – I in {F}",
+          "play": {
+            "notes": [
+              "G2",
+              "Bb2",
+              "D3",
+              "F3",
+              "C3",
+              "E3",
+              "G3",
+              "Bb3",
+              "F2",
+              "A2",
+              "C3",
+              "E3"
+            ]
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "G",
+                  "min7"
+                ],
+                [
+                  "C",
+                  "dom7"
+                ],
+                [
+                  "F",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "ii – V – I in {G}, con le settime:",
+      "options": [
+        "{A}m7, {D}7, {G}maj7",
+        "{A}7, {D}m7, {G}maj7",
+        "{D}m7, {G}7, {C}maj7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "G",
+          "degrees": [
+            "ii7",
+            "V7",
+            "Imaj7"
+          ],
+          "is": [
+            [
+              "A",
+              "min7"
+            ],
+            [
+              "D",
+              "dom7"
+            ],
+            [
+              "G",
+              "maj7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "{C}m7, {F}7, {Bb}maj7 in {Bb}: che gradi sono?",
+      "options": [
+        "ii7 – V7 – Imaj7",
+        "vi7 – IV7 – Imaj7",
+        "ii7 – IV7 – Imaj7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "romanOf",
+          "key": "Bb",
+          "chords": [
+            [
+              "C",
+              "min7"
+            ],
+            [
+              "F",
+              "dom7"
+            ],
+            [
+              "Bb",
+              "maj7"
+            ]
+          ],
+          "is": "ii7 – V7 – Imaj7"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Quali note hanno in comune {D}m7 e {G}7?",
+      "options": [
+        "{D} e {F}",
+        "{G} e {B}",
+        "nessuna"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "common",
+          "a": [
+            "D",
+            "min7"
+          ],
+          "b": [
+            "G",
+            "dom7"
+          ],
+          "is": [
+            "D",
+            "F"
+          ]
+        }
+      ]
+    }
+  ]
+}

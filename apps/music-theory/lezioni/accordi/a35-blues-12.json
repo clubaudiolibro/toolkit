@@ -1,0 +1,150 @@
+{
+  "id": "a35-blues-12",
+  "title": "Il blues di 12 battute",
+  "minutes": 4,
+  "requires": [
+    "a14-accordi-primari",
+    "a24-settima-dominante"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Il **blues di 12 battute** è la struttura più famosa del blues e del rock'n'roll: tre accordi, I, IV e V, **tutti con la settima di dominante**.\n\nIn {A} (I7 = {A}7, IV7 = {D}7, V7 = {E}7), una riga = quattro battute:\n\n- {A}7 | {A}7 | {A}7 | {A}7\n- {D}7 | {D}7 | {A}7 | {A}7\n- {E}7 | {D}7 | {A}7 | {A}7\n\nSono tre frasi da quattro: la prima resta a casa, la seconda va al IV e torna, la terza sale al V, scende al IV e chiude sul I.\n\nNota la regola infranta: in {A} maggiore l'accordo sul I sarebbe {A}maj7 e sul IV {D}maj7. Il blues li trasforma tutti in **7**: è proprio quella b7 a dare il colore blues.\n\nAscoltando un blues, conta le battute: presto sentirai da solo il cambio alla 5ª e alla 9ª."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I7 · {A}7",
+          "play": {
+            "root": "A2",
+            "chord": "dom7"
+          }
+        },
+        {
+          "label": "IV7 · {D}7",
+          "play": {
+            "root": "D3",
+            "chord": "dom7"
+          }
+        },
+        {
+          "label": "V7 · {E}7",
+          "play": {
+            "root": "E2",
+            "chord": "dom7"
+          }
+        }
+      ],
+      "caption": "I tre accordi del blues in {A}."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Johnny B. Goode",
+          "artist": "Chuck Berry",
+          "listen": "La strofa è un blues di 12 battute: conta le battute e senti dove arrivano IV e V."
+        },
+        {
+          "title": "Hound Dog",
+          "artist": "Elvis Presley",
+          "listen": "Ogni strofa è un blues di 12 battute."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Blues in {E}: quali sono I7, IV7 e V7?",
+      "options": [
+        "{E}7, {A}7, {B}7",
+        "{E}7, {A}7, {B}m7",
+        "{E}maj7, {A}maj7, {B}7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "E",
+          "degrees": [
+            "I7",
+            "IV7",
+            "V7"
+          ],
+          "is": [
+            [
+              "E",
+              "dom7"
+            ],
+            [
+              "A",
+              "dom7"
+            ],
+            [
+              "B",
+              "dom7"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Blues in {A}: che accordo c'è alla 9ª battuta?",
+      "options": [
+        "{E}7",
+        "{D}7",
+        "{A}7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "blues",
+          "key": "A",
+          "bar": 9,
+          "is": [
+            "E",
+            "dom7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "In quale battuta arriva per la prima volta il IV7?",
+      "options": [
+        "nella 5ª",
+        "nella 2ª",
+        "nella 9ª"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "blues",
+          "key": "A",
+          "bar": 5,
+          "is": [
+            "D",
+            "dom7"
+          ],
+          "answerCheck": false
+        },
+        {
+          "kind": "blues",
+          "key": "A",
+          "bar": 4,
+          "is": [
+            "A",
+            "dom7"
+          ],
+          "answerCheck": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "id": "a23-maj7",
+  "title": "La settima maggiore: maj7",
+  "minutes": 4,
+  "requires": [
+    "a22-cos-e-settima",
+    "a02-triade-maggiore"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "**maj7** = triade maggiore + settima maggiore: **1 – 3 – 5 – 7**.\n\n- {C}maj7: {C} {E} {G} {B}\n- {F}maj7: {F} {A} {C} {E}\n- {G}maj7: {G} {B} {D} {F#}\n\nLa settima maggiore sta **un semitono sotto l'ottava**: sul manico, un tasto sotto la tonica ripetuta. È vicinissima alla tonica e la sfiora: per questo il suono è morbido, sognante, un po' sospeso.\n\nLa sigla si scrive {C}maj7, ma la trovi anche come {C}M7 o {C}Δ. Attenzione: «maj» riguarda la **settima**; la triade sotto è comunque maggiore.\n\nDove si sente: ballate, soul, bossa nova, pop morbido. Al posto di una triade maggiore la rende più «aperta», senza cambiarne il ruolo nel giro."
+    },
+    {
+      "type": "fretboard",
+      "root": "F",
+      "positions": [
+        {
+          "s": 4,
+          "f": 3
+        },
+        {
+          "s": 3,
+          "f": 2
+        },
+        {
+          "s": 2,
+          "f": 1
+        },
+        {
+          "s": 1,
+          "f": 0
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{F}maj7 piccolo, senza barré: il cantino a vuoto ({E}) è la settima.",
+      "play": {
+        "positions": [
+          {
+            "s": 4,
+            "f": 3
+          },
+          {
+            "s": 3,
+            "f": 2
+          },
+          {
+            "s": 2,
+            "f": 1
+          },
+          {
+            "s": 1,
+            "f": 0
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "F",
+            "maj7"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "{F}",
+          "play": {
+            "notes": [
+              "F3",
+              "A3",
+              "C4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "F",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "{F}maj7",
+          "play": {
+            "notes": [
+              "F3",
+              "A3",
+              "C4",
+              "E4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "F",
+                  "maj7"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Something",
+          "artist": "The Beatles",
+          "listen": "All'inizio della strofa il {C} diventa {C}maj7 e poi {C}7: ascolta la nota che scende di un semitono alla volta ({C}, {B}, {Bb}) prima del {F}."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali note ha {G}maj7?",
+      "options": [
+        "{G} {B} {D} {F#}",
+        "{G} {B} {D} {F}",
+        "{G} {Bb} {D} {F}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "chord",
+          "root": "G",
+          "quality": "maj7",
+          "is": [
+            "G",
+            "B",
+            "D",
+            "F#"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "listen",
+      "prompt": "Triade maggiore o maj7?",
+      "play": {
+        "root": "C3",
+        "chord": "maj7"
+      },
+      "ask": "quality",
+      "options": [
+        "settima maggiore",
+        "maggiore"
+      ],
+      "answer": 0,
+      "transpose": true
+    },
+    {
+      "id": "q3",
+      "type": "tap",
+      "prompt": "Sulla corda di {D}, {F} è al tasto 3 e di nuovo al 15: tocca la settima di {F}maj7.",
+      "target": {
+        "root": "F",
+        "interval": "7"
+      },
+      "strings": [
+        4
+      ],
+      "frets": [
+        3,
+        15
+      ],
+      "explain": "{E}, al tasto 14: un tasto sotto il {F} all'ottava."
+    }
+  ]
+}

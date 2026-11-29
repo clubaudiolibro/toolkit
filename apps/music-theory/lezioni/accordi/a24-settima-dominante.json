@@ -1,0 +1,208 @@
+{
+  "id": "a24-settima-dominante",
+  "title": "La settima di dominante: 7",
+  "minutes": 4,
+  "requires": [
+    "a22-cos-e-settima",
+    "a20-cadenze",
+    "f15-ottava-tritono"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "**7** (settima di dominante) = triade maggiore + settima **minore**: **1 – 3 – 5 – b7**.\n\n- {G}7: {G} {B} {D} {F}\n- {D}7: {D} {F#} {A} {C}\n- {E}7: {E} {G#} {B} {D}\n\nLa b7 sta **un tono sotto l'ottava**: due tasti sotto la tonica.\n\nSi chiama «di dominante» perché nasce da sola sul **V grado**: in {C}, impilando terze su {G} si ottiene {G} {B} {D} {F}. È l'accordo della tensione: tra la terza {B} e la settima {F} c'è un **tritono**, l'intervallo più instabile. Si scioglie andando a {C}: {B} sale a {C}, {F} scende a {E}.\n\nNel blues e nel rock'n'roll si usa anche su accordi che non sono il V, per il suo suono ruvido: lo vedrai nel blues di 12 battute.\n\nLa sigla è solo il numero: {G}7. Niente «maj», niente «m»."
+    },
+    {
+      "type": "fretboard",
+      "root": "G",
+      "positions": [
+        {
+          "s": 6,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 2
+        },
+        {
+          "s": 4,
+          "f": 0
+        },
+        {
+          "s": 3,
+          "f": 0
+        },
+        {
+          "s": 2,
+          "f": 0
+        },
+        {
+          "s": 1,
+          "f": 1
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{G}7 aperto: il cantino al tasto 1 è {F}, la b7.",
+      "play": {
+        "positions": [
+          {
+            "s": 6,
+            "f": 3
+          },
+          {
+            "s": 5,
+            "f": 2
+          },
+          {
+            "s": 4,
+            "f": 0
+          },
+          {
+            "s": 3,
+            "f": 0
+          },
+          {
+            "s": 2,
+            "f": 0
+          },
+          {
+            "s": 1,
+            "f": 1
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "G",
+            "dom7"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "{G}7",
+          "play": {
+            "root": "G2",
+            "chord": "dom7"
+          }
+        },
+        {
+          "label": "{G}7 → {C}",
+          "play": {
+            "notes": [
+              "G2",
+              "B2",
+              "D3",
+              "F3",
+              "C3",
+              "E3",
+              "G3",
+              "C4"
+            ]
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "G",
+                  "dom7"
+                ],
+                [
+                  "C",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "caption": "Nel passaggio {B} sale a {C} e {F} scende a {E}."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali note ha {D}7?",
+      "options": [
+        "{D} {F#} {A} {C}",
+        "{D} {F#} {A} {C#}",
+        "{D} {F} {A} {C}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "chord",
+          "root": "D",
+          "quality": "dom7",
+          "is": [
+            "D",
+            "F#",
+            "A",
+            "C"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In {C} maggiore, su quale grado nasce da sola la settima di dominante?",
+      "options": [
+        "sul V: {G}7",
+        "sul I: {C}7",
+        "sul IV: {F}7"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "C",
+          "degree": 5,
+          "seventh": true,
+          "is": [
+            "G",
+            "dom7"
+          ],
+          "answerCheck": false
+        },
+        {
+          "kind": "diatonicCount",
+          "quality": "dom7",
+          "seventh": true,
+          "is": 1,
+          "answerCheck": false
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "listen",
+      "prompt": "maj7 o settima di dominante?",
+      "play": {
+        "root": "A2",
+        "chord": "dom7"
+      },
+      "ask": "quality",
+      "options": [
+        "settima di dominante",
+        "settima maggiore"
+      ],
+      "answer": 0,
+      "transpose": true
+    }
+  ]
+}

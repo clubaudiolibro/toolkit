@@ -77,7 +77,7 @@ const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: a
   // Minore naturale = relativa della maggiore; pentatonica minore = minore senza 2 e 6
   for (const r of ALL) {
     const rel = T.relativeMinor(r);
-    eq(new Set(T.scaleNotes(rel, 'minor').map(x => x.note)), new Set(T.scaleNotes(r, 'major').map(x => x.note)), `Relativa di ${r}`);
+    eq(T.scaleNotes(rel, 'minor').map(x => x.note).sort(), T.scaleNotes(r, 'major').map(x => x.note).sort(), `Relativa di ${r}`);
   }
   eq(T.SCALES.pentaMinor.formula, T.SCALES.minor.formula.filter(c => !['2', 'b6'].includes(c)), 'Pentatonica minore');
   eq(T.SCALES.pentaMajor.formula, T.SCALES.major.formula.filter(c => !['4', '7'].includes(c)), 'Pentatonica maggiore');
@@ -105,8 +105,13 @@ const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: a
 const H_CHORDS = {
   maj: ['1', '3', '5'], min: ['1', 'b3', '5'], dim: ['1', 'b3', 'b5'], aug: ['1', '3', '#5'], '5': ['1', '5'],
   maj7: ['1', '3', '5', '7'], dom7: ['1', '3', '5', 'b7'], min7: ['1', 'b3', '5', 'b7'],
+  // blocco 2: semidiminuito (m7b5, ø), sospesi, add9 (il 9 è il 2 un'ottava sopra) e sesta
+  m7b5: ['1', 'b3', 'b5', 'b7'], sus2: ['1', '2', '5'], sus4: ['1', '4', '5'], add9: ['1', '3', '5', '2'], '6': ['1', '3', '5', '6'],
 };
-const H_SYM = { maj: '', min: 'm', dim: 'dim', aug: 'aug', '5': '5', maj7: 'maj7', dom7: '7', min7: 'm7' };
+const H_SYM = { maj: '', min: 'm', dim: 'dim', aug: 'aug', '5': '5', maj7: 'maj7', dom7: '7', min7: 'm7', m7b5: 'm7b5', sus2: 'sus2', sus4: 'sus4', add9: 'add9', '6': '6' };
+/** Triade su cui poggia un accordo di settima (per maiuscolo/minuscolo dei gradi). */
+const H_TRIAD = { maj7: 'maj', dom7: 'maj', min7: 'min', m7b5: 'dim' };
+const H_SEVENTHS = ['maj7', 'dom7', 'min7', 'm7b5'];
 const H_QNAME = { maj: 'maggiore', min: 'minore', dim: 'diminuito', aug: 'aumentato', '5': 'power chord' };
 const H_MODES = { major: T.SCALES.major.formula, minor: T.SCALES.minor.formula, mixolydian: ['1', '2', '3', '4', '5', '6', 'b7'] };
 const H_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb'];
@@ -125,10 +130,20 @@ function hIdentify(notes) {
   }
   return null;
 }
-/** Triade costruita per terze sul grado `degree` (1..7) di una scala a sette note. */
-function hDiatonic(key, mode, degree) {
+/**
+ * Le note (nomi o MIDI) formano esattamente l'accordo root+quality? (tutte e solo le sue note,
+ * ripetizioni ammesse; `omit` = gradi tolti, es. ["5"] nelle forme a tre note).
+ * Serve per gli accordi con due nomi possibili ({C}6 = {A}m7, {C}sus2 = {G}sus4): si controlla quello dichiarato.
+ */
+function hMatch(notes, root, q, omit = []) {
+  const pcs = new Set(notes.map(n => (typeof n === 'number' ? T.mod(n, 12) : T.pitchClass(n))));
+  const want = new Set(H_CHORDS[q].filter(c => !omit.includes(c)).map(c => T.mod(T.pitchClass(root) + semisOf(c), 12)));
+  return pcs.size === want.size && [...want].every(p => pcs.has(p));
+}
+/** Accordo costruito per terze sul grado `degree` (1..7) di una scala a sette note: triade (size 3) o settima (size 4). */
+function hDiatonic(key, mode, degree, size = 3) {
   const sc = H_MODES[mode].map(c => T.transpose(key, c));
-  const notes = [0, 2, 4].map(k => sc[(degree - 1 + k) % 7]);
+  const notes = [0, 2, 4, 6].slice(0, size).map(k => sc[(degree - 1 + k) % 7]);
   const id = hIdentify(notes);
   return { root: notes[0], quality: id && T.pitchClass(notes[0]) === id.rootPc ? id.quality : null, notes };
 }
@@ -139,24 +154,49 @@ function hRoman(key, root, q) {
   const diff = semisOf(code) - semisOf(T.SCALES.major.formula[deg - 1]);
   const acc = diff === -1 ? 'b' : diff === 1 ? '#' : '';
   let r = ROMAN[deg - 1];
-  if (q === 'min' || q === 'dim') r = r.toLowerCase();
+  const tq = H_TRIAD[q] || q;
+  if (tq === 'min' || tq === 'dim') r = r.toLowerCase();
+  if (H_TRIAD[q]) return acc + r + (q === 'maj7' ? 'maj7' : q === 'm7b5' ? 'ø7' : '7');
   return acc + r + (q === 'dim' ? '°' : q === 'aug' ? '+' : '');
 }
-/** "bVII" in una tonalità → { root, quality }. Verifica che i gradi senza alterazione siano quelli della scala maggiore. */
-function hFromRoman(key, roman, ctx) {
-  const m = /^(b|#)?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(°|\+)?$/.exec(roman);
+/**
+ * "bVII", "ii7", "V7", "Imaj7", "viiø7" in una tonalità → { root, quality }.
+ * Verifica che i gradi senza alterazione abbiano il maiuscolo/minuscolo della scala `mode` (default maggiore).
+ * Settime: maj7 (maiuscolo), 7 (maiuscolo = di dominante, minuscolo = minore settima), ø7 (semidiminuito).
+ * Un accordo «7» maiuscolo è accettato anche dove la scala ha la triade maggiore (I7, IV7 del blues).
+ */
+function hFromRoman(key, roman, ctx, mode = 'major') {
+  const m = /^(b|#)?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(°|\+|maj7|ø7|7)?$/.exec(roman);
   if (!ok(m, `${ctx}: numero romano non valido «${roman}»`)) return null;
   const deg = ROMAN.indexOf(m[2].toUpperCase()) + 1;
-  const quality = m[3] === '°' ? 'dim' : m[3] === '+' ? 'aug' : m[2] === m[2].toUpperCase() ? 'maj' : 'min';
+  const upper = m[2] === m[2].toUpperCase();
+  const quality = m[3] === '°' ? 'dim' : m[3] === '+' ? 'aug' : m[3] === 'maj7' ? 'maj7' : m[3] === 'ø7' ? 'm7b5'
+    : m[3] === '7' ? (upper ? 'dom7' : 'min7') : upper ? 'maj' : 'min';
+  ok(!(m[3] === 'maj7' && !upper) && !(m[3] === 'ø7' && upper), `${ctx}: «${roman}» maiuscolo/minuscolo`);
+  const seventh = H_SEVENTHS.includes(quality);
   const base = T.SCALES.major.formula[deg - 1];
   const code = (m[1] || '') + base;                       // es. b + 7 = b7, # + 4 = #4
   if (!ok(T.INTERVALS[code], `${ctx}: grado alterato non previsto «${roman}»`)) return null;
   const root = T.transpose(key, code);
   // l'accordo deve esistere in una delle scale della tonica: maggiore, minore naturale o mixolidia
-  const inSomeMode = Object.keys(H_MODES).some(md => { const d = hDiatonic(key, md, deg); return d.quality === quality && T.pitchClass(d.root) === T.pitchClass(root); });
+  const inSomeMode = Object.keys(H_MODES).some(md => {
+    const d = hDiatonic(key, md, deg, seventh ? 4 : 3);
+    if (T.pitchClass(d.root) !== T.pitchClass(root)) return false;
+    if (d.quality === quality) return true;
+    return quality === 'dom7' && hDiatonic(key, md, deg).quality === 'maj';
+  });
   ok(inSomeMode, `${ctx}: ${roman} in ${key} non è un accordo della scala maggiore, minore o mixolidia`);
-  if (!m[1]) eq(hDiatonic(key, 'major', deg).quality, quality, `${ctx}: ${roman} in ${key}, maiuscolo/minuscolo`);
+  if (!m[1]) eq(hDiatonic(key, mode, deg).quality, H_TRIAD[quality] || quality, `${ctx}: ${roman} in ${key}, maiuscolo/minuscolo`);
   return { root, quality };
+}
+/** Blues di 12 battute: gradi di ogni battuta. quick = quick change (IV alla battuta 2); turnaround = V alla battuta 12. */
+function hBlues(key, mode = 'major', quick = false, turnaround = false) {
+  const degs = [1, quick ? 4 : 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, turnaround ? 5 : 1];
+  const minor = mode === 'minor';
+  return degs.map(d => {
+    const root = T.transpose(key, d === 1 ? '1' : d === 4 ? '4' : '5');
+    return [root, d === 5 ? 'dom7' : minor ? 'min7' : 'dom7'];
+  });
 }
 {
   // ogni triade è fatta di terze: lettere a salti di due, una terza sopra l'altra
@@ -194,6 +234,70 @@ function hFromRoman(key, roman, ctx) {
   // capotasto: la forma resta, il suono sale di un semitono per tasto
   eq(T.mod(T.pitchClass('G') + 2, 12), T.pitchClass('A'), 'Forma di G + capotasto al 2 = A');
   eq(T.mod(T.pitchClass('D') + 7, 12), T.pitchClass('A'), 'Forma di D + capotasto al 7 = A');
+
+  // --- blocco 2: accordi di settima ---
+  // ogni settima è una triade con una terza in più sopra la quinta
+  const top = q => { const n = hSpell('C', q); return [H_TRIAD[q], T.intervalBetween(n[2], n[3]), T.intervalBetween(n[0], n[3])]; };
+  eq(top('maj7'), ['maj', '3', '7'], 'maj7 = triade maggiore + 3M (settima maggiore)');
+  eq(top('dom7'), ['maj', 'b3', 'b7'], '7 = triade maggiore + 3m (settima minore)');
+  eq(top('min7'), ['min', 'b3', 'b7'], 'm7 = triade minore + 3m (settima minore)');
+  eq(top('m7b5'), ['dim', '3', 'b7'], 'm7b5 = triade diminuita + 3M (settima minore)');
+  for (const q of H_SEVENTHS) eq(hSpell('C', q).slice(0, 3), hSpell('C', H_TRIAD[q]), `${q}: le prime tre note sono la triade`);
+  for (let pc = 0; pc < 12; pc++) for (const q of H_SEVENTHS) {
+    const r = T.tonicFor(pc, q === 'min7' || q === 'm7b5' ? 'min' : 'maj');
+    const n = hSpell(r, q);
+    eq(n.slice(1).map((x, i) => T.mod(T.parseNote(x).letter - T.parseNote(n[i]).letter, 7)), [2, 2, 2], `Settima ${r} ${q}: lettere per terze`);
+    if (T.CHORDS[q]) eq(T.chordNotes(r, q).map(x => x.note), n, `Settima ${r} ${q}: uguale a quella dell'app`);
+  }
+  eq(T.intervalBetween('G', 'B') && T.intervalBetween('B', 'F'), 'b5', 'G7: tra terza e settima c\'è un tritono');
+  // armonizzazione con le settime: Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7 in tutte le 15 tonalità
+  for (const k of H_KEYS) {
+    const sev = [1, 2, 3, 4, 5, 6, 7].map(d => hDiatonic(k, 'major', d, 4));
+    eq(sev.map(x => x.quality), ['maj7', 'min7', 'min7', 'maj7', 'dom7', 'min7', 'm7b5'], `Settime di ${k}`);
+    eq(sev.map(x => hRoman(k, x.root, x.quality)), ['Imaj7', 'ii7', 'iii7', 'IVmaj7', 'V7', 'vi7', 'viiø7'], `Gradi con le settime di ${k}`);
+    sev.forEach((x, i) => eq(x.notes.slice(0, 3), hDiatonic(k, 'major', i + 1).notes, `Settima sul grado ${i + 1} di ${k} = triade + una terza`));
+    // ii – V – I: le toniche scendono per quinte
+    eq([2, 5, 1].map(d => hDiatonic(k, 'major', d).root), [T.transpose(k, '2'), T.transpose(k, '5'), k], `ii – V – I di ${k}`);
+    eq(T.transpose(T.transpose(k, '2'), '4'), T.transpose(k, '5'), `ii → V di ${k}: una quarta sopra`);
+    // dominante secondaria: il V7 di ogni grado
+    for (const d of [2, 3, 4, 5, 6]) { const t = hDiatonic(k, 'major', d).root; eq(hSpell(T.transpose(t, '5'), 'dom7')[1], T.transpose(t, '7'), `V7 di ${t}: la terza sta un semitono sotto ${t}`); }
+  }
+  // blues: I7, IV7, V7 e minore i7, iv7, V7
+  eq(hBlues('A').map(([r, q]) => hName(r, q)).join(' '), '{A}7 {A}7 {A}7 {A}7 {D}7 {D}7 {A}7 {A}7 {E}7 {D}7 {A}7 {A}7', 'Blues in A');
+  eq(hBlues('E', 'major', true, true).map(([r, q]) => hName(r, q)).join(' '), '{E}7 {A}7 {E}7 {E}7 {A}7 {A}7 {E}7 {E}7 {B}7 {A}7 {E}7 {B}7', 'Blues in E con quick change e turnaround');
+  eq(hBlues('A', 'minor').map(([r, q]) => hName(r, q)).slice(0, 10).filter((x, i) => [0, 4, 8].includes(i)), ['{A}m7', '{D}m7', '{E}7'], 'Blues minore in A');
+  // sospesi, add9 e sesta
+  eq(hSpell('D', 'sus4'), ['D', 'G', 'A'], 'Dsus4'); eq(hSpell('A', 'sus2'), ['A', 'B', 'E'], 'Asus2');
+  eq(hSpell('C', 'add9'), ['C', 'E', 'G', 'D'], 'Cadd9'); eq(hSpell('C', '6'), ['C', 'E', 'G', 'A'], 'C6');
+  ok(hMatch(hSpell('C', '6'), 'A', 'min7'), 'C6 ha le stesse note di Am7');
+  ok(hMatch(hSpell('C', 'sus2'), 'G', 'sus4'), 'Csus2 ha le stesse note di Gsus4');
+  ok(!hMatch(hSpell('C', 'add9'), 'C', 'sus2'), 'Cadd9 ha la terza, Csus2 no');
+  // forme di settima (aperte, barré, corde alte, a tre note): x = corda non suonata, dalla 6ª alla 1ª
+  const SHAPES7 = [
+    ['C', 'maj7', ['x', 3, 2, 0, 0, 0]], ['A', 'min7', ['x', 0, 2, 0, 1, 0]], ['E', 'min7', [0, 2, 0, 0, 0, 0]],
+    ['D', 'dom7', ['x', 'x', 0, 2, 1, 2]], ['E', 'dom7', [0, 2, 0, 1, 0, 0]], ['A', 'dom7', ['x', 0, 2, 0, 2, 0]],
+    ['G', 'dom7', [3, 2, 0, 0, 0, 1]], ['B', 'dom7', ['x', 2, 1, 2, 0, 2]],
+    ['D', 'maj7', ['x', 'x', 0, 2, 2, 2]], ['D', 'min7', ['x', 'x', 0, 2, 1, 1]], ['A', 'maj7', ['x', 0, 2, 1, 2, 0]],
+    ['G', 'maj7', [3, 'x', 4, 4, 3, 'x']], ['G', 'dom7', [3, 5, 3, 4, 3, 3]], ['G', 'min7', [3, 5, 3, 3, 3, 3]],
+    ['C', 'maj7', ['x', 3, 5, 4, 5, 3]], ['C', 'dom7', ['x', 3, 5, 3, 5, 3]], ['C', 'min7', ['x', 3, 5, 3, 4, 3]],
+    ['G', 'maj7', ['x', 'x', 5, 7, 7, 7]], ['G', 'dom7', ['x', 'x', 5, 7, 6, 7]], ['G', 'min7', ['x', 'x', 5, 7, 6, 6]],
+    ['D', 'sus2', ['x', 'x', 0, 2, 3, 0]], ['D', 'sus4', ['x', 'x', 0, 2, 3, 3]], ['A', 'sus2', ['x', 0, 2, 2, 0, 0]],
+    ['A', 'sus4', ['x', 0, 2, 2, 3, 0]], ['C', 'add9', ['x', 3, 2, 0, 3, 0]],
+  ];
+  for (const [r, q, frets] of SHAPES7) {
+    const midi = frets.map((f, i) => (f === 'x' ? null : T.fretMidi(6 - i, f))).filter(x => x != null);
+    ok(hMatch(midi, r, q), `Forma di ${r}${H_SYM[q]} ${frets.join('')}`);
+    eq(T.mod(Math.min(...midi), 12), T.pitchClass(r), `Forma di ${r}${H_SYM[q]}: tonica al basso`);
+  }
+  const SHELLS = [['G', 'maj7', [3, 'x', 4, 4, 'x', 'x']], ['G', 'dom7', [3, 'x', 3, 4, 'x', 'x']], ['G', 'min7', [3, 'x', 3, 3, 'x', 'x']],
+    ['C', 'maj7', ['x', 3, 2, 4, 'x', 'x']], ['C', 'dom7', ['x', 3, 2, 3, 'x', 'x']], ['C', 'min7', ['x', 3, 1, 3, 'x', 'x']]];
+  for (const [r, q, frets] of SHELLS) {
+    const midi = frets.map((f, i) => (f === 'x' ? null : T.fretMidi(6 - i, f))).filter(x => x != null);
+    ok(hMatch(midi, r, q, ['5']), `Forma a tre note di ${r}${H_SYM[q]}: tonica, terza e settima`);
+  }
+  // il C7 aperto (x32310) non ha la quinta: per questo non è tra le forme complete
+  ok(!hMatch([T.fretMidi(5, 3), T.fretMidi(4, 2), T.fretMidi(3, 3), T.fretMidi(2, 1), T.fretMidi(1, 0)], 'C', 'dom7') &&
+    hMatch([T.fretMidi(5, 3), T.fretMidi(4, 2), T.fretMidi(3, 3), T.fretMidi(2, 1), T.fretMidi(1, 0)], 'C', 'dom7', ['5']), 'C7 aperto senza quinta');
 }
 
 /* =====================================================================
@@ -271,7 +375,7 @@ function checkText(str, ctx) {
   const bare = str.replace(NOTE_RE, '');
   const m1 = bare.match(/\b[A-G](#|b)(?![a-z])/);
   ok(!m1, `${ctx}: nome di nota senza segnaposto «${m1 && m1[0]}» (scrivere {…} per il cambio di notazione)`);
-  const m2 = bare.match(/(?<![\w{])[A-G](?=\s+(maggiore|minore)\b|m\b|7\b|maj7)/);
+  const m2 = bare.match(/(?<![\w{])[A-G](?=\s+(maggiore|minore)\b|m\b|m7|7\b|maj7|6\b|sus[24]|add9|dim\b|aug\b|ø|\/\{)/);
   ok(!m2, `${ctx}: nome di nota senza segnaposto «${m2 && m2[0]}…»`);
 }
 
@@ -380,10 +484,9 @@ function runCheck(c, ctx, extra = null) {
       return c.is.map(x => T.INTERVALS[x].name).join(' + ');
     }
     case 'chordName': {
-      const id = hIdentify(c.notes);
       const [r, q, bass] = c.is;
-      ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: le note ${c.notes.join(' ')} non fanno ${r}${H_SYM[q]}`);
-      eq(new Set(c.notes), new Set(hSpell(r, q).filter(n => c.notes.includes(n))), `${ctx}: ortografia delle note`);
+      ok(hMatch(c.notes, r, q, c.omit), `${ctx}: le note ${c.notes.join(' ')} non fanno ${r}${H_SYM[q]}`);
+      eq([...new Set(c.notes)].sort(), hSpell(r, q).filter(n => c.notes.includes(n)).sort(), `${ctx}: ortografia delle note`);
       if (bass) eq(c.notes[0], bass, `${ctx}: basso`);
       return { exact: hName(r, q, bass || c.notes[0]) };
     }
@@ -391,9 +494,8 @@ function runCheck(c, ctx, extra = null) {
       const pos = (extra && extra.positions) || [];
       if (!ok(pos.length, `${ctx}: chordShape senza posizioni sul manico`)) return null;
       const midi = pos.map(p => T.fretMidi(p.s, p.f));
-      const id = hIdentify(midi);
       const [r, q, bass] = c.is;
-      ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: la forma sul manico non è ${r}${H_SYM[q]}`);
+      ok(hMatch(midi, r, q, c.omit), `${ctx}: la forma sul manico non è ${r}${H_SYM[q]}${c.omit ? ' senza ' + c.omit.join(', ') : ''}`);
       const low = T.mod(Math.min(...midi), 12);
       eq(low, T.pitchClass(bass || r), `${ctx}: nota al basso della forma`);
       for (const p of pos) ok(hSpell(r, q).some(n => T.pitchClass(n) === T.fretPc(p.s, p.f)), `${ctx}: corda ${p.s} tasto ${p.f} non è nell'accordo`);
@@ -405,30 +507,31 @@ function runCheck(c, ctx, extra = null) {
       const notes = B.resolvePlay(spec).notes; const size = notes.length / c.is.length;
       ok(Number.isInteger(size), `${ctx}: le note non si dividono in ${c.is.length} accordi`);
       c.is.forEach(([r, q, bass], i) => {
-        const g = notes.slice(i * size, (i + 1) * size); const id = hIdentify(g);
-        ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: l'accordo ${i + 1} suonato non è ${r}${H_SYM[q]}`);
+        const g = notes.slice(i * size, (i + 1) * size);
+        ok(hMatch(g, r, q, c.omit), `${ctx}: l'accordo ${i + 1} suonato non è ${r}${H_SYM[q]}`);
         eq(T.mod(Math.min(...g), 12), T.pitchClass(bass || r), `${ctx}: accordo ${i + 1}, nota al basso`);
       });
       return null;
     }
     case 'diatonic': {
-      const d = hDiatonic(c.key, c.mode || 'major', c.degree);
+      const size = c.seventh ? 4 : 3;
+      const d = hDiatonic(c.key, c.mode || 'major', c.degree, size);
       eq([d.root, d.quality], c.is, `${ctx}: grado ${c.degree} di ${c.key} ${c.mode || 'major'}`); return { exact: hName(d.root, d.quality) };
     }
     case 'diatonicQuality': {
-      for (const k of H_KEYS) eq(hDiatonic(k, 'major', c.degree).quality, c.is, `${ctx}: grado ${c.degree} in ${k}`);
-      return H_QNAME[c.is];
+      for (const k of H_KEYS) eq(hDiatonic(k, 'major', c.degree, c.seventh ? 4 : 3).quality, c.is, `${ctx}: grado ${c.degree} in ${k}`);
+      return H_QNAME[c.is] || null;
     }
     case 'diatonicCount': {
-      eq([1, 2, 3, 4, 5, 6, 7].filter(d => hDiatonic('C', 'major', d).quality === c.quality).length, c.is, `${ctx}: accordi ${c.quality}`); return String(c.is);
+      eq([1, 2, 3, 4, 5, 6, 7].filter(d => hDiatonic('C', 'major', d, c.seventh ? 4 : 3).quality === c.quality).length, c.is, `${ctx}: accordi ${c.quality}`); return String(c.is);
     }
     case 'roman': eq(hRoman(c.key, c.chord[0], c.chord[1]), c.is, `${ctx}: grado di ${c.chord.join(' ')} in ${c.key}`); return { exact: c.is };
     case 'romanOf': {
       const r = c.chords.map(([x, q]) => hRoman(c.key, x, q)).join(' – ');
-      eq(r, c.is, `${ctx}: gradi della progressione in ${c.key}`); c.is.split(' – ').forEach(x => hFromRoman(c.key, x, ctx)); return { exact: c.is };
+      eq(r, c.is, `${ctx}: gradi della progressione in ${c.key}`); c.is.split(' – ').forEach(x => hFromRoman(c.key, x, ctx, c.mode)); return { exact: c.is };
     }
     case 'progression': {
-      const got = c.degrees.map(x => hFromRoman(c.key, x, ctx)).filter(Boolean).map(x => [x.root, x.quality]);
+      const got = c.degrees.map(x => hFromRoman(c.key, x, ctx, c.mode)).filter(Boolean).map(x => [x.root, x.quality]);
       eq(got, c.is, `${ctx}: ${c.degrees.join(' ')} in ${c.key}`); return { exact: c.is.map(([x, q]) => hName(x, q)).join(', ') };
     }
     case 'transposeProgression': {
@@ -439,6 +542,15 @@ function runCheck(c, ctx, extra = null) {
       const [r, q] = c.chord; const [r2, q2] = c.is;
       eq(T.mod(T.pitchClass(r) + c.semitones, 12), T.pitchClass(r2), `${ctx}: ${r} spostato di ${c.semitones} semitoni`); eq(q2, q, `${ctx}: la qualità non cambia`);
       return { exact: hName(r2, q2) };
+    }
+    case 'dominantOf': {
+      // la settima di dominante che porta a `target`: costruita una quinta sopra
+      eq([T.transpose(c.target, '5'), 'dom7'], c.is, `${ctx}: dominante di ${c.target}`); return { exact: hName(...c.is) };
+    }
+    case 'blues': {
+      const b = hBlues(c.key, c.mode || 'major', !!c.quick, !!c.turnaround);
+      if (c.bar) { eq(b[c.bar - 1], c.is, `${ctx}: battuta ${c.bar} del blues in ${c.key}`); return { exact: hName(...c.is) }; }
+      eq(b, c.is, `${ctx}: blues in ${c.key}`); return null;
     }
     case 'capoFret': eq(T.mod(T.pitchClass(c.sounds) - T.pitchClass(c.shape), 12), c.is, `${ctx}: capotasto da ${c.shape} a ${c.sounds}`); return String(c.is);
     case 'common': {
@@ -548,6 +660,14 @@ for (const p of manifest.paths) {
         checkText(s.listen, bctx);
         songs.push({ lesson: l.id, ...s });
       }
+    }
+    // Accordi e armonia: ogni forma sul manico e ogni accordo suonato deve avere un controllo ricalcolato
+    if (p.id === 'accordi') {
+      (l.blocks || []).forEach((b, i) => {
+        if (b.type === 'fretboard' && (b.positions || []).length >= 3) ok((b.check || []).length, `${ctx} › blocco ${i + 1}: forma sul manico senza "check"`);
+        if (b.type === 'listen') (b.items || []).forEach((it, j) => { if (it.play && (it.play.positions || it.play.notes)) ok((it.check || []).length, `${ctx} › blocco ${i + 1}, voce ${j + 1}: ascolto senza "check"`); });
+      });
+      qs.forEach(q => { if (q.fretboard && (q.fretboard.positions || []).length >= 3) ok((q.check || []).some(c => c.kind === 'chordShape'), `${ctx} › ${q.id}: forma sul manico senza chordShape`); });
     }
     if (words > 330) warnings.push(`${ctx}: testo lungo (${words} parole): la lettura dovrebbe stare in 1-2 minuti`);
     qs.forEach(q => checkQuestion(q, l.id));
