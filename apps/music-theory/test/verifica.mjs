@@ -5,7 +5,7 @@
  *   node apps/music-theory/test/verifica.mjs
  *
  * 1. Teoria: note del manico, scale, intervalli e alterazioni, confrontati con regole indipendenti.
- * 2. Regole: quota settimanale, sblocco dei percorsi e delle lezioni, ripasso a scatole.
+ * 2. Regole: sblocco dei percorsi e delle lezioni, ripasso a scatole.
  * 3. Contenuti: ogni lezione di lezioni/ (formato, segnaposto delle note, manico, ascolto, domande).
  *    Le risposte delle domande con "check" vengono RICALCOLATE e confrontate con quella indicata.
  *
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import * as T from '../js/theory.js';
 import * as B from '../js/blocks.js';
 import * as P from '../js/progress.js';
-import { UNLOCK, WEEKLY_QUOTA, REVIEW_INTERVALS } from '../js/config.js';
+import { UNLOCK, REVIEW_INTERVALS } from '../js/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -197,21 +197,11 @@ function hFromRoman(key, roman, ctx) {
 }
 
 /* =====================================================================
-   2. REGOLE (quota, sblocco, ripasso)
+   2. REGOLE (sblocco, ripasso)
    ===================================================================== */
 {
-  // settimana: lunedì 00:00 → domenica 23:59 (ora locale)
-  const wed = new Date(2026, 11, 2, 15, 0);           // mercoledì 2 dicembre 2026
-  eq(P.localDay(P.weekStart(wed)), '2026-11-30', 'Inizio settimana = lunedì');
-  eq(P.localDay(P.weekStart(new Date(2026, 11, 6, 23, 59))), '2026-11-30', 'Domenica nella stessa settimana');
-  eq(P.localDay(P.weekStart(new Date(2026, 11, 7, 0, 1))), '2026-12-07', 'Lunedì nuova settimana');
   const st = (lessons, unlocked = []) => ({ lessons, cards: {}, settings: { unlocked } });
   const iso = (y, m, d, h = 12) => new Date(y, m, d, h).toISOString();
-  const s1 = st({ a: { completed_at: iso(2026, 10, 29) }, b: { completed_at: iso(2026, 10, 30, 9) }, c: { completed_at: iso(2026, 11, 2) } });
-  eq(P.completedThisWeek(s1, wed), 2, 'Lezioni di questa settimana (domenica prima non conta)');
-  eq(P.quota(s1, wed, 3), { used: 2, total: 3, left: 1 }, 'Quota 2 di 3');
-  // la settimana dopo la quota riparte da zero e non si accumula
-  eq(P.quota(s1, new Date(2026, 11, 9), 3).left, 3, 'Quota nuova settimana: 3, non di più');
 
   const man = { paths: [
     { id: 'fondamenti', lessons: Array.from({ length: 20 }, (_, i) => 'f' + i) },
@@ -221,7 +211,7 @@ function hFromRoman(key, roman, ctx) {
   ] };
   const done = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['f' + i, { completed_at: iso(2026, 0, 1) }]));
   const lessons = { o1: { requires: ['f3'] } };
-  const cfg = { unlock: UNLOCK, weekly: WEEKLY_QUOTA, lessons };
+  const cfg = { unlock: UNLOCK, lessons };
   let u = P.unlockedPaths(man, st(done(6)), UNLOCK);
   ok(u.unlocked.has('fondamenti') && u.unlocked.has('orecchio') && !u.unlocked.has('accordi'), 'Partono subito Fondamenti e Orecchio');
   u = P.unlockedPaths(man, st(done(7)), UNLOCK);
@@ -235,16 +225,19 @@ function hFromRoman(key, roman, ctx) {
   ok(P.unlockedPaths(man, st(done(2), ['accordi']), UNLOCK).unlocked.has('accordi'), 'Lo sblocco resta anche se la percentuale scende');
 
   const sReq = st(done(2));
-  let ls = P.lessonStatuses(man, sReq, cfg, new Date(2026, 5, 1));
+  let ls = P.lessonStatuses(man, sReq, cfg);
   eq(ls.f2.status, 'available', 'Prossima lezione disponibile');
   eq(ls.f3.status, 'locked', 'Ordine nel percorso'); eq(ls.f3.reason.type, 'order', 'Motivo: ordine');
   eq(ls.o0.status, 'available', 'Orecchio disponibile');
-  ls = P.lessonStatuses(man, st({ ...done(2), o0: { completed_at: iso(2026, 0, 1) } }), cfg, new Date(2026, 5, 1));
+  ls = P.lessonStatuses(man, st({ ...done(2), o0: { completed_at: iso(2026, 0, 1) } }), cfg);
   eq(ls.o1.status, 'locked', 'requires blocca'); eq(ls.o1.reason, { type: 'requires', lessons: ['f3'] }, 'Motivo: requires');
   eq(ls.a0.reason.type, 'path', 'Percorso bloccato');
-  const thisWeek = st({ f0: { completed_at: new Date().toISOString() }, f1: { completed_at: new Date().toISOString() }, o0: { completed_at: new Date().toISOString() } });
-  ls = P.lessonStatuses(man, thisWeek, cfg, new Date());
-  eq(ls.f2.status, 'quota', 'Quota finita: la lezione aspetta lunedì');
+  // nessun limite di lezioni: anche dopo molte lezioni nello stesso giorno la successiva è subito disponibile
+  const now = new Date().toISOString();
+  const today = st({ ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['f' + i, { completed_at: now }])), o0: { completed_at: now } });
+  ls = P.lessonStatuses(man, today, cfg);
+  eq([ls.f10.status, ls.o1.status], ['available', 'available'], 'Nessun limite settimanale: la lezione successiva si apre subito');
+  ok(!('quota' in P) && !('weekStart' in P), 'La quota settimanale non esiste più');
 
   // ripasso a scatole 1, 3, 7, 21, 60, 120 giorni
   const card = P.newCards({ id: 'x', questions: [{ id: 'q1' }] }, '2026-01-10')[0];

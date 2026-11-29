@@ -2,7 +2,6 @@
  * progress.js — regole di avanzamento, senza DOM e senza rete (le prova test/verifica.mjs).
  *  - percentuale per percorso (sulle lezioni pubblicate)
  *  - sblocco dei percorsi e delle lezioni (ordine nel percorso + "requires")
- *  - quota settimanale (lunedì–domenica, ora locale)
  *  - ripasso a scatole
  *
  * Stato (lo stesso che sta in store.js):
@@ -21,15 +20,6 @@ export function localDay(d = new Date()) {
 export function addDays(day, n) {
   const [y, m, d] = day.split('-').map(Number);
   return localDay(new Date(y, m - 1, d + n));
-}
-
-/** Lunedì (00:00 locale) della settimana di `d`. */
-export function weekStart(d = new Date()) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  const dow = (x.getDay() + 6) % 7;      // lunedì = 0 … domenica = 6
-  x.setDate(x.getDate() - dow);
-  return x;
 }
 
 /* ---------- Percorsi ---------- */
@@ -70,34 +60,16 @@ export function unlockedPaths(manifest, state, unlockRules) {
   return { unlocked, newly };
 }
 
-/* ---------- Quota settimanale ---------- */
-
-export function completedThisWeek(state, now = new Date()) {
-  const from = weekStart(now).getTime();
-  const end = weekStart(new Date(from + 8 * 86400000)).getTime();   // lunedì dopo (regge il cambio d'ora)
-  return Object.values(state.lessons).filter(l => {
-    const t = Date.parse(l.completed_at);
-    return t >= from && t < end;
-  }).length;
-}
-
-export function quota(state, now, weekly) {
-  const used = completedThisWeek(state, now);
-  return { used: Math.min(used, weekly), total: weekly, left: Math.max(0, weekly - used) };
-}
-
 /* ---------- Stato delle lezioni ---------- */
 
 /**
  * Stato di ogni lezione pubblicata:
  *   done       completata
  *   available  si può iniziare adesso
- *   quota      pronta, ma la quota della settimana è finita (riparte lunedì)
  *   locked     bloccata; reason = { type: 'path', missing } | { type: 'order', lesson } | { type: 'requires', lessons }
  */
-export function lessonStatuses(manifest, state, cfg, now = new Date()) {
+export function lessonStatuses(manifest, state, cfg) {
   const { unlocked } = unlockedPaths(manifest, state, cfg.unlock);
-  const q = quota(state, now, cfg.weekly);
   const out = {};
   for (const p of manifest.paths) {
     const missing = unlocked.has(p.id) ? [] : missingConditions(manifest, state, p.id, cfg.unlock);
@@ -109,7 +81,7 @@ export function lessonStatuses(manifest, state, cfg, now = new Date()) {
       if (prev && !state.lessons[prev]) { out[id] = { status: 'locked', reason: { type: 'order', lesson: prev } }; return; }
       const req = (lesson.requires || []).filter(r => !state.lessons[r]);
       if (req.length) { out[id] = { status: 'locked', reason: { type: 'requires', lessons: req } }; return; }
-      out[id] = { status: q.left > 0 ? 'available' : 'quota' };
+      out[id] = { status: 'available' };
     });
   }
   return out;

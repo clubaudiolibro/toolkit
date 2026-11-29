@@ -1,15 +1,14 @@
 /**
- * common.js — calcoli condivisi dalle schermate (stato delle lezioni, quota, ripassi).
+ * common.js — calcoli condivisi dalle schermate (stato delle lezioni, ripassi).
  */
 import { content, pathById } from '../content.js';
 import * as store from '../store.js';
-import { lessonStatuses, quota, dueCards, localDay, pathPercent } from '../progress.js';
-import { UNLOCK, WEEKLY_QUOTA } from '../config.js';
+import { lessonStatuses, dueCards, localDay, pathPercent } from '../progress.js';
+import { UNLOCK } from '../config.js';
 import { el, icon, notes } from '../ui.js';
 
-export const cfg = () => ({ unlock: UNLOCK, weekly: WEEKLY_QUOTA, lessons: content.lessons });
-export const statuses = () => lessonStatuses(content.manifest, store.getState(), cfg(), new Date());
-export const weekQuota = () => quota(store.getState(), new Date(), WEEKLY_QUOTA);
+export const cfg = () => ({ unlock: UNLOCK, lessons: content.lessons });
+export const statuses = () => lessonStatuses(content.manifest, store.getState(), cfg());
 export const due = () => dueCards(store.getState(), localDay(), new Set(Object.keys(content.lessons)));
 export const percent = id => pathPercent(content.manifest, store.getState(), id);
 
@@ -21,7 +20,6 @@ export function lessonTitle(id) {
 /** Spiegazione breve del perché una lezione o un percorso è bloccato. */
 export function lockText(st) {
   if (!st) return '';
-  if (st.status === 'quota') return 'Pronta: si apre lunedì con la nuova settimana.';
   const r = st.reason || {};
   if (r.type === 'path') {
     return 'Si sblocca con ' + r.missing.map(m => `il ${m.percent}% di ${(pathById(m.path) || {}).title || m.path}`).join(' e ') + '.';
@@ -40,8 +38,7 @@ export function lessonRow(id, st, opts = {}) {
   const tag = open ? 'a' : 'div';
   const stateIcon = st.status === 'done' ? el('span', { class: 'state state--done', title: 'Completata' }, icon('check'))
     : st.status === 'available' ? el('span', { class: 'state state--open', title: 'Disponibile' }, icon('play'))
-      : st.status === 'quota' ? el('span', { class: 'state state--wait', title: 'Pronta da lunedì' }, icon('clock'))
-        : el('span', { class: 'state state--lock', title: 'Bloccata' }, icon('lock'));
+      : el('span', { class: 'state state--lock', title: 'Bloccata' }, icon('lock'));
   const sub = st.status === 'done' ? 'Completata' : st.status === 'available' ? (l.minutes ? `Circa ${l.minutes} minuti` : 'Disponibile') : lockText(st);
   return el(tag, {
     class: 'lesson-row is-' + st.status, href: open ? '#/lezione/' + id : null,

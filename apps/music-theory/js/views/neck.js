@@ -1,5 +1,5 @@
 /**
- * Manico — strumento libero: tonalità (12 note) + scala o accordo, con etichette a scelta.
+ * Fretboard — strumento libero: tonalità (12 note) + scala o accordo, con etichette a scelta.
  */
 import { el, icon, seg } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
@@ -21,7 +21,7 @@ function load() {
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* niente */ } }
 
 export function render(ctx) {
-  ctx.setTitle('Manico');
+  ctx.setTitle('Fretboard');
   ctx.keepAwake();
   const s = load();
   const view = ctx.view;

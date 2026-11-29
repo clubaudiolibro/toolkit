@@ -40,7 +40,6 @@ Non serve toccare altro: l'app legge il manifest all'apertura.
 
 | Costante | Valore attuale | Significato |
 |---|---|---|
-| `WEEKLY_QUOTA` | 3 | lezioni nuove al massimo da lunedì a domenica (non si accumulano) |
 | `UNLOCK` | Accordi: 35% di Fondamenti; Improvvisazione: 50% di Fondamenti e 25% di Accordi | quando si apre un percorso |
 | `REVIEW_INTERVALS` | 1, 3, 7, 21, 60, 120 | giorni di attesa delle scatole del ripasso |
 | `REVIEW_SESSION` | 10 | ripassi per sessione |

@@ -1,17 +1,16 @@
 /**
- * Oggi — lezioni nuove della settimana (quota "X di 3") e ripassi in scadenza.
- * Nessun contatore di giorni consecutivi: le quote non usate non si accumulano e non vengono segnalate.
+ * Oggi — la prossima lezione di ogni percorso aperto e i ripassi in scadenza.
+ * Nessun limite di lezioni e nessun contatore di giorni consecutivi.
  */
 import { el, icon } from '../ui.js';
 import { content } from '../content.js';
 import * as store from '../store.js';
-import { statuses, weekQuota, due, lessonRow } from './common.js';
+import { statuses, due, lessonRow } from './common.js';
 import { REVIEW_SESSION } from '../config.js';
 import { localDay } from '../progress.js';
 
 export function render(ctx) {
   const st = statuses();
-  const q = weekQuota();
   const view = ctx.view;
 
   // lezioni nuove: la prossima di ogni percorso aperto
@@ -23,12 +22,9 @@ export function render(ctx) {
 
   const lessonsCard = el('section', { class: 'tk-card block' },
     el('div', { class: 'block-head' },
-      el('h2', { text: 'Lezioni nuove' }),
-      el('span', { class: 'tk-badge', text: `Questa settimana ${q.used} di ${q.total}` })));
+      el('h2', { text: 'Lezioni nuove' })));
 
-  if (q.left === 0) {
-    lessonsCard.appendChild(el('p', { class: 'muted', text: 'Le lezioni di questa settimana sono fatte. Le prossime si aprono lunedì: intanto puoi ripassare o esplorare il Manico.' }));
-  } else if (next.length) {
+  if (next.length) {
     const list = el('div', { class: 'rows' });
     next.forEach(id => list.appendChild(lessonRow(id, st[id], { showPath: true })));
     lessonsCard.appendChild(list);

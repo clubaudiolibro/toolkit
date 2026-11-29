@@ -19,7 +19,7 @@ import * as setup from './js/views/setup.js';
 const TABS = [
   { id: 'oggi', label: 'Oggi', icon: 'today' },
   { id: 'percorsi', label: 'Percorsi', icon: 'paths' },
-  { id: 'manico', label: 'Manico', icon: 'neck' },
+  { id: 'manico', label: 'Fretboard', icon: 'neck' },
   { id: 'progresso', label: 'Progresso', icon: 'progress' },
 ];
 
@@ -84,11 +84,13 @@ function makeCtx(params, path) {
 }
 
 /** Controlla gli sblocchi e li rende permanenti. */
+let unlocking = false;
 function checkUnlocks() {
   const { newly } = unlockedPaths(content.manifest, store.getState(), UNLOCK);
   const fresh = newly.filter(id => !(store.getState().settings.unlocked || []).includes(id));
   if (fresh.length) {
-    store.rememberUnlocked(fresh);
+    unlocking = true;                    // la schermata si sta già disegnando: niente secondo disegno
+    try { store.rememberUnlocked(fresh); } finally { unlocking = false; }
     for (const id of fresh) {
       const p = content.manifest.paths.find(x => x.id === id);
       if (p) toast(`Nuovo percorso disponibile: ${p.title}`);
@@ -176,7 +178,7 @@ async function start() {
   store.onChange(what => {
     paintSync();
     if (what === 'settings' || what === 'pull') paintNotation();
-    if (what === 'settings') route(true);
+    if (what === 'settings' && !unlocking) route(true);
     else if (what === 'pull' && currentMod && currentMod.liveRefresh !== false) route(true);
   });
   window.addEventListener('hashchange', () => route());
