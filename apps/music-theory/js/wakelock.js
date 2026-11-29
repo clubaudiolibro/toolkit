@@ -1,5 +1,5 @@
 /**
- * wakelock.js — schermo sempre acceso durante lezioni, ripassi e Manico.
+ * wakelock.js — schermo sempre acceso durante lezioni, ripassi e Fretboard.
  * Usa la Screen Wake Lock API (Android/Chrome, iPhone con iOS 16.4+ e, da app installata, iOS 18.4+).
  * Il telefono rilascia il blocco quando la pagina va in secondo piano: lo si richiede al ritorno.
  */

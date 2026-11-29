@@ -25,7 +25,7 @@ export function render(ctx) {
   ctx.setBack('#/percorsi/' + pathId);
   ctx.setTitle(`${path.title} · ${lessonNumber(id)}`);
 
-  if (st.status === 'locked' || st.status === 'quota') {
+  if (st.status === 'locked') {
     ctx.view.appendChild(el('section', { class: 'tk-card block' },
       el('h2', { text: notes(lesson.title) }),
       el('p', { class: 'muted', text: lockText(st) }),
@@ -110,7 +110,7 @@ export function renderBlock(b, destroyers = []) {
       if (b.toggle) {
         tools.appendChild(seg('Etichette', [['note', 'Note'], ['interval', 'Intervalli'], ['degree', 'Gradi']], b.labels || 'note', v => fb.update({ labels: v })));
       }
-      if (b.play) tools.appendChild(playButton(b.play, b.playLabel || 'Ascolta'));
+      if (b.play) tools.appendChild(playButton(b.play, notes(b.playLabel || 'Ascolta')));
       if (tools.children.length) box.appendChild(tools);
       if (b.caption) box.appendChild(el('figcaption', {}, inline(b.caption)));
       return box;

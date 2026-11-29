@@ -1,0 +1,94 @@
+{
+  "id": "a13-armonizzazione-sol-re",
+  "title": "In {G} e in {D}: lo schema si ripete",
+  "minutes": 4,
+  "requires": [
+    "f19-giro-diesis"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Lo schema I ii iii IV V vi vii° non cambia: cambiano le note, prese dalla scala della tonalità con le sue alterazioni.\n\n**{G} maggiore** (un diesis, {F#}):\n\n- {G}, {A}m, {B}m, {C}, {D}, {E}m, {F#}dim\n\n**{D} maggiore** (due diesis, {F#} e {C#}):\n\n- {D}, {E}m, {F#}m, {G}, {A}, {B}m, {C#}dim\n\nLe alterazioni in chiave finiscono in tutti gli accordi che contengono quelle note. In {D} il {F#} rende maggiore il {D} e minore il {B}m; il {C#} rende maggiore l'{A}.\n\nAnche qui quasi tutti gli accordi sono aperti o barré che conosci."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Knockin' on Heaven's Door",
+          "artist": "Bob Dylan",
+          "listen": "Il giro {G}, {D}, {A}m e poi {G}, {D}, {C}: I – V – ii e I – V – IV in {G} maggiore."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "In {G} maggiore, che accordo c'è sul 7° grado?",
+      "options": [
+        "{F#}dim",
+        "{F}dim",
+        "{F#}m"
+      ],
+      "answer": 0,
+      "explain": "Il 7° grado di {G} è {F#}: {F#} {A} {C}.",
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "G",
+          "degree": 7,
+          "is": [
+            "F#",
+            "dim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In {D} maggiore, che accordo c'è sul iii?",
+      "options": [
+        "{F#}m",
+        "{F#}",
+        "{F}m"
+      ],
+      "answer": 0,
+      "explain": "{F#} {A} {C#}.",
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "D",
+          "degree": 3,
+          "is": [
+            "F#",
+            "min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "In {D} maggiore, {G} è il…",
+      "options": [
+        "IV",
+        "V",
+        "ii"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "roman",
+          "key": "D",
+          "chord": [
+            "G",
+            "maj"
+          ],
+          "is": "IV"
+        }
+      ]
+    }
+  ]
+}

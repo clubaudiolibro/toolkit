@@ -46,7 +46,29 @@
       "id": "accordi",
       "title": "Accordi e armonia",
       "description": "Come nascono gli accordi e come si muovono in una tonalità.",
-      "lessons": []
+      "lessons": [
+        "accordi/a01-cos-e-accordo.json",
+        "accordi/a02-triade-maggiore.json",
+        "accordi/a03-triade-minore.json",
+        "accordi/a04-diminuita-aumentata.json",
+        "accordi/a05-power-chord.json",
+        "accordi/a06-aperti-smontati.json",
+        "accordi/a07-barre.json",
+        "accordi/a08-rivolti-basso.json",
+        "accordi/a09-triadi-corde-alte.json",
+        "accordi/a10-armonizzare.json",
+        "accordi/a11-numeri-romani.json",
+        "accordi/a12-armonizzazione-do.json",
+        "accordi/a13-armonizzazione-sol-re.json",
+        "accordi/a14-accordi-primari.json",
+        "accordi/a15-sesto-grado.json",
+        "accordi/a16-giro-pop.json",
+        "accordi/a17-giri-classici.json",
+        "accordi/a18-trasporre.json",
+        "accordi/a19-mixolidio.json",
+        "accordi/a20-cadenze.json",
+        "accordi/a21-riconoscere-giro.json"
+      ]
     },
     {
       "id": "improvvisazione",

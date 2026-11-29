@@ -4,13 +4,10 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "music-theory" in assets/js/apps.js. */
-export const APP_VERSION = '1.0';
+export const APP_VERSION = '1.2';
 
 /** Versione del database (vedi supabase/music-theory.sql, funzione musictheory_schema_version). */
 export const SCHEMA_VERSION = 1;
-
-/** Lezioni NUOVE al massimo per settimana (da lunedì a domenica). Le quote non usate non si accumulano. */
-export const WEEKLY_QUOTA = 3;
 
 /**
  * Sblocco dei percorsi. Gli id sono quelli di lezioni/manifest.json.
@@ -31,5 +28,5 @@ export const REVIEW_INTERVALS = [1, 3, 7, 21, 60, 120];
 /** Ripassi mostrati al massimo in una sessione (gli altri restano in attesa: si possono chiedere ancora). */
 export const REVIEW_SESSION = 10;
 
-/** Manico: numero di tasti. */
+/** Fretboard: numero di tasti. */
 export const FRET_COUNT = 15;

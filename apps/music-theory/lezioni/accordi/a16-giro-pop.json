@@ -1,0 +1,147 @@
+{
+  "id": "a16-giro-pop",
+  "title": "Il giro pop: I – V – vi – IV",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "**I – V – vi – IV** è il giro più usato nel pop e nel rock degli ultimi decenni: quattro accordi della tonalità che si ripetono.\n\n- in {C}: {C}, {G}, {A}m, {F}\n- in {G}: {G}, {D}, {E}m, {C}\n- in {D}: {D}, {A}, {B}m, {G}\n\nFunziona perché alterna riposo (I), tensione (V), un colore malinconico (vi) e apertura (IV) prima di tornare a casa.\n\nLo stesso giro, cominciato da un altro punto, cambia carattere: partendo dal vi ({A}m, {F}, {C}, {G}) suona più scuro, ma gli accordi sono gli stessi."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I · {C}",
+          "play": {
+            "root": "C3",
+            "chord": "maj"
+          }
+        },
+        {
+          "label": "V · {G}",
+          "play": {
+            "root": "G2",
+            "chord": "maj"
+          }
+        },
+        {
+          "label": "vi · {A}m",
+          "play": {
+            "root": "A2",
+            "chord": "min"
+          }
+        },
+        {
+          "label": "IV · {F}",
+          "play": {
+            "root": "F2",
+            "chord": "maj"
+          }
+        }
+      ],
+      "caption": "Il giro in {C}: suonali in fila."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "With or Without You",
+          "artist": "U2",
+          "listen": "Il giro {D}, {A}, {B}m, {G} si ripete per tutto il brano: I – V – vi – IV in {D}."
+        },
+        {
+          "title": "Don't Stop Believin'",
+          "artist": "Journey",
+          "listen": "L'introduzione al pianoforte comincia con {E}, {B}, {C#}m, {A}: I – V – vi – IV in {E}."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "I – V – vi – IV in {G}:",
+      "options": [
+        "{G}, {D}, {E}m, {C}",
+        "{G}, {D}, {E}, {C}",
+        "{G}, {C}, {E}m, {D}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "G",
+          "degrees": [
+            "I",
+            "V",
+            "vi",
+            "IV"
+          ],
+          "is": [
+            [
+              "G",
+              "maj"
+            ],
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "E",
+              "min"
+            ],
+            [
+              "C",
+              "maj"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Nel giro {D}, {A}, {B}m, {G}, che grado è {B}m?",
+      "options": [
+        "vi",
+        "iv",
+        "V"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "roman",
+          "key": "D",
+          "chord": [
+            "B",
+            "min"
+          ],
+          "is": "vi"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Completa I – V – vi – IV in {A}: {A}, {E}, …, {D}",
+      "options": [
+        "{F#}m",
+        "{F#}",
+        "{C#}m"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "A",
+          "degree": 6,
+          "is": [
+            "F#",
+            "min"
+          ]
+        }
+      ]
+    }
+  ]
+}

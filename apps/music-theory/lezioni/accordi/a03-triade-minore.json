@@ -1,0 +1,118 @@
+{
+  "id": "a03-triade-minore",
+  "title": "La triade minore: 1 – b3 – 5",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "La **triade minore** ha la formula **1 – b3 – 5**: rispetto alla maggiore abbassi solo la terza, di un semitono.\n\nLe terze impilate si scambiano di posto: prima una **terza minore** (3 semitoni), poi una **terza maggiore** (4 semitoni). La quinta resta giusta: 7 semitoni dalla tonica.\n\n- {A}m: {A} {C} {E}\n- {E}m: {E} {G} {B}\n- {D}m: {D} {F} {A}\n\nLa differenza di suono l'hai già allenata nel percorso Orecchio: qui conta sapere **quale nota** cambia."
+    },
+    {
+      "type": "fretboard",
+      "root": "A",
+      "chord": "min",
+      "frets": [
+        0,
+        7
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "Le note di {A}m nei primi sette tasti: trovi il {A}m aperto e il {A}m barré al tasto 5.",
+      "play": {
+        "root": "A2",
+        "chord": "min",
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta l'accordo"
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "{A}",
+          "play": {
+            "root": "A2",
+            "chord": "maj",
+            "mode": "block"
+          }
+        },
+        {
+          "label": "{A}m",
+          "play": {
+            "root": "A2",
+            "chord": "min",
+            "mode": "block"
+          }
+        }
+      ],
+      "caption": "Stessa tonica e stessa quinta: cambia solo la terza."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "listen",
+      "prompt": "Accordo maggiore o minore?",
+      "play": {
+        "root": "D3",
+        "chord": "min",
+        "mode": "block"
+      },
+      "ask": "quality",
+      "options": [
+        "maggiore",
+        "minore"
+      ],
+      "answer": 1,
+      "transpose": true
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "Quali note ha {E}m?",
+      "options": [
+        "{E} {G} {B}",
+        "{E} {G#} {B}",
+        "{E} {G} {Bb}"
+      ],
+      "answer": 0,
+      "explain": "Da {E}: 3 semitoni a {G}, altri 4 a {B}.",
+      "check": [
+        {
+          "kind": "chord",
+          "root": "E",
+          "quality": "min",
+          "is": [
+            "E",
+            "G",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Da {C} a {C}m, quale nota cambia?",
+      "options": [
+        "{E} diventa {Eb}",
+        "{G} diventa {Gb}",
+        "{C} diventa {B}"
+      ],
+      "answer": 0,
+      "explain": "Si abbassa la terza: {C} {Eb} {G}.",
+      "check": [
+        {
+          "kind": "chordDiff",
+          "root": "C",
+          "a": "maj",
+          "b": "min",
+          "is": [
+            "E",
+            "Eb"
+          ]
+        }
+      ]
+    }
+  ]
+}

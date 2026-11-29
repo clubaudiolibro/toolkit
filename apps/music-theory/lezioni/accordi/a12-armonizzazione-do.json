@@ -1,0 +1,261 @@
+{
+  "id": "a12-armonizzazione-do",
+  "title": "Gli accordi di {C} maggiore",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Ecco tutti gli accordi di {C} maggiore con il loro grado:\n\n- I {C}, ii {D}m, iii {E}m, IV {F}, V {G}, vi {A}m, vii° {B}dim\n\nBuona notizia: tranne {B}dim, li suoni già tutti, come accordi aperti ({F} come barré). Per questo {C} è una delle tonalità più comode sulla chitarra.\n\n{B}dim si usa poco. Spesso al suo posto trovi {G}7, che contiene le stesse tre note ({B} {D} {F}) più il {G}.\n\nProva: suona in fila {C}, {D}m, {E}m, {F}, {G}, {A}m e torna a {C}. Senti come ogni accordo «sta» nella stessa tonalità.",
+      "check": [
+        {
+          "kind": "chord",
+          "root": "G",
+          "quality": "dom7",
+          "is": [
+            "G",
+            "B",
+            "D",
+            "F"
+          ]
+        },
+        {
+          "kind": "chord",
+          "root": "B",
+          "quality": "dim",
+          "is": [
+            "B",
+            "D",
+            "F"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I · {C}",
+          "play": {
+            "notes": [
+              "C3",
+              "E3",
+              "G3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "C",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ii · {D}m",
+          "play": {
+            "notes": [
+              "D3",
+              "F3",
+              "A3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "D",
+                  "min"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "iii · {E}m",
+          "play": {
+            "notes": [
+              "E3",
+              "G3",
+              "B3"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "E",
+                  "min"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "IV · {F}",
+          "play": {
+            "notes": [
+              "F3",
+              "A3",
+              "C4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "F",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "V · {G}",
+          "play": {
+            "notes": [
+              "G3",
+              "B3",
+              "D4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "G",
+                  "maj"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "vi · {A}m",
+          "play": {
+            "notes": [
+              "A3",
+              "C4",
+              "E4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "A",
+                  "min"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "vii° · {B}dim",
+          "play": {
+            "notes": [
+              "B3",
+              "D4",
+              "F4"
+            ],
+            "mode": "arp"
+          },
+          "check": [
+            {
+              "kind": "playChords",
+              "is": [
+                [
+                  "B",
+                  "dim"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "In {C} maggiore, qual è il V?",
+      "options": [
+        "{G}",
+        "{G}m",
+        "{F}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "C",
+          "degree": 5,
+          "is": [
+            "G",
+            "maj"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In {C} maggiore, che accordo c'è sul iii?",
+      "options": [
+        "{E}m",
+        "{E}",
+        "{E}dim"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "C",
+          "degree": 3,
+          "is": [
+            "E",
+            "min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "In {C} maggiore, {A}m è il…",
+      "options": [
+        "vi",
+        "VI",
+        "iv"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "roman",
+          "key": "C",
+          "chord": [
+            "A",
+            "min"
+          ],
+          "is": "vi"
+        }
+      ]
+    }
+  ]
+}
