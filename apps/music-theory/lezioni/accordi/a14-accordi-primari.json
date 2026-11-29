@@ -1,0 +1,137 @@
+{
+  "id": "a14-accordi-primari",
+  "title": "I tre accordi primari: I, IV, V",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "I, IV e V sono gli **accordi primari**: i tre accordi maggiori della tonalità.\n\nInsieme contengono **tutte le sette note della scala**. In {C}: {C} {E} {G} + {F} {A} {C} + {G} {B} {D} = {C} {D} {E} {F} {G} {A} {B}. Per questo bastano tre accordi per accompagnare moltissime melodie.\n\nI tre ruoli:\n\n- **I**: casa, riposo;\n- **IV**: si allontana, apre;\n- **V**: tensione, vuole tornare al I.\n\nSulla chitarra: {C} {F} {G}, {G} {C} {D}, {D} {G} {A}, {A} {D} {E}, {E} {A} {B}. Anche il **blues in 12 battute** usa solo I, IV e V."
+    },
+    {
+      "type": "listen",
+      "items": [
+        {
+          "label": "I · {G}",
+          "play": {
+            "root": "G2",
+            "chord": "maj"
+          }
+        },
+        {
+          "label": "IV · {C}",
+          "play": {
+            "root": "C3",
+            "chord": "maj"
+          }
+        },
+        {
+          "label": "V · {D}",
+          "play": {
+            "root": "D3",
+            "chord": "maj"
+          }
+        }
+      ],
+      "caption": "I, IV e V in {G}."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "La Bamba",
+          "artist": "Ritchie Valens",
+          "listen": "Un giro di tre accordi, I, IV e V, ripetuto per tutto il brano."
+        },
+        {
+          "title": "Johnny B. Goode",
+          "artist": "Chuck Berry",
+          "listen": "Blues in 12 battute: solo I, IV e V."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali sono I, IV e V in {A}?",
+      "options": [
+        "{A}, {D}, {E}",
+        "{A}, {D}, {E}m",
+        "{A}, {C#}m, {E}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "progression",
+          "key": "A",
+          "degrees": [
+            "I",
+            "IV",
+            "V"
+          ],
+          "is": [
+            [
+              "A",
+              "maj"
+            ],
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "E",
+              "maj"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In {E} maggiore, qual è il V?",
+      "options": [
+        "{B}",
+        "{B}m",
+        "{A}"
+      ],
+      "answer": 0,
+      "explain": "{E} {F#} {G#} {A} {B}: 5° grado {B}, maggiore.",
+      "check": [
+        {
+          "kind": "diatonic",
+          "key": "E",
+          "degree": 5,
+          "is": [
+            "B",
+            "maj"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Perché I, IV e V bastano per accompagnare tante melodie?",
+      "options": [
+        "insieme contengono tutte le note della scala",
+        "sono gli unici accordi aperti",
+        "hanno la stessa tonica"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "coverScale",
+          "key": "C",
+          "degrees": [
+            "I",
+            "IV",
+            "V"
+          ],
+          "is": true
+        }
+      ]
+    }
+  ]
+}

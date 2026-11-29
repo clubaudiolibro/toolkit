@@ -97,6 +97,105 @@ const eq = (a, b, msg) => ok(JSON.stringify(a) === JSON.stringify(b), `${msg}: a
   eq(T.formatNote('Bb', 'it'), 'Sib', 'Notazione italiana Sib'); eq(T.formatNote('F#', 'it'), 'Fa#', 'Fa#'); eq(T.formatNote('G', 'it'), 'Sol', 'Sol');
 }
 
+
+/* =====================================================================
+   1b. ARMONIA (accordi, gradi, progressioni) — calcolata qui, indipendente da CHORDS
+   ===================================================================== */
+// Formule delle triadi e degli accordi usati nelle lezioni di Accordi e armonia
+const H_CHORDS = {
+  maj: ['1', '3', '5'], min: ['1', 'b3', '5'], dim: ['1', 'b3', 'b5'], aug: ['1', '3', '#5'], '5': ['1', '5'],
+  maj7: ['1', '3', '5', '7'], dom7: ['1', '3', '5', 'b7'], min7: ['1', 'b3', '5', 'b7'],
+};
+const H_SYM = { maj: '', min: 'm', dim: 'dim', aug: 'aug', '5': '5', maj7: 'maj7', dom7: '7', min7: 'm7' };
+const H_QNAME = { maj: 'maggiore', min: 'minore', dim: 'diminuito', aug: 'aumentato', '5': 'power chord' };
+const H_MODES = { major: T.SCALES.major.formula, minor: T.SCALES.minor.formula, mixolydian: ['1', '2', '3', '4', '5', '6', 'b7'] };
+const H_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const semisOf = code => T.INTERVALS[code].semis;
+const hSpell = (root, q) => H_CHORDS[q].map(c => T.transpose(root, c));
+const hName = (root, q, bass) => `{${root}}${H_SYM[q]}` + (bass && T.pitchClass(bass) !== T.pitchClass(root) ? `/{${bass}}` : '');
+/** Riconosce un accordo dalle sue note (qualsiasi ordine, note ripetute ammesse): { root, quality } o null. */
+function hIdentify(notes) {
+  const pcs = [...new Set(notes.map(n => (typeof n === 'number' ? T.mod(n, 12) : T.pitchClass(n))))];
+  for (const r of pcs) {
+    const set = pcs.map(p => T.mod(p - r, 12)).sort((a, b) => a - b).join(',');
+    for (const [q, f] of Object.entries(H_CHORDS)) {
+      if (f.map(semisOf).sort((a, b) => a - b).join(',') === set) return { rootPc: r, quality: q };
+    }
+  }
+  return null;
+}
+/** Triade costruita per terze sul grado `degree` (1..7) di una scala a sette note. */
+function hDiatonic(key, mode, degree) {
+  const sc = H_MODES[mode].map(c => T.transpose(key, c));
+  const notes = [0, 2, 4].map(k => sc[(degree - 1 + k) % 7]);
+  const id = hIdentify(notes);
+  return { root: notes[0], quality: id && T.pitchClass(notes[0]) === id.rootPc ? id.quality : null, notes };
+}
+/** Numero romano di un accordo in una tonalità maggiore: maiuscolo = maggiore, minuscolo = minore, ° = diminuito. */
+function hRoman(key, root, q) {
+  const code = T.intervalBetween(key, root);
+  const deg = T.INTERVALS[code].deg;
+  const diff = semisOf(code) - semisOf(T.SCALES.major.formula[deg - 1]);
+  const acc = diff === -1 ? 'b' : diff === 1 ? '#' : '';
+  let r = ROMAN[deg - 1];
+  if (q === 'min' || q === 'dim') r = r.toLowerCase();
+  return acc + r + (q === 'dim' ? '°' : q === 'aug' ? '+' : '');
+}
+/** "bVII" in una tonalità → { root, quality }. Verifica che i gradi senza alterazione siano quelli della scala maggiore. */
+function hFromRoman(key, roman, ctx) {
+  const m = /^(b|#)?(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(°|\+)?$/.exec(roman);
+  if (!ok(m, `${ctx}: numero romano non valido «${roman}»`)) return null;
+  const deg = ROMAN.indexOf(m[2].toUpperCase()) + 1;
+  const quality = m[3] === '°' ? 'dim' : m[3] === '+' ? 'aug' : m[2] === m[2].toUpperCase() ? 'maj' : 'min';
+  const base = T.SCALES.major.formula[deg - 1];
+  const code = (m[1] || '') + base;                       // es. b + 7 = b7, # + 4 = #4
+  if (!ok(T.INTERVALS[code], `${ctx}: grado alterato non previsto «${roman}»`)) return null;
+  const root = T.transpose(key, code);
+  // l'accordo deve esistere in una delle scale della tonica: maggiore, minore naturale o mixolidia
+  const inSomeMode = Object.keys(H_MODES).some(md => { const d = hDiatonic(key, md, deg); return d.quality === quality && T.pitchClass(d.root) === T.pitchClass(root); });
+  ok(inSomeMode, `${ctx}: ${roman} in ${key} non è un accordo della scala maggiore, minore o mixolidia`);
+  if (!m[1]) eq(hDiatonic(key, 'major', deg).quality, quality, `${ctx}: ${roman} in ${key}, maiuscolo/minuscolo`);
+  return { root, quality };
+}
+{
+  // ogni triade è fatta di terze: lettere a salti di due, una terza sopra l'altra
+  for (let pc = 0; pc < 12; pc++) for (const q of ['maj', 'min', 'dim', 'aug']) {
+    const r = T.tonicFor(pc, q === 'min' || q === 'dim' ? 'min' : 'maj');
+    const n = hSpell(r, q);
+    eq([T.mod(T.parseNote(n[1]).letter - T.parseNote(n[0]).letter, 7), T.mod(T.parseNote(n[2]).letter - T.parseNote(n[1]).letter, 7)], [2, 2], `Triade ${r} ${q}: lettere per terze`);
+  }
+  const thirds = q => { const n = hSpell('C', q); return [T.intervalBetween(n[0], n[1]), T.intervalBetween(n[1], n[2])]; };
+  eq(thirds('maj'), ['3', 'b3'], 'Maggiore = 3M + 3m'); eq(thirds('min'), ['b3', '3'], 'Minore = 3m + 3M');
+  eq(thirds('dim'), ['b3', 'b3'], 'Diminuita = 3m + 3m'); eq(thirds('aug'), ['3', '3'], 'Aumentata = 3M + 3M');
+  // armonizzazione: in ogni tonalità maggiore I ii iii IV V vi vii°
+  for (const k of H_KEYS) {
+    eq([1, 2, 3, 4, 5, 6, 7].map(d => hDiatonic(k, 'major', d).quality), ['maj', 'min', 'min', 'maj', 'maj', 'min', 'dim'], `Armonizzazione di ${k}`);
+    eq([1, 2, 3, 4, 5, 6, 7].map(d => { const x = hDiatonic(k, 'major', d); return hRoman(k, x.root, x.quality); }), ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], `Numeri romani di ${k}`);
+    eq(hDiatonic(k, 'mixolydian', 7).quality, 'maj', `Mixolidio di ${k}: bVII maggiore`);
+    eq(hRoman(k, hDiatonic(k, 'mixolydian', 7).root, 'maj'), 'bVII', `Mixolidio di ${k}: si scrive bVII`);
+    eq(hDiatonic(k, 'major', 6).root, T.relativeMinor(k), `vi di ${k} = relativa minore`);
+  }
+  eq([1, 2, 3, 4, 5, 6, 7].map(d => { const x = hDiatonic('C', 'major', d); return hName(x.root, x.quality); }),
+    ['{C}', '{D}m', '{E}m', '{F}', '{G}', '{A}m', '{B}dim'], 'Accordi di C maggiore');
+  // accordi aperti e barré standard (x = corda non suonata), riconosciuti dalle note
+  const SHAPES = {
+    'C': ['x', 3, 2, 0, 1, 0], 'A': ['x', 0, 2, 2, 2, 0], 'G': [3, 2, 0, 0, 0, 3], 'E': [0, 2, 2, 1, 0, 0], 'D': ['x', 'x', 0, 2, 3, 2],
+    'Am': ['x', 0, 2, 2, 1, 0], 'Em': [0, 2, 2, 0, 0, 0], 'Dm': ['x', 'x', 0, 2, 3, 1],
+    'F': [1, 3, 3, 2, 1, 1], 'Bm': ['x', 2, 4, 4, 3, 2], 'E5': [0, 2, 'x', 'x', 'x', 'x'],
+  };
+  for (const [name, frets] of Object.entries(SHAPES)) {
+    const midi = frets.map((f, i) => (f === 'x' ? null : T.fretMidi(6 - i, f))).filter(x => x != null);
+    const id = hIdentify(midi);
+    const root = name.replace(/m$|5$/, ''); const q = name.endsWith('m') ? 'min' : name.endsWith('5') ? '5' : 'maj';
+    ok(id && id.rootPc === T.pitchClass(root) && id.quality === q, `Forma di ${name}`);
+    eq(T.mod(Math.min(...midi), 12), T.pitchClass(root), `Forma di ${name}: tonica al basso`);
+  }
+  // capotasto: la forma resta, il suono sale di un semitono per tasto
+  eq(T.mod(T.pitchClass('G') + 2, 12), T.pitchClass('A'), 'Forma di G + capotasto al 2 = A');
+  eq(T.mod(T.pitchClass('D') + 7, 12), T.pitchClass('A'), 'Forma di D + capotasto al 7 = A');
+}
+
 /* =====================================================================
    2. REGOLE (quota, sblocco, ripasso)
    ===================================================================== */
@@ -218,7 +317,7 @@ function checkFretboard(spec, ctx) {
 }
 
 /** Ricalcola il valore di un "check" e lo confronta. Restituisce il testo atteso nella risposta (o null). */
-function runCheck(c, ctx) {
+function runCheck(c, ctx, extra = null) {
   const k = c.kind;
   const notesOf = (root, quality) => T.chordNotes(root, quality).map(x => x.note);
   switch (k) {
@@ -279,6 +378,84 @@ function runCheck(c, ctx) {
       const d = T.fretMidi(c.to[0], c.to[1]) - T.fretMidi(c.from[0], c.from[1]);
       eq(d, T.INTERVALS[c.is].semis, `${ctx}: forma sul manico`); return T.INTERVALS[c.is].name;
     }
+
+    /* ----- Accordi e armonia (vedi 1b) ----- */
+    case 'chord': eq(hSpell(c.root, c.quality), c.is, `${ctx}: note di ${c.root}${H_SYM[c.quality]}`); return c.is.map(n => `{${n}}`).join(' ');
+    case 'stack': {
+      const n = hSpell('C', c.quality);
+      eq(n.slice(1).map((x, i) => T.intervalBetween(n[i], x)), c.is, `${ctx}: terze di ${c.quality}`);
+      return c.is.map(x => T.INTERVALS[x].name).join(' + ');
+    }
+    case 'chordName': {
+      const id = hIdentify(c.notes);
+      const [r, q, bass] = c.is;
+      ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: le note ${c.notes.join(' ')} non fanno ${r}${H_SYM[q]}`);
+      eq(new Set(c.notes), new Set(hSpell(r, q).filter(n => c.notes.includes(n))), `${ctx}: ortografia delle note`);
+      if (bass) eq(c.notes[0], bass, `${ctx}: basso`);
+      return { exact: hName(r, q, bass || c.notes[0]) };
+    }
+    case 'chordShape': {
+      const pos = (extra && extra.positions) || [];
+      if (!ok(pos.length, `${ctx}: chordShape senza posizioni sul manico`)) return null;
+      const midi = pos.map(p => T.fretMidi(p.s, p.f));
+      const id = hIdentify(midi);
+      const [r, q, bass] = c.is;
+      ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: la forma sul manico non è ${r}${H_SYM[q]}`);
+      const low = T.mod(Math.min(...midi), 12);
+      eq(low, T.pitchClass(bass || r), `${ctx}: nota al basso della forma`);
+      for (const p of pos) ok(hSpell(r, q).some(n => T.pitchClass(n) === T.fretPc(p.s, p.f)), `${ctx}: corda ${p.s} tasto ${p.f} non è nell'accordo`);
+      return { exact: hName(r, q, bass) };
+    }
+    case 'playChords': {
+      const spec = extra && extra.play;
+      if (!ok(spec, `${ctx}: playChords senza ascolto`)) return null;
+      const notes = B.resolvePlay(spec).notes; const size = notes.length / c.is.length;
+      ok(Number.isInteger(size), `${ctx}: le note non si dividono in ${c.is.length} accordi`);
+      c.is.forEach(([r, q, bass], i) => {
+        const g = notes.slice(i * size, (i + 1) * size); const id = hIdentify(g);
+        ok(id && id.rootPc === T.pitchClass(r) && id.quality === q, `${ctx}: l'accordo ${i + 1} suonato non è ${r}${H_SYM[q]}`);
+        eq(T.mod(Math.min(...g), 12), T.pitchClass(bass || r), `${ctx}: accordo ${i + 1}, nota al basso`);
+      });
+      return null;
+    }
+    case 'diatonic': {
+      const d = hDiatonic(c.key, c.mode || 'major', c.degree);
+      eq([d.root, d.quality], c.is, `${ctx}: grado ${c.degree} di ${c.key} ${c.mode || 'major'}`); return { exact: hName(d.root, d.quality) };
+    }
+    case 'diatonicQuality': {
+      for (const k of H_KEYS) eq(hDiatonic(k, 'major', c.degree).quality, c.is, `${ctx}: grado ${c.degree} in ${k}`);
+      return H_QNAME[c.is];
+    }
+    case 'diatonicCount': {
+      eq([1, 2, 3, 4, 5, 6, 7].filter(d => hDiatonic('C', 'major', d).quality === c.quality).length, c.is, `${ctx}: accordi ${c.quality}`); return String(c.is);
+    }
+    case 'roman': eq(hRoman(c.key, c.chord[0], c.chord[1]), c.is, `${ctx}: grado di ${c.chord.join(' ')} in ${c.key}`); return { exact: c.is };
+    case 'romanOf': {
+      const r = c.chords.map(([x, q]) => hRoman(c.key, x, q)).join(' – ');
+      eq(r, c.is, `${ctx}: gradi della progressione in ${c.key}`); c.is.split(' – ').forEach(x => hFromRoman(c.key, x, ctx)); return { exact: c.is };
+    }
+    case 'progression': {
+      const got = c.degrees.map(x => hFromRoman(c.key, x, ctx)).filter(Boolean).map(x => [x.root, x.quality]);
+      eq(got, c.is, `${ctx}: ${c.degrees.join(' ')} in ${c.key}`); return { exact: c.is.map(([x, q]) => hName(x, q)).join(', ') };
+    }
+    case 'transposeProgression': {
+      const got = c.chords.map(([x, q]) => hFromRoman(c.to, hRoman(c.from, x, q), ctx)).filter(Boolean).map(x => [x.root, x.quality]);
+      eq(got, c.is, `${ctx}: trasporto da ${c.from} a ${c.to}`); return { exact: c.is.map(([x, q]) => hName(x, q)).join(', ') };
+    }
+    case 'shift': {
+      const [r, q] = c.chord; const [r2, q2] = c.is;
+      eq(T.mod(T.pitchClass(r) + c.semitones, 12), T.pitchClass(r2), `${ctx}: ${r} spostato di ${c.semitones} semitoni`); eq(q2, q, `${ctx}: la qualità non cambia`);
+      return { exact: hName(r2, q2) };
+    }
+    case 'capoFret': eq(T.mod(T.pitchClass(c.sounds) - T.pitchClass(c.shape), 12), c.is, `${ctx}: capotasto da ${c.shape} a ${c.sounds}`); return String(c.is);
+    case 'common': {
+      const a = hSpell(...c.a), b = hSpell(...c.b);
+      eq(a.filter(n => b.includes(n)), c.is, `${ctx}: note in comune`); return { all: c.is.map(n => `{${n}}`) };
+    }
+    case 'coverScale': {
+      const all = new Set(c.degrees.flatMap(x => { const ch = hFromRoman(c.key, x, ctx); return ch ? hSpell(ch.root, ch.quality) : []; }));
+      eq(all.size === 7 && T.scaleNotes(c.key, 'major').every(x => all.has(x.note)), c.is, `${ctx}: ${c.degrees.join(' ')} coprono la scala di ${c.key}`); return null;
+    }
     case 'noMixedSignatures':
       for (const r of ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb']) {
         const s = T.keySignature(r); ok(!(s.sharps.length && s.flats.length), `${ctx}: ${r} ha diesis e bemolli`);
@@ -289,6 +466,8 @@ function runCheck(c, ctx) {
 }
 
 function answerHas(option, expected) {
+  if (expected && expected.exact != null) return option === expected.exact || /^[\s,.(:–-]/.test(option.slice(expected.exact.length)) && option.startsWith(expected.exact);
+  if (expected && expected.all) return expected.all.every(e => option.includes(e));
   const o = option.toLowerCase();
   return expected.split('|').some(e => o.includes(e.toLowerCase()));
 }
@@ -306,8 +485,8 @@ function checkQuestion(q, lessonId) {
   }
   if (q.type === 'choice') {
     for (const c of q.check || []) {
-      const want = runCheck(c, ctx);
-      if (want && c.answerCheck !== false) ok(answerHas(q.options[q.answer], want), `${ctx}: la risposta «${q.options[q.answer]}» non corrisponde al calcolo (${want})`);
+      const want = runCheck(c, ctx, { positions: q.fretboard && q.fretboard.positions, play: q.fretboard && q.fretboard.play });
+      if (want && c.answerCheck !== false) ok(answerHas(q.options[q.answer], want), `${ctx}: la risposta «${q.options[q.answer]}» non corrisponde al calcolo (${JSON.stringify(want)})`);
     }
   }
   if (q.type === 'listen') {
@@ -339,6 +518,7 @@ function checkQuestion(q, lessonId) {
     if (q.fretboard) checkFretboard(q.fretboard, ctx);
   }
   if (q.fretboard && q.type !== 'tap') checkFretboard(q.fretboard, ctx);
+  if (q.type !== 'choice') for (const c of q.check || []) runCheck(c, ctx, { positions: q.fretboard && q.fretboard.positions, play: q.play });
 }
 
 for (const p of manifest.paths) {
@@ -364,7 +544,12 @@ for (const p of manifest.paths) {
       ok(BLOCKS.includes(b.type), `${bctx}: tipo di blocco sconosciuto`);
       if (b.type === 'text' || b.type === 'tip') { checkText(b.text, bctx); words += b.text.split(/\s+/).length; }
       if (b.type === 'fretboard') { checkFretboard(b, bctx); checkText(b.caption, bctx); }
-      if (b.type === 'listen') for (const it of b.items || [b]) { checkPlay(it.play, bctx); checkText(it.label, bctx); }
+      if (b.type === 'listen') for (const it of b.items || [b]) {
+        checkPlay(it.play, bctx); checkText(it.label, bctx);
+        for (const c of it.check || []) runCheck(c, bctx, { play: it.play });
+      }
+      // controlli facoltativi su un blocco (solo per la verifica, l'app li ignora)
+      if (b.type !== 'listen') for (const c of b.check || []) runCheck(c, bctx, { positions: b.positions, play: b.play });
       if (b.type === 'songs') for (const s of b.items || []) {
         ok(s.title && s.artist, `${bctx}: brano senza titolo o artista`);
         checkText(s.listen, bctx);

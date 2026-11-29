@@ -219,6 +219,31 @@ Completare la lezione = rispondere una volta a tutte (anche sbagliando). Ogni do
 | `chordDiff` | `root`, `a`, `b`, `is: [da, a]` | nota che cambia tra due accordi |
 | `noMixedSignatures` | — | nessuna tonalità ha diesis e bemolli insieme |
 
+**Controlli per Accordi e armonia.** Qualità degli accordi: `maj`, `min`, `dim` (diminuito), `aug` (aumentato), `5` (power chord), `maj7`, `dom7`, `min7`. Un accordo si scrive `["C", "maj"]`, con il basso facoltativo: `["C", "maj", "E"]` = {C}/{E}. I gradi si scrivono in numeri romani: maiuscolo maggiore, minuscolo minore, `°` diminuito, `b` davanti per un grado abbassato (`"bVII"`). Le sigle attese nelle risposte sono `{C}`, `{A}m`, `{B}dim`, `{C}/{E}`; le progressioni `{C}, {G}, {A}m, {F}`; i gradi `I – V – vi – IV`. Per questi controlli la risposta giusta deve **cominciare** con la sigla calcolata.
+
+| `kind` | Campi | Controlla |
+|---|---|---|
+| `chord` | `root`, `quality`, `is` (note) | note di un accordo |
+| `stack` | `quality`, `is` (es. `["3", "b3"]`) | terze impilate dell'accordo |
+| `chordName` | `notes` (la prima è il basso), `is` | sigla dell'accordo formato da quelle note |
+| `chordShape` | `is` | l'accordo formato dalle `positions` del manico (del blocco o della domanda) e la nota al basso |
+| `playChords` | `is` (elenco di accordi) | gli accordi suonati da un ascolto (note divise in parti uguali) |
+| `diatonic` | `key`, `degree`, `mode` (`major`, `minor`, `mixolydian`; default `major`), `is` | accordo nato sul grado, impilando terze della scala |
+| `diatonicQuality` | `degree`, `is` | qualità del grado, in tutte le 15 tonalità maggiori |
+| `diatonicCount` | `quality`, `is` | quanti accordi di quella qualità ha la scala maggiore armonizzata |
+| `roman` | `key`, `chord`, `is` (es. `"IV"`) | grado di un accordo |
+| `romanOf` | `key`, `chords`, `is` (es. `"I – V – vi – IV"`) | gradi di una progressione |
+| `progression` | `key`, `degrees`, `is` (accordi) | accordi di una progressione scritta in gradi |
+| `transposeProgression` | `from`, `to`, `chords`, `is` | progressione trasportata |
+| `shift` | `chord`, `semitones`, `is` | forma spostata di n tasti (barré, capotasto) |
+| `capoFret` | `shape`, `sounds`, `is` | tasto del capotasto |
+| `common` | `a`, `b`, `is` (note) | note in comune tra due accordi |
+| `coverScale` | `key`, `degrees`, `is` (true/false) | gli accordi insieme contengono tutta la scala |
+
+Un grado con `b` o `#` viene accettato solo se l'accordo esiste nella scala maggiore, minore naturale o mixolidia della tonica.
+
+**Controlli sui blocchi.** Anche un blocco `fretboard`, `text` o `tip` può avere `"check": [ … ]`, e ogni voce di un blocco `listen` può averne uno: l'app li ignora, la verifica li ricalcola. Esempio: un manico con la forma di un accordo e `"check": [{ "kind": "chordShape", "is": ["C", "maj", "E"] }]`.
+
 Una domanda può mostrare un manico (senza essere di tipo `tap`) con `"fretboard": { … }` (stessi campi del blocco).
 
 ### `tap` — tocca sul manico

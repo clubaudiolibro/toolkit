@@ -70,7 +70,7 @@ const APPS = [
     description: "Teoria musicale sulla chitarra: lezioni brevi, manico interattivo, ascolto e ripassi a intervalli.",
     url: "./apps/music-theory/index.html",
     category: "chitarra",
-    version: "1.0",
+    version: "1.1",
     tags: ["Lezioni", "Manico", "Orecchio"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M4 6v12M10 6v12M16 6v12"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="8" r="1.6" fill="currentColor"/></svg>'
   },
@@ -103,6 +103,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-11-29", app: "music-theory", version: "1.1", text: "Percorso Accordi e armonia, primo blocco: 21 lezioni, dalle triadi (maggiore, minore, diminuita, aumentata, power chord) a forme aperte, barré, rivolti e triadi sulle corde alte, fino all'armonizzazione della scala maggiore, i gradi, i giri più comuni, il trasporto con il capotasto, il bVII del rock e le cadenze. La verifica automatica ora ricalcola anche accordi, gradi e progressioni." },
   { date: "2026-11-29", app: "toolbox", version: "3.2", text: "Il backup globale («Esporta tutto» / «Ripristina…») include anche Music Theory: lezioni completate, schede di ripasso e impostazioni; il ripristino aggiunge ciò che manca senza cancellare nulla." },
   { date: "2026-11-28", app: "music-theory", version: "1.0", text: "Prima versione: percorsi Fondamenti (22 lezioni) e Orecchio (6), con Accordi e armonia e Improvvisazione in arrivo; quota di 3 lezioni nuove a settimana, ripassi a intervalli, manico interattivo con scale e accordi, suono sintetizzato, notazione C/Do. Richiede supabase/music-theory.sql." },
   { date: "2026-11-28", app: "citazioni", version: "1.4", text: "Nome dei file esportati nel formato «XX_Titolo Libro - Nome Autore»: maiuscole come nel file caricato e XX = numero di riga (la prima citazione è 1)." },

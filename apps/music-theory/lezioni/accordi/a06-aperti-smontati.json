@@ -1,0 +1,363 @@
+{
+  "id": "a06-aperti-smontati",
+  "title": "Gli accordi aperti, smontati",
+  "minutes": 4,
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Gli accordi aperti che conosci sono triadi: 5 o 6 corde, ma solo **tre note diverse**, ripetute in ottave diverse.\n\n- {C}: {C} {E} {G}\n- {G}: {G} {B} {D}\n- {D}: {D} {F#} {A}\n- {A}: {A} {C#} {E}\n- {A}m: {A} {C} {E}\n- {D}m: {D} {F} {A}\n\n{E} e {E}m li hai già smontati nel percorso Orecchio.\n\nCerca la **terza**: è la nota che cambia tra maggiore e minore. In {A} è il {C#} sulla corda di {B}; in {A}m quella corda scende di un tasto e diventa {C}."
+    },
+    {
+      "type": "fretboard",
+      "root": "C",
+      "positions": [
+        {
+          "s": 5,
+          "f": 3
+        },
+        {
+          "s": 4,
+          "f": 2
+        },
+        {
+          "s": 3,
+          "f": 0
+        },
+        {
+          "s": 2,
+          "f": 1
+        },
+        {
+          "s": 1,
+          "f": 0
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{C} aperto: {C} due volte, {E} due volte, un {G}.",
+      "play": {
+        "positions": [
+          {
+            "s": 5,
+            "f": 3
+          },
+          {
+            "s": 4,
+            "f": 2
+          },
+          {
+            "s": 3,
+            "f": 0
+          },
+          {
+            "s": 2,
+            "f": 1
+          },
+          {
+            "s": 1,
+            "f": 0
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "C",
+            "maj"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fretboard",
+      "root": "G",
+      "positions": [
+        {
+          "s": 6,
+          "f": 3
+        },
+        {
+          "s": 5,
+          "f": 2
+        },
+        {
+          "s": 4,
+          "f": 0
+        },
+        {
+          "s": 3,
+          "f": 0
+        },
+        {
+          "s": 2,
+          "f": 0
+        },
+        {
+          "s": 1,
+          "f": 3
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{G} aperto: tre {G}, due {B}, un {D}.",
+      "play": {
+        "positions": [
+          {
+            "s": 6,
+            "f": 3
+          },
+          {
+            "s": 5,
+            "f": 2
+          },
+          {
+            "s": 4,
+            "f": 0
+          },
+          {
+            "s": 3,
+            "f": 0
+          },
+          {
+            "s": 2,
+            "f": 0
+          },
+          {
+            "s": 1,
+            "f": 3
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "G",
+            "maj"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fretboard",
+      "root": "D",
+      "positions": [
+        {
+          "s": 4,
+          "f": 0
+        },
+        {
+          "s": 3,
+          "f": 2
+        },
+        {
+          "s": 2,
+          "f": 3
+        },
+        {
+          "s": 1,
+          "f": 2,
+          "note": "F#"
+        }
+      ],
+      "frets": [
+        0,
+        4
+      ],
+      "labels": "degree",
+      "toggle": true,
+      "caption": "{D} aperto: la terza {F#} è sul cantino.",
+      "play": {
+        "positions": [
+          {
+            "s": 4,
+            "f": 0
+          },
+          {
+            "s": 3,
+            "f": 2
+          },
+          {
+            "s": 2,
+            "f": 3
+          },
+          {
+            "s": 1,
+            "f": 2,
+            "note": "F#"
+          }
+        ],
+        "mode": "arp"
+      },
+      "playLabel": "Ascolta",
+      "check": [
+        {
+          "kind": "chordShape",
+          "is": [
+            "D",
+            "maj"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Quali note contiene l'accordo aperto di {D}?",
+      "options": [
+        "{D} {F#} {A}",
+        "{D} {F} {A}",
+        "{D} {G} {A}"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "chord",
+          "root": "D",
+          "quality": "maj",
+          "is": [
+            "D",
+            "F#",
+            "A"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "In questo {A} aperto, quale nota fa la terza?",
+      "options": [
+        "{C#}, sulla corda di {B}",
+        "{E}, sul cantino",
+        "{A}, sulla corda di {G}"
+      ],
+      "answer": 0,
+      "explain": "{A} {C#} {E}: il {C#} è al tasto 2 della corda di {B}.",
+      "check": [
+        {
+          "kind": "transpose",
+          "root": "A",
+          "interval": "3",
+          "is": "C#"
+        },
+        {
+          "kind": "chordShape",
+          "is": [
+            "A",
+            "maj"
+          ],
+          "answerCheck": false
+        }
+      ],
+      "fretboard": {
+        "root": "A",
+        "positions": [
+          {
+            "s": 5,
+            "f": 0
+          },
+          {
+            "s": 4,
+            "f": 2
+          },
+          {
+            "s": 3,
+            "f": 2
+          },
+          {
+            "s": 2,
+            "f": 2,
+            "note": "C#"
+          },
+          {
+            "s": 1,
+            "f": 0
+          }
+        ],
+        "frets": [
+          0,
+          4
+        ],
+        "labels": "note"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "Nel {G} aperto, che ruolo ha la corda di {B} a vuoto?",
+      "options": [
+        "la terza (terza maggiore)",
+        "la quinta",
+        "la tonica"
+      ],
+      "answer": 0,
+      "explain": "{G}–{B}: 4 semitoni.",
+      "check": [
+        {
+          "kind": "interval",
+          "from": "G",
+          "to": "B",
+          "is": "3"
+        },
+        {
+          "kind": "chordShape",
+          "is": [
+            "G",
+            "maj"
+          ],
+          "answerCheck": false
+        }
+      ],
+      "fretboard": {
+        "root": "G",
+        "positions": [
+          {
+            "s": 6,
+            "f": 3
+          },
+          {
+            "s": 5,
+            "f": 2
+          },
+          {
+            "s": 4,
+            "f": 0
+          },
+          {
+            "s": 3,
+            "f": 0
+          },
+          {
+            "s": 2,
+            "f": 0
+          },
+          {
+            "s": 1,
+            "f": 3
+          }
+        ],
+        "frets": [
+          0,
+          4
+        ],
+        "labels": "note"
+      }
+    }
+  ]
+}

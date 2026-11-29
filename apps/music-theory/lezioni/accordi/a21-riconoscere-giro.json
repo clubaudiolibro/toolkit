@@ -1,0 +1,128 @@
+{
+  "id": "a21-riconoscere-giro",
+  "title": "Riconoscere il giro di un brano",
+  "minutes": 4,
+  "requires": [
+    "f22-trovare-tonalita"
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "text": "Metodo in tre passi, da usare su qualsiasi brano:\n\n- **trova la tonalità**, come in Fondamenti: accordo di riposo e alterazioni;\n- **scrivi i gradi**: da quale nota della scala parte ogni accordo, e se è maggiore o minore;\n- **cerca uno schema noto**: I – IV – V, I – V – vi – IV, I – vi – IV – V, I – bVII – IV, ii – V – I.\n\nEsempio: {D}, {A}, {B}m, {G}. Ci sono {F#} e {C#}: tonalità di {D}. Gradi: {D} = I, {A} = V, {B}m = vi, {G} = IV. È **I – V – vi – IV**.\n\nUn accordo maggiore fuori tonalità, un tono sotto la tonica, è quasi sempre il bVII.\n\nProva con le domande qui sotto: sono giri di brani famosi."
+    },
+    {
+      "type": "songs",
+      "items": [
+        {
+          "title": "Twist and Shout",
+          "artist": "The Beatles",
+          "listen": "Il giro {D}, {G}, {A}: prova a scriverne i gradi (I – IV – V)."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "{E}, {B}, {C#}m, {A} (inizio di «Don't Stop Believin'», Journey): che giro è?",
+      "options": [
+        "I – V – vi – IV",
+        "I – IV – V – IV",
+        "vi – IV – I – V"
+      ],
+      "answer": 0,
+      "explain": "Quattro diesis: tonalità di {E}.",
+      "check": [
+        {
+          "kind": "romanOf",
+          "key": "E",
+          "chords": [
+            [
+              "E",
+              "maj"
+            ],
+            [
+              "B",
+              "maj"
+            ],
+            [
+              "C#",
+              "min"
+            ],
+            [
+              "A",
+              "maj"
+            ]
+          ],
+          "is": "I – V – vi – IV"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "{G}, {D}, {A}m («Knockin' on Heaven's Door», Bob Dylan), in {G}:",
+      "options": [
+        "I – V – ii",
+        "I – IV – vi",
+        "I – V – vi"
+      ],
+      "answer": 0,
+      "check": [
+        {
+          "kind": "romanOf",
+          "key": "G",
+          "chords": [
+            [
+              "G",
+              "maj"
+            ],
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "A",
+              "min"
+            ]
+          ],
+          "is": "I – V – ii"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "choice",
+      "prompt": "{E}, {D}, {A} («Gloria», Them), in {E}:",
+      "options": [
+        "I – bVII – IV",
+        "I – vii° – IV",
+        "V – IV – I"
+      ],
+      "answer": 0,
+      "explain": "{D} non sta in {E} maggiore (lì c'è {D#}): è il bVII.",
+      "check": [
+        {
+          "kind": "romanOf",
+          "key": "E",
+          "chords": [
+            [
+              "E",
+              "maj"
+            ],
+            [
+              "D",
+              "maj"
+            ],
+            [
+              "A",
+              "maj"
+            ]
+          ],
+          "is": "I – bVII – IV"
+        }
+      ]
+    }
+  ]
+}
