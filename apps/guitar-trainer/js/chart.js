@@ -21,7 +21,8 @@ export function lineChart(points, opts = {}) {
   const box = el('figure', { class: 'chart' });
   if (!points.length) { box.appendChild(el('p', { class: 'muted chart-empty', text: 'Ancora nessuna sessione.' })); return box; }
   const pts = points.slice(-40);                       // le ultime 40 sessioni
-  const W = 640, H = 220, L = 46, R = 16, T = 14, B = 30;
+  // larghezza «vera» dello schermo: così sul telefono le scritte restano leggibili (non rimpicciolite)
+  const W = Math.round(Math.min(640, Math.max(300, (window.innerWidth || 640) - 72))), H = 220, L = 46, R = 16, T = 14, B = 30;
   const vals = pts.map(p => p.v);
   let min = opts.min != null ? opts.min : Math.min(...vals);
   let max = opts.max != null ? opts.max : Math.max(...vals);
@@ -37,7 +38,7 @@ export function lineChart(points, opts = {}) {
     const v = min + ((max - min) * k) / 2;
     const yy = y(v);
     svg.appendChild(s('line', { x1: L, x2: W - R, y1: yy, y2: yy, class: 'chart-grid' }));
-    svg.appendChild(s('text', { x: L - 8, y: yy, class: 'chart-axis', 'text-anchor': 'end', 'dominant-baseline': 'central' }, fmt(Math.round(v))));
+    svg.appendChild(s('text', { x: L - 8, y: yy, class: 'chart-axis', 'text-anchor': 'end', 'dominant-baseline': 'central' }, fmt(max - min <= 6 ? Math.round(v * 10) / 10 : Math.round(v))));
   }
   // date: prima e ultima
   svg.appendChild(s('text', { x: x(0), y: H - 8, class: 'chart-axis', 'text-anchor': pts.length === 1 ? 'middle' : 'start' }, shortDate(pts[0].t)));

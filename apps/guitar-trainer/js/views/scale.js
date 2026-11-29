@@ -28,7 +28,7 @@ export function render(ctx) {
   const controls = el('section', { class: 'tk-card block scale-controls' });
   const board = el('section', { class: 'tk-card block scale-board' });
   const metro = el('section', { class: 'tk-card block metro' });
-  view.append(controls, metro, board);
+  view.append(board, metro, controls);
 
   const fb = createFretboard({ frets: [0, 12], marks: [], labels: s.labels, sound: true });
   const title = el('h2', { class: 'scale-title' });

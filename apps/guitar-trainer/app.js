@@ -101,6 +101,7 @@ async function route(force = false) {
   ctx.setTitle(TITLE);
   const view = $('view');
   view.className = 'view view--' + match.tab + (path.startsWith('es/') ? ' view--es view--' + path.slice(3) : '');
+  document.body.classList.toggle('in-exercise', path.startsWith('es/'));   // durante un esercizio niente barra in basso: più spazio
   const y = window.scrollY;
   view.textContent = '';
   try {

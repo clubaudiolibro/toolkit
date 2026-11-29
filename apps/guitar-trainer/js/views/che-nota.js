@@ -35,7 +35,13 @@ function start(ctx, s) {
     next() { const q = nameNoteQuestion(cands, byPos, last); last = q.target; return q; },
     render(q, api) {
       api.body.appendChild(el('p', { class: 'q-prompt' }, `Che nota è? (${ordString(q.target.s)}, ${q.target.f === 0 ? 'a vuoto' : q.target.f + '° tasto'})`));
-      const fb = createFretboard({ frets: [s.from, s.to], sound: false, marks: [{ string: q.target.s, fret: q.target.f, role: 'target', label: '?' }] });
+      // sul telefono: una finestra di 6 tasti attorno al punto (con i numeri), così manico e pulsanti stanno insieme
+      let frets = [s.from, s.to];
+      if (window.innerWidth < 640 && s.to - s.from > 5) {
+        const lo = Math.max(s.from, Math.min(q.target.f - 2, s.to - 5));
+        frets = [lo, lo + 5];
+      }
+      const fb = createFretboard({ frets, sound: false, marks: [{ string: q.target.s, fret: q.target.f, role: 'target', label: '?' }] });
       api.body.appendChild(fb.el);
       let done = false;
       const grid = noteGrid({ onPick: (pc, btn) => {
@@ -48,6 +54,7 @@ function start(ctx, s) {
         fb.update({ marks: [{ string: q.target.s, fret: q.target.f, role: ok ? 'root' : 'answer', label: pcLabel(q.pc) }] });
         api.answer(pc);
       } });
+      grid.classList.add('note-grid--pad');            // sul telefono resta in basso, sempre a portata di pollice
       api.body.appendChild(grid);
     },
     judge: (q, pc) => ({ ok: pc === q.pc, hideAnswer: true, text: pc === q.pc ? '' : `È ${pcLabel(q.pc)}.` }),

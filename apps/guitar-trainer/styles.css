@@ -110,7 +110,7 @@ a { color: var(--tk-accent-text); }
 .fb-sname, .fb-fnum { fill: var(--tk-muted); font: 700 14px var(--tk-font); text-anchor: middle; dominant-baseline: central; }
 .fb-fnum { font-size: 13px; }
 .fb-hit { fill: transparent; cursor: pointer; }
-.fb-hit:hover { fill: var(--tk-accent-softer); }
+@media (hover: hover) { .fb-hit:hover { fill: var(--tk-accent-softer); } }
 .fb-mark text, .fb-flash text { font: 800 16px var(--tk-font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .fb-mark text.fb-small { font-size: 13px; }
 .fb-mark rect, .fb-mark circle { stroke-width: 2; }
@@ -243,14 +243,14 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 @media (max-width: 400px) { .spell-letters .note-btn { font-size: .98rem; } }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; padding: 8px 10px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
 .slots-empty { color: var(--tk-muted); font-size: .95rem; }
-.slot { min-height: 40px; min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--tk-radius-pill); background: var(--tk-surface); color: var(--tk-text); font: 800 1.08rem/1 var(--tk-font); box-shadow: inset 0 0 0 1.5px var(--tk-line-strong); }
+.slot { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--tk-radius-pill); background: var(--tk-surface); color: var(--tk-text); font: 800 1.08rem/1 var(--tk-font); box-shadow: inset 0 0 0 1.5px var(--tk-line-strong); }
 .q-feedback { margin-top: 16px; font-size: 1.06rem; }
 .q-feedback:empty { display: none; }
 .q-feedback.is-ok, .q-feedback.is-wrong { padding: 14px 16px; border-radius: var(--tk-radius); }
 .q-feedback.is-ok { background: var(--tk-ok-soft); }
-.q-feedback.is-ok strong:first-child { color: var(--tk-ok); }
+.q-feedback.is-ok > strong:first-child { color: var(--tk-ok); }
 .q-feedback.is-wrong { background: var(--tk-danger-soft); }
-.q-feedback.is-wrong strong:first-child { color: var(--tk-danger); }
+.q-feedback.is-wrong > strong:first-child { color: var(--tk-danger); }
 .q-feedback p { margin: 6px 0 0; }
 .q-right { font-size: 1.15rem; }
 .q-footer { margin-top: 14px; display: flex; justify-content: flex-end; }
@@ -376,3 +376,22 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1000px) { .toast { bottom: 32px; } }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* ---------- Durante un esercizio ---------- */
+body.in-exercise { padding-bottom: calc(24px + var(--safe-b)); }
+body.in-exercise .tabs-bottom { display: none; }
+body.in-exercise .toast { bottom: calc(24px + var(--safe-b)); }
+.is-missed.note-btn { box-shadow: none; background: var(--tk-surface); border: 2px dashed var(--tk-ok); }
+/* «Che nota è» sul telefono: i 12 pulsanti restano in basso, sopra il manico che scorre (galleggiano: hanno l'ombra) */
+@media (max-width: 640px) {
+  .note-grid--pad {
+    position: sticky; bottom: calc(8px + var(--safe-b)); z-index: 5;
+    padding: 10px; margin: 14px -8px 0; border-radius: var(--tk-radius-lg);
+    background: var(--tk-surface); box-shadow: var(--tk-shadow-float);
+  }
+  .note-grid--pad .note-btn { min-height: 52px; }
+}
+@media (min-width: 1000px) {
+  .view--scale .keys { grid-template-columns: repeat(6, 1fr); }
+  .view--scale .fb-svg { max-width: 720px; }
+}

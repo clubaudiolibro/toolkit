@@ -52,7 +52,7 @@ const section = (title, ...children) => el('section', { class: 'tk-card block' }
 const accSeries = list => series(list, s => Math.round((s.metriche.accuracy || 0) * 100));
 const timeSeries = list => series(list, s => (s.metriche.avgMs ? Math.round(s.metriche.avgMs / 100) / 10 : null));
 const pctFmt = v => v + '%';
-const secFmt = v => String(v).replace('.', ',') + ' s';
+const secFmt = v => v.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' s';
 
 function quizCharts(view, list) {
   view.appendChild(section('Precisione nelle sessioni', lineChart(accSeries(list), { min: 0, max: 100, format: pctFmt, label: 'Precisione' })));

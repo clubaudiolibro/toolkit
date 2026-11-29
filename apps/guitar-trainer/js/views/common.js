@@ -4,7 +4,7 @@
  *   - runQuiz(): una sessione di domande con correzione, riepilogo finale e salvataggio.
  */
 import { el, icon, inline, notes, pct, secs } from '../ui.js';
-import { NOTE_BUTTONS, LETTERS, formatNote, CHORDS } from '../engine/theory.js';
+import { NOTE_BUTTONS, LETTERS, formatNote, CHORDS, pitchClass } from '../engine/theory.js';
 import { check } from '../engine/quiz.js';
 import { quizMetrics, quizRecord, sessionsOf } from '../engine/stats.js';
 import * as store from '../store.js';
@@ -70,6 +70,7 @@ export function choiceButtons(options, onPick) {
 export function answerArea(answer, done) {
   const box = el('div', { class: 'answer' });
   let locked = false;
+  let reveal = null;
   const finish = v => { if (locked) return; locked = true; done(v); };
   if (answer.type === 'choice') {
     box.appendChild(choiceButtons(answer.options, id => finish(id)));
@@ -93,6 +94,14 @@ export function answerArea(answer, done) {
     paint();
   } else if (answer.type === 'pcs') {
     let sel = [];
+    reveal = () => {                    // dopo la risposta: giuste in verde, sbagliate in rosso, mancanti tratteggiate
+      const want = new Set(answer.notes.map(n => pitchClass(n)));
+      box.querySelectorAll('.note-btn').forEach(b => {
+        const pc = Number(b.dataset.pc), picked = sel.includes(pc);
+        if (want.has(pc)) b.classList.add(picked ? 'is-ok' : 'is-missed');
+        else if (picked) b.classList.add('is-wrong');
+      });
+    };
     const okBtn = el('button', { type: 'button', class: 'tk-btn tk-btn--primary', text: 'Conferma', disabled: true, on: { click: () => finish(sel) } });
     box.append(noteGrid({ multi: true, onPick: s => { sel = s; okBtn.disabled = !s.length; } }), el('div', { class: 'answer-actions' }, okBtn));
   } else if (answer.type === 'chord') {
@@ -110,7 +119,7 @@ export function answerArea(answer, done) {
   }
   return {
     el: box,
-    disable() { locked = true; box.querySelectorAll('button').forEach(b => { b.disabled = true; }); },
+    disable() { locked = true; box.querySelectorAll('button').forEach(b => { b.disabled = true; }); if (reveal) reveal(); },
   };
 }
 
@@ -218,8 +227,9 @@ export function runQuiz(ctx, spec) {
     store.addSession({ esercizio: spec.ex, config: spec.config || '', impostazioni: spec.impostazioni || {}, metriche, dettagli: answers });
     if (spec.onFinish) spec.onFinish(metriche);
     card.textContent = '';
-    const recAcc = metriche.total >= 10 && (!before.bestAcc || metriche.accuracy > before.bestAcc.accuracy);
-    const recFast = metriche.total >= 10 && metriche.accuracy >= 0.9 && metriche.avgMs && (!before.bestFast || metriche.avgMs < before.bestFast.avgMs);
+    // «nuovo record» solo se batte un record che c'era già (la prima sessione è solo il punto di partenza)
+    const recAcc = metriche.total >= 10 && !!before.bestAcc && metriche.accuracy > before.bestAcc.accuracy;
+    const recFast = metriche.total >= 10 && metriche.accuracy >= 0.9 && !!metriche.avgMs && !!before.bestFast && metriche.avgMs < before.bestFast.avgMs;
     card.appendChild(el('div', { class: 'done' },
       el('span', { class: 'done-icon' }, icon(recAcc || recFast ? 'trophy' : 'check')),
       el('h2', { text: recAcc || recFast ? 'Nuovo record personale' : 'Sessione finita' }),

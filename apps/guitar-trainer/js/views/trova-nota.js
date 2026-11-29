@@ -37,11 +37,12 @@ async function start(ctx, s) {
   let mic = null;
   let mode = s.mode;
   let onFrame = null;
+  let micError = null;
   if (mode === 'mic') {
-    if (!micSupported()) { toast(micErrorText('unsupported')); mode = 'tap'; }
+    if (!micSupported()) { mode = 'tap'; micError = 'unsupported'; }
     else {
       try { mic = await startMic((res, t) => onFrame && onFrame(res, t), { gate: store.settings().micGate || 'media' }); }
-      catch (e) { mode = 'tap'; showMicError(ctx, e.reason); }
+      catch (e) { mode = 'tap'; micError = e.reason || 'other'; }
     }
   }
   const byPos = weakStats();
@@ -86,6 +87,7 @@ async function start(ctx, s) {
     },
     detail: q => ({ s: q.target.s, f: q.target.f, note: q.note }),
   });
+  if (micError) showMicError(ctx, micError);           // dopo l'avvio della sessione, che ridisegna la schermata
 }
 
 function showMicError(ctx, reason) {
