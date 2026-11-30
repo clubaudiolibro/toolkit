@@ -11,8 +11,9 @@
  * orientation: 'auto' (verticale sugli schermi stretti), 'horizontal' (scorre di lato), 'vertical'.
  * Orizzontale: capotasto a sinistra, Mi acuto in alto come nelle tablature.
  * Verticale: capotasto in alto, Mi grave a sinistra, così le note restano grandi sul telefono.
+ * Non si scrivono i nomi delle corde a inizio riga: la corda in gioco si riconosce dalla linea evidenziata.
  */
-import { formatNote, degreeLabel, STRINGS, STRING_NOTES } from './engine/theory.js';
+import { formatNote, degreeLabel, STRINGS } from './engine/theory.js';
 import { playNote, unlock } from './audio.js';
 import { getNotation, settings } from './store.js';
 
@@ -70,7 +71,7 @@ export function createFretboard(opts = {}) {
     const CELL = vertical ? 48 : 62;              // lunghezza di un tasto
     const GAP = vertical ? 56 : 50;               // distanza tra le corde
     const OPEN = showOpen ? (vertical ? 48 : 54) : 0;
-    const LAB = vertical ? 30 : 34;               // spazio per i nomi delle corde
+    const LAB = 10;                               // piccolo margine prima del capotasto (niente nomi delle corde a inizio riga)
     const NUM = 28;                               // spazio per i numeri dei tasti
     const neckLen = OPEN + cols * CELL;
     const neckW = GAP * 5;
@@ -127,8 +128,6 @@ export function createFretboard(opts = {}) {
       const s = pt(showOpen ? 0 : OPEN, b), e = pt(neckLen, b);
       const focus = o.focusStrings && o.focusStrings.includes(st);
       root.appendChild(svg('line', { x1: s.x, y1: s.y, x2: e.x, y2: e.y, class: 'fb-string' + (focus ? ' is-focus' : ''), 'stroke-width': (focus ? 3 : 1) + (st - 1) * 0.45 }));
-      const lp = vertical ? { x: across0 + b, y: LAB / 2 + 2 } : { x: LAB / 2, y: across0 + b };
-      root.appendChild(svg('text', { x: lp.x, y: lp.y, class: 'fb-sname' + (focus ? ' is-focus' : '') }, formatNote(STRING_NOTES[st], getNotation())));
     }
     for (let f = first; f <= f1; f++) {
       if (!(INLAYS.includes(f) || DOUBLE.includes(f) || f === first)) continue;

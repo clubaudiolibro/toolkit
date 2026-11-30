@@ -7,11 +7,11 @@
  * Strategia: prima la rete (ogni modifica pubblicata si vede subito), la copia in cache
  * serve solo se la rete non risponde.
  *
- * CACHE_VERSION: incrementala (guitartrainer-app-v1 → v2) quando aggiungi, rinomini o togli file
+ * CACHE_VERSION: incrementala (guitartrainer-app-v2 → v3) quando aggiungi, rinomini o togli file
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
  * cache con prefisso "guitartrainer-app-" e quelle della vecchia Music Theory ("musictheory-app-").
  */
-const CACHE_VERSION = 'guitartrainer-app-v1';
+const CACHE_VERSION = 'guitartrainer-app-v2';
 const APP_CACHE_PREFIX = 'guitartrainer-app-';
 const OLD_PREFIX = 'musictheory-app-';          // vecchia Music Theory
 

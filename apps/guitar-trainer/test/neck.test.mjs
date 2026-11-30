@@ -32,6 +32,12 @@ test('scala maggiore di G: posizioni CAGED', () => {
   assert.match(positionLabel('major', 1), /forma E/);
 });
 
+test('nomi delle 5 posizioni delle pentatoniche: E, D, C, A, G shape', () => {
+  for (const sc of ['pentaMinor', 'pentaMajor', 'blues']) {
+    assert.deepEqual([1, 2, 3, 4, 5].map(k => positionLabel(sc, k)), ['E shape', 'D shape', 'C shape', 'A shape', 'G shape']);
+  }
+});
+
 test('minore naturale di A, posizione 1 (forma Em)', () => {
   assert.deepEqual(shape(scalePosition('minor', 'A', 1)), ['5 7 8', '5 7 8', '5 7', '4 5 7', '5 6 8', '5 7 8']);
 });

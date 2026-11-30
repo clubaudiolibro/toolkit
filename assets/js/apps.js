@@ -70,7 +70,7 @@ const APPS = [
     description: "Palestra di esercizi brevi: note sul manico, scale con metronomo, orecchio e teoria, con record personali.",
     url: "./apps/guitar-trainer/index.html",
     category: "chitarra",
-    version: "2.0",
+    version: "2.1",
     tags: ["Esercizi", "Metronomo", "Microfono"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M4 6v12M10 6v12M16 6v12"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="8" r="1.6" fill="currentColor"/></svg>'
   },
@@ -103,6 +103,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-11-30", app: "guitar-trainer", version: "2.1", text: "Pensato per il tablet: la sezione Manico si chiama Fretboard e i controlli sono più grandi. Numero di domande: 25, 50 o a scelta (in tutti gli esercizi); tempo medio per risposta in secondi e decimi. Trova la nota: niente «Non la so», si passa alla domanda dopo solo con la nota giusta. Corde chiamate 6 5 4 3 2 1 e niente nomi delle corde a inizio riga sul manico. Che nota è: i pulsanti vanno da A a G#/Ab. Scale con metronomo: pentatoniche in E, D, C, A, G shape, un solo clic uguale su ogni beat e «Note per beat» (1 o 2) al posto delle suddivisioni. Scale maggiori a memoria: 12 box da A a G#/Ab al posto di note e diesis/bemolle." },
   { date: "2026-11-29", app: "guitar-trainer", version: "2.0", text: "Music Theory diventa Guitar Trainer: al posto di lezioni e percorsi, 8 esercizi brevi (note sul manico anche col microfono, scale con metronomo, intervalli, accordi a orecchio, scale maggiori, accordi, gradi) con record personali, storico e mappa dei punti deboli." },
   { date: "2026-11-29", app: "toolbox", version: "3.3", text: "Il backup globale salva Guitar Trainer (sessioni, flashcard, impostazioni) al posto di Music Theory." },
   { date: "2026-11-29", app: "guitar-trainer", version: "1.4", text: "Music Theory: Tutti i percorsi e tutte le lezioni sono aperti da subito: si possono seguire nell'ordine che si preferisce. Oggi continua a proporre la prossima lezione di ogni percorso." },

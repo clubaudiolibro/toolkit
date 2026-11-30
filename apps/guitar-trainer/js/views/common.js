@@ -5,7 +5,7 @@
  */
 import { el, icon, inline, notes, pct, secs } from '../ui.js';
 import { NOTE_BUTTONS, LETTERS, formatNote, CHORDS, pitchClass } from '../engine/theory.js';
-import { check } from '../engine/quiz.js';
+import { check, checkByPitchClass } from '../engine/quiz.js';
 import { quizMetrics, quizRecord, sessionsOf } from '../engine/stats.js';
 import * as store from '../store.js';
 import { unlock } from '../audio.js';
@@ -14,11 +14,17 @@ export const fmtNote = n => formatNote(n, store.getNotation());
 
 /* ============================================================== selettori */
 
-/** 12 pulsanti nota (C, C#/Db, …). multi = si scelgono più note (toggle). */
-export function noteGrid({ onPick, multi = false, selected = [] }) {
+/** Nome di un pulsante nota: «A#/Bb» (nella notazione scelta). */
+export const pcLabel = pc => NOTE_BUTTONS[pc].names.map(fmtNote).join('/');
+
+/** I 12 pulsanti nota partendo da La: A, A#/Bb, B, C … G#/Ab. */
+const FROM_A = [...NOTE_BUTTONS.slice(9), ...NOTE_BUTTONS.slice(0, 9)];
+
+/** 12 pulsanti nota (C, C#/Db, …; con fromA parte da A). multi = si scelgono più note (toggle). */
+export function noteGrid({ onPick, multi = false, selected = [], fromA = false }) {
   const sel = new Set(selected);
   const box = el('div', { class: 'note-grid', role: 'group', 'aria-label': 'Note' });
-  for (const b of NOTE_BUTTONS) {
+  for (const b of fromA ? FROM_A : NOTE_BUTTONS) {
     const label = b.names.map(fmtNote).join('/');
     const btn = el('button', { type: 'button', class: 'note-btn' + (b.names.length > 1 ? ' is-alt' : ''), dataset: { pc: b.pc }, 'aria-pressed': multi ? String(sel.has(b.pc)) : null }, label);
     btn.addEventListener('click', () => {
@@ -67,22 +73,25 @@ export function choiceButtons(options, onPick) {
  * Area di risposta per un tipo di risposta del motore (engine/quiz.js) → chiama done(valore).
  * Restituisce { el, lock(result, given) }.
  */
-export function answerArea(answer, done) {
+export function answerArea(answer, done, { pc = false } = {}) {
   const box = el('div', { class: 'answer' });
   let locked = false;
   let reveal = null;
   const finish = v => { if (locked) return; locked = true; done(v); };
+  // pc: si risponde con i 12 pulsanti A … G#/Ab (conta il suono, non lo spelling): i valori sono classi di nota 0–11
+  const picker = onPick => (pc ? noteGrid({ fromA: true, onPick }) : spelledPicker(onPick));
+  const shown = n => (pc ? pcLabel(n) : fmtNote(n));
   if (answer.type === 'choice') {
     box.appendChild(choiceButtons(answer.options, id => finish(id)));
   } else if (answer.type === 'note') {
-    box.appendChild(spelledPicker(n => finish(n)));
+    box.appendChild(picker(n => finish(n)));
   } else if (answer.type === 'seq' || answer.type === 'set') {
     const picked = [];
     const slots = el('div', { class: 'slots', 'aria-live': 'polite' });
     const paint = () => {
       slots.textContent = '';
       if (!picked.length) slots.appendChild(el('span', { class: 'slots-empty', text: answer.type === 'seq' ? 'Le note scelte compaiono qui, in ordine.' : 'Le note scelte compaiono qui.' }));
-      picked.forEach((n, i) => slots.appendChild(el('button', { type: 'button', class: 'slot', title: 'Togli', text: fmtNote(n), on: { click: () => { if (!locked) { picked.splice(i, 1); paint(); } } } })));
+      picked.forEach((n, i) => slots.appendChild(el('button', { type: 'button', class: 'slot', title: 'Togli', text: shown(n), on: { click: () => { if (!locked) { picked.splice(i, 1); paint(); } } } })));
       okBtn.disabled = answer.type === 'seq' && !picked.length;
     };
     const okBtn = el('button', { type: 'button', class: 'tk-btn tk-btn--primary', text: 'Conferma', on: { click: () => finish([...picked]) } });
@@ -90,7 +99,7 @@ export function answerArea(answer, done) {
     const row = el('div', { class: 'answer-actions' }, undo);
     if (answer.type === 'set') row.appendChild(el('button', { type: 'button', class: 'tk-btn', text: 'Nessuna', on: { click: () => finish([]) } }));
     row.appendChild(okBtn);
-    box.append(slots, spelledPicker(n => { if (!locked) { picked.push(n); paint(); } }), row);
+    box.append(slots, picker(n => { if (!locked) { picked.push(n); paint(); } }), row);
     paint();
   } else if (answer.type === 'pcs') {
     let sel = [];
@@ -142,7 +151,10 @@ export function answerText(answer) {
  *   next(i)           → domanda (oggetto del motore, o altro con answer)
  *   render(q, api)    facoltativo: disegna domanda e risposta da sé; api.answer(given, extra) chiude la domanda.
  *                     Senza render: prompt + answerArea(q.answer).
- *   judge(q, given)   facoltativo → { ok, nearly, text } (di default check() del motore)
+ *   judge(q, given)   facoltativo → { ok, nearly, text, scored } (di default check() del motore).
+ *                     ok = la domanda è chiusa (giusta); scored = conta come giusta nelle statistiche (di base uguale a ok:
+ *                     si può mettere false se la risposta giusta è arrivata solo dopo qualche errore)
+ *   pcAnswers         rispondere con i 12 pulsanti A … G#/Ab: conta il suono, non lo spelling
  *   detail(q, given, res) → voce dei dettagli salvati (oltre a ok e ms)
  *   onAnswered(q, res) facoltativo (es. aggiornare le flashcard)
  *   extraMetrics(answers) facoltativo → campi in più nelle metriche
@@ -188,9 +200,9 @@ export function runQuiz(ctx, spec) {
       if (closed) return;
       closed = true;
       const ms = Math.round(performance.now() - t0);
-      const res = spec.judge ? spec.judge(q, given) : check(q.answer, given);
+      const res = spec.judge ? spec.judge(q, given) : spec.pcAnswers ? checkByPitchClass(q.answer, given) : check(q.answer, given);
       if (area) area.disable();
-      const entry = { ok: !!res.ok, ms, ...(spec.detail ? spec.detail(q, given, res) : {}), ...extra };
+      const entry = { ok: res.scored != null ? !!res.scored : !!res.ok, ms, ...(spec.detail ? spec.detail(q, given, res) : {}), ...extra };
       answers.push(entry);
       if (spec.onAnswered) spec.onAnswered(q, res, entry);
       showFeedback(q, res);
@@ -201,7 +213,7 @@ export function runQuiz(ctx, spec) {
     if (spec.render) spec.render(q, { body, answer: close, feedback });
     else {
       body.appendChild(el('p', { class: 'q-prompt' }, inline(q.prompt)));
-      area = answerArea(q.answer, close);
+      area = answerArea(q.answer, close, { pc: !!spec.pcAnswers });
       body.appendChild(area.el);
     }
   }

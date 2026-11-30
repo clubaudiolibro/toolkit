@@ -5,9 +5,11 @@
  * dell'audio, i colpi che cadono nei prossimi 100 ms (tecnica «lookahead»). Così il tempo resta preciso
  * anche se la pagina è impegnata. Il clic è sintetizzato (nessun file audio).
  *
- *   const m = createMetronome({ bpm: 80, subdivision: 2, onTick(i, time, accent) {} });
+ *   const m = createMetronome({ bpm: 80, subdivision: 2, onTick(i, time, kind) {} });
  *   m.start(); m.setBpm(100); m.stop();
- * subdivision: 1 semiminime, 2 crome, 3 terzine, 4 semicrome. Accento sul primo movimento della battuta (4/4).
+ * Il clic suona solo sui movimenti (semiminime) ed è sempre lo stesso: nessun accento sul primo.
+ * subdivision = quante note per movimento (1 o 2): i colpi intermedi non fanno clic ma chiamano comunque
+ * onTick (kind 'sub'), così l'interfaccia può evidenziare ogni nota a tempo.
  * onTick viene chiamata al momento giusto (sincronizzata col suono) con l'indice del colpo da 0.
  */
 import { audioContext, output } from './audio.js';
@@ -15,23 +17,21 @@ import { audioContext, output } from './audio.js';
 export const MIN_BPM = 40, MAX_BPM = 220;
 const LOOKAHEAD_MS = 25;
 const AHEAD_S = 0.1;
-const BEATS = 4;
 
 export const clampBpm = b => Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(b)));
 
 export function createMetronome(opts = {}) {
-  const o = { bpm: 80, subdivision: 1, accent: true, onTick: null, ...opts };
+  const o = { bpm: 80, subdivision: 1, onTick: null, ...opts };
   let timer = null, next = 0, count = 0, running = false;
   const pending = [];
 
-  function click(time, kind) {
+  function click(time) {
     const c = audioContext();
     if (!c) return;
     const osc = c.createOscillator();
     const g = c.createGain();
-    // accento: più acuto e forte; movimento: medio; suddivisione: leggero
-    osc.frequency.value = kind === 'accent' ? 1760 : kind === 'beat' ? 1175 : 880;
-    const peak = kind === 'accent' ? 0.9 : kind === 'beat' ? 0.6 : 0.3;
+    osc.frequency.value = 1175;
+    const peak = 0.6;
     g.gain.setValueAtTime(0.0001, time);
     g.gain.exponentialRampToValueAtTime(peak, time + 0.002);
     g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
@@ -42,10 +42,8 @@ export function createMetronome(opts = {}) {
   function schedule() {
     const c = audioContext();
     while (next < c.currentTime + AHEAD_S) {
-      const sub = count % o.subdivision;
-      const beat = Math.floor(count / o.subdivision) % BEATS;
-      const kind = sub !== 0 ? 'sub' : beat === 0 && o.accent ? 'accent' : 'beat';
-      click(next, kind);
+      const kind = count % o.subdivision !== 0 ? 'sub' : 'beat';
+      if (kind === 'beat') click(next);
       pending.push({ i: count, time: next, kind });
       next += 60 / o.bpm / o.subdivision;
       count++;

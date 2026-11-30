@@ -139,6 +139,27 @@ export function chips(label, options, selected, onChange, multi = false) {
   return box;
 }
 
+/** Numero di domande: due preset (25, 50) e un valore a scelta. s.count resta sempre un numero intero valido. */
+export const COUNT_PRESETS = [25, 50];
+export const MAX_COUNT = 500;
+export function countControl(label, s, save, unit = 'domande') {
+  let custom = !COUNT_PRESETS.includes(s.count);
+  const input = el('input', {
+    type: 'number', inputmode: 'numeric', class: 'tk-input count-input', min: 1, max: MAX_COUNT, step: 1,
+    value: s.count, 'aria-label': `Numero di ${unit}`, hidden: !custom,
+  });
+  input.addEventListener('input', () => {
+    const n = Math.floor(Number(input.value));
+    if (n >= 1) { s.count = Math.min(n, MAX_COUNT); save(); }
+  });
+  input.addEventListener('blur', () => { input.value = s.count; });
+  const pick = chips(label, [...COUNT_PRESETS.map(n => [n, String(n)]), ['custom', 'Altro']], custom ? 'custom' : s.count, v => {
+    if (v === 'custom') { custom = true; input.hidden = false; input.value = s.count; input.focus(); input.select(); }
+    else { custom = false; input.hidden = true; s.count = v; save(); }
+  });
+  return el('div', { class: 'count-ctl' }, pick, input);
+}
+
 /** Riga di impostazione: etichetta sopra, controllo sotto. */
 export function ctl(label, control, hint) {
   return el('div', { class: 'ctl' }, el('span', { class: 'ctl-label', text: label }), control, hint ? el('p', { class: 'ctl-hint', text: hint }) : null);

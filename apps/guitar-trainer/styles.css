@@ -204,6 +204,10 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .vol-slider { flex: 1; min-width: 160px; accent-color: var(--tk-accent-fill); height: 44px; }
 .vol-out { font-weight: 800; min-width: 48px; font-variant-numeric: tabular-nums; }
 
+/* ---------- Numero di domande: 25 / 50 / Altro ---------- */
+.count-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.count-input { width: 120px; min-height: 52px; font-size: 1.2rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+
 /* ---------- Quiz ---------- */
 .view--es { max-width: 1100px; }
 .quiz-head { display: flex; justify-content: space-between; gap: 12px; color: var(--tk-muted); font-weight: 700; font-size: .95rem; }
@@ -288,7 +292,6 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .beat-dots { display: flex; gap: 10px; }
 .beat-dots span { width: 18px; height: 18px; border-radius: var(--tk-radius-pill); background: var(--tk-surface-2); box-shadow: inset 0 0 0 1.5px var(--tk-line-strong); }
 .beat-dots span.is-on { background: var(--tk-accent); box-shadow: none; }
-.beat-dots span.is-accent { transform: scale(1.25); }
 .metro-row { display: flex; align-items: center; gap: 10px; }
 .metro-row--wrap { flex-wrap: wrap; }
 .bpm-step { min-width: 72px; min-height: 56px; font-size: 1.05rem; }
@@ -376,6 +379,33 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 1000px) { .toast { bottom: 32px; } }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* ---------- Tablet (uso principale): più spazio, bersagli grandi, testi leggibili a distanza ---------- */
+@media (min-width: 768px) and (max-width: 1399px) {
+  :root { --wrap: 1000px; }
+  body { font-size: 18px; }
+  .tabs-bottom a { font-size: .9rem; }
+  .block { padding: 26px; }
+  .chips .tk-chip { min-height: 56px; padding: 0 20px; font-size: 1.05rem; }
+  .keys .tk-chip { min-height: 56px; }
+  .tk-seg > button { min-height: 52px; padding: 0 18px; }
+  .select-sm, .count-input { min-height: 56px; }
+  .q-prompt { font-size: 1.5rem; }
+  .q-prompt--big { font-size: 1.6rem; }
+  .note-btn, .choice-btn { min-height: 68px; font-size: 1.3rem; }
+  .q-next, .answer-actions .tk-btn, .done-actions .tk-btn { min-height: 60px; }
+  .view--es .note-grid { grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  /* durante un esercizio niente linguette in alto: il tablet ha già il pulsante indietro e serve altezza */
+  body.in-exercise .tabs-desktop { display: none; }
+}
+/* tablet in orizzontale: manico e pulsanti devono stare insieme nello schermo, senza scorrere a ogni domanda */
+@media (min-width: 900px) and (max-width: 1399px) and (orientation: landscape) {
+  .view--es .fb-svg { max-height: 36vh; }
+  .view--es .quiz-bar { margin-bottom: 12px; }
+  .view--es .q-prompt { margin-bottom: 8px; }
+  .view--es .note-grid { margin-top: 8px; }
+  .view--es .note-btn { min-height: 60px; }
+}
 
 /* ---------- Durante un esercizio ---------- */
 body.in-exercise { padding-bottom: calc(24px + var(--safe-b)); }

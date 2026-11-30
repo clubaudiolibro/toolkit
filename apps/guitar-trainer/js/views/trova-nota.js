@@ -67,25 +67,29 @@ async function start(ctx, s) {
           for (const { v, st } of trackers) if (st.push(res, t).accepted) { answer({ s: v.s, f: v.f, viaMic: true }); break; }
         };
       }
-      const skip = el('button', { type: 'button', class: 'tk-btn tk-btn--sm skip-btn', text: 'Non la so', on: { click: () => answer(null) } });
-      api.body.appendChild(el('div', { class: 'q-tools' }, skip));
+      // finché la nota non è giusta si resta sulla stessa domanda (col tocco si può riprovare quante volte si vuole);
+      // appena è giusta si passa da soli alla successiva. Nelle statistiche conta giusta solo se al primo tentativo.
       let done = false;
+      let tries = 0;
       function answer(given) {
         if (done) return;
+        tries++;
+        const ok = given.s === q.target.s && q.valid.some(v => v.f === given.f);
+        fb.flash(given.s, given.f, ok ? 'ok' : 'wrong');
+        if (!ok) { feedbackWrong(); return; }
         done = true; onFrame = null;
-        const ok = !!given && given.s === q.target.s && q.valid.some(v => v.f === given.f);
-        if (given) fb.flash(given.s, given.f, ok ? 'ok' : 'wrong');
-        if (!ok) fb.update({ keepFlashes: true, marks: q.valid.map(v => ({ string: v.s, fret: v.f, note: q.note, role: 'answer' })) });
-        skip.disabled = true;
-        api.answer(given, ok && given ? { s: given.s, f: given.f } : {});
+        api.answer({ ...given, tries });
+      }
+      function feedbackWrong() {
+        api.feedback.className = 'q-feedback is-wrong';
+        api.feedback.textContent = 'Non è questa: riprova';
       }
     },
     judge(q, given) {
-      const ok = !!given && given.s === q.target.s && q.valid.some(v => v.f === given.f);
-      const where = q.valid.map(v => v.f === 0 ? 'corda a vuoto' : `${v.f}° tasto`).join(' e ');
-      return { ok, hideAnswer: true, text: ok ? (given.viaMic ? 'Sentita al microfono.' : '') : `${fmtNote(q.note)} sulla ${ordString(q.target.s)}: ${where}.` };
+      const first = given.tries === 1;
+      return { ok: true, scored: first, delay: 600, text: given.viaMic ? 'Sentita al microfono.' : first ? '' : `Giusta al ${given.tries}° tentativo.` };
     },
-    detail: q => ({ s: q.target.s, f: q.target.f, note: q.note }),
+    detail: (q, given) => ({ s: q.target.s, f: q.target.f, note: q.note, tries: given.tries }),
   });
   if (micError) showMicError(ctx, micError);           // dopo l'avvio della sessione, che ridisegna la schermata
 }

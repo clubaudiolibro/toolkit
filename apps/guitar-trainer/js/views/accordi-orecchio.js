@@ -2,7 +2,7 @@
  * F) Accordi a orecchio — l'app suona un accordo (insieme o arpeggiato), si risponde col tipo.
  * Livelli: 1) maggiore/minore; 2) + settima di dominante; 3) + maj7 e m7.
  */
-import { el, icon, ctl, chips } from '../ui.js';
+import { el, icon, ctl, chips, countControl } from '../ui.js';
 import { earChordQuestion, CHORD_LABEL } from '../engine/quiz.js';
 import { playNotes, unlock } from '../audio.js';
 import { runQuiz, setupScreen, choiceButtons } from './common.js';
@@ -14,7 +14,7 @@ export const LEVEL_LABEL = { 1: '1 · Maggiore / minore', 2: '2 · + settima di 
 export function render(ctx) {
   ctx.setTitle('Accordi a orecchio');
   ctx.setBack('#/');
-  const s = store.getLast(EX, { level: 1, play: 'block', count: 15 });
+  const s = store.getLast(EX, { level: 1, play: 'block', count: 25 });
   const save = () => store.setLast(EX, s);
   setupScreen(ctx, {
     title: 'Accordi a orecchio',
@@ -22,7 +22,7 @@ export function render(ctx) {
     controls: [
       ctl('Livello', chips('Livello', Object.entries(LEVEL_LABEL).map(([k, v]) => [Number(k), v]), s.level, v => { s.level = v; save(); })),
       ctl('Come lo suono', chips('Ascolto', [['block', 'Insieme'], ['arp', 'Arpeggiato']], s.play, v => { s.play = v; save(); })),
-      ctl('Domande', chips('Domande', [[10, '10'], [15, '15'], [20, '20']], s.count, v => { s.count = v; save(); })),
+      ctl('Domande', countControl('Domande', s, save)),
     ],
     start: () => start(ctx, s),
   });

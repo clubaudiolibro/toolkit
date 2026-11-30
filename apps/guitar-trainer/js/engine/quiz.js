@@ -63,6 +63,27 @@ export function check(answer, given) {
   }
 }
 
+/**
+ * Come check(), ma conta solo il suono (classe di nota 0–11): per le risposte date con i 12 pulsanti
+ * A, A#/Bb … G#/Ab, dove non si sceglie lo spelling. given: numero (note) o array di numeri (seq, set).
+ */
+export function checkByPitchClass(answer, given) {
+  const pcs = notes => notes.map(pitchClass);
+  switch (answer.type) {
+    case 'note': return { ok: given === pitchClass(answer.note), nearly: false };
+    case 'seq': {
+      const want = pcs(answer.notes), g = given || [];
+      return { ok: g.length === want.length && want.every((n, i) => n === g[i]), nearly: false };
+    }
+    case 'set': {
+      const want = [...new Set(pcs(answer.notes))].sort((a, b) => a - b);
+      const g = [...new Set((given || []).map(Number))].sort((a, b) => a - b);
+      return { ok: g.length === want.length && want.every((n, i) => n === g[i]), nearly: false };
+    }
+    default: return check(answer, given);
+  }
+}
+
 const list = notes => notes.map(n => `{${n}}`).join(' ');
 
 /* =================================================================== D) scale maggiori a memoria */

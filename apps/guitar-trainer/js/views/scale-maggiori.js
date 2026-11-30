@@ -1,7 +1,7 @@
 /**
  * D) Scale maggiori a memoria — flashcard con ripetizione dilazionata (Leitner a 5 livelli, a sessioni).
  */
-import { el, ctl, chips, pct } from '../ui.js';
+import { el, ctl, chips, pct, countControl } from '../ui.js';
 import { majorDeck, majorCard, openKeys, cardKey } from '../engine/quiz.js';
 import { pickCards, answer as leitnerAnswer, mastered, LEVELS } from '../engine/leitner.js';
 import { runQuiz, setupScreen, fmtNote, kpi } from './common.js';
@@ -13,7 +13,7 @@ const EX = 'scale-maggiori';
 export function render(ctx) {
   ctx.setTitle('Scale maggiori a memoria');
   ctx.setBack('#/');
-  const s = store.getLast(EX, { count: 15, keys: 'gradual' });
+  const s = store.getLast(EX, { count: 25, keys: 'gradual' });
   const save = () => store.setLast(EX, s);
   const states = cardStates();
   const deck = majorDeck();
@@ -29,7 +29,7 @@ export function render(ctx) {
       info,
       ctl('Tonalità', chips('Tonalità', [['gradual', 'Un po\' alla volta'], ['all', 'Tutte subito']], s.keys, v => { s.keys = v; save(); }),
         'Un po\' alla volta: si parte da C G D A E F e se ne aggiunge una quando le altre vanno bene.'),
-      ctl('Carte per sessione', chips('Carte', [[10, '10'], [15, '15'], [20, '20']], s.count, v => { s.count = v; save(); })),
+      ctl('Carte per sessione', countControl('Carte', s, save, 'carte')),
     ],
     start: () => start(ctx, s),
   });
@@ -44,6 +44,7 @@ function start(ctx, s) {
   const picked = pickCards(ids, states, session, Math.min(s.count, ids.length));
   runQuiz(ctx, {
     ex: EX, total: picked.length, impostazioni: s,
+    pcAnswers: true,                                   // si risponde con i 12 box A … G#/Ab
     restart: () => start(ctx, s),
     next: i => majorCard(picked[i]),
     detail: q => ({ card: q.id, kind: q.kind }),
