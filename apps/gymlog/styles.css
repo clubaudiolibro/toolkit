@@ -516,43 +516,9 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.45; }
   .backup-banner .btn { width: 100%; }
 }
 
-/* ---------- Misure corporee ---------- */
-.fields-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-.field.hl .input { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* ---------- Peso corporeo ---------- */
 .input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
 .card.pad .hint { margin-left: 0; margin-right: 0; }
-
-details.circ { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
-details.circ > summary {
-  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  min-height: var(--touch); font-weight: 650; cursor: pointer;
-}
-details.circ > summary::-webkit-details-marker { display: none; }
-details.circ > summary .chev { transition: transform .15s; }
-details.circ[open] > summary .chev { transform: rotate(90deg); }
-
-/* sagoma con i punti di misura */
-.figure-wrap { position: relative; max-width: 360px; margin: 8px auto 6px; }
-.figure-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
-.fig-fill { fill: var(--line); }
-.fig-limb { fill: none; stroke: var(--line); }
-.fig-band { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; transition: stroke-width .12s; }
-.fig-pt.on .fig-band, .fig-pt.open .fig-band { stroke-width: 6; }
-.fig-hit { fill: none; stroke: transparent; stroke-width: 22; stroke-linecap: round; cursor: pointer; }
-.fig-leader { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .7; }
-.fig-label { font: 600 13.5px var(--font); fill: var(--text); }
-.fig-info { cursor: pointer; outline: none; }
-.fig-info-hit { fill: transparent; }
-.fig-dot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
-.fig-i { font: 700 14px var(--font); fill: var(--accent-dark); text-anchor: middle; pointer-events: none; }
-.fig-pt.open .fig-dot, .fig-pt.on .fig-dot { fill: var(--accent); }
-.fig-pt.open .fig-i, .fig-pt.on .fig-i { fill: var(--on-accent); }
-.fig-info:focus-visible .fig-dot { stroke-width: 3.5; }
-.fig-tip {
-  position: absolute; z-index: 6; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 10px 12px; font-size: .92rem; line-height: 1.4;
-}
-.fig-tip strong { display: block; margin-bottom: 2px; }
 
 /* grafico */
 .chart { width: 100%; height: auto; display: block; margin-top: 4px; }
@@ -720,9 +686,7 @@ body { font-size: 17px; padding-bottom: calc(var(--nav-h) + 16px + var(--safe-b)
 .preset.add, .preset.editing { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--text); }
 @media (min-width: 900px) { .timer-fab { bottom: 24px; } }
 
-/* Misure e grafici */
-.fig-label, .fig-i, .chart-axis { font-family: var(--font); }
-.fig-label { font-weight: 700; font-size: 13.5px; }
-.fig-tip { border: 0; border-radius: 16px; box-shadow: var(--tk-shadow-float); }
+/* Grafici */
+.chart-axis { font-family: var(--font); }
 .chart-line { stroke: var(--accent-fill); stroke-width: 3; }
 .chart-pt { stroke: var(--accent-fill); }

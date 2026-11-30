@@ -9,7 +9,7 @@
  * File CSV: solo da leggere in Excel (separatore ";", UTF-8 con BOM).
  */
 import { run, fetchAll, uid } from './db.js';
-import { APP_VERSION, SCHEMA_VERSION, MEASURES } from './config.js';
+import { APP_VERSION, SCHEMA_VERSION } from './config.js';
 import { state, loadAll } from './store.js';
 import { fmtDate, todayIso } from './ui.js';
 import { isIOS, isStandalone } from './install.js';
@@ -176,11 +176,10 @@ export function buildCsv() {
     lines.push(csvLine([fmtDate(d.day), d.kind === 'activity' ? 'Attività' : 'Allenamento', d.name, d.stars || '']));
   }
 
-  lines.push('', 'MISURE CORPOREE');
-  const rightSide = new Set(['biceps', 'thigh', 'calf']);   // misurati sul lato destro
-  lines.push(csvLine(['Data', ...MEASURES.map(m => m.label + (rightSide.has(m.key) ? ' dx' : '') + ' (' + m.unit + ')')]));
-  const meas = state.measurements.slice().sort((a, b) => b.day.localeCompare(a.day));
-  for (const m of meas) lines.push(csvLine([fmtDate(m.day), ...MEASURES.map(x => num(m[x.key]))]));
+  lines.push('', 'PESO CORPOREO');
+  lines.push(csvLine(['Data', 'Peso (kg)']));
+  const meas = state.measurements.filter(m => m.weight != null).sort((a, b) => b.day.localeCompare(a.day));
+  for (const m of meas) lines.push(csvLine([fmtDate(m.day), num(m.weight)]));
 
   lines.push('', 'ESERCIZI');
   lines.push(csvLine(['Nome', 'Gruppi muscolari', 'Attrezzo', 'Efficacia', 'Come si esegue', 'Video', 'Errori da evitare', 'Nel cestino']));

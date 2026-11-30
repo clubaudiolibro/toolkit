@@ -80,7 +80,7 @@ const APPS = [
     description: "Registro degli allenamenti in palestra: esercizi, gruppi, allenamenti e pesi sempre aggiornati.",
     url: "./apps/gymlog/index.html",
     category: "benessere",
-    version: "1.8",
+    version: "1.9",
     tags: ["Palestra", "Telefono", "Cloud"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
   },
@@ -103,6 +103,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-11-30", app: "gymlog", version: "1.9", text: "Tolte le circonferenze corporee e la sagoma: resta solo il peso corporeo (Altro → Peso corporeo) con grafico settimanale e promemoria dopo 15 giorni." },
   { date: "2026-11-30", app: "guitar-trainer", version: "2.1", text: "Pensato per il tablet: la sezione Manico si chiama Fretboard e i controlli sono più grandi. Numero di domande: 25, 50 o a scelta (in tutti gli esercizi); tempo medio per risposta in secondi e decimi. Trova la nota: niente «Non la so», si passa alla domanda dopo solo con la nota giusta. Corde chiamate 6 5 4 3 2 1 e niente nomi delle corde a inizio riga sul manico. Che nota è: i pulsanti vanno da A a G#/Ab. Scale con metronomo: pentatoniche in E, D, C, A, G shape, un solo clic uguale su ogni beat e «Note per beat» (1 o 2) al posto delle suddivisioni. Scale maggiori a memoria: 12 box da A a G#/Ab al posto di note e diesis/bemolle." },
   { date: "2026-11-29", app: "guitar-trainer", version: "2.0", text: "Music Theory diventa Guitar Trainer: al posto di lezioni e percorsi, 8 esercizi brevi (note sul manico anche col microfono, scale con metronomo, intervalli, accordi a orecchio, scale maggiori, accordi, gradi) con record personali, storico e mappa dei punti deboli." },
   { date: "2026-11-29", app: "toolbox", version: "3.3", text: "Il backup globale salva Guitar Trainer (sessioni, flashcard, impostazioni) al posto di Music Theory." },

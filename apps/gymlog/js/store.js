@@ -3,7 +3,7 @@
  * Ogni operazione scrive subito su Supabase; solo se riesce aggiorna i dati in memoria.
  */
 import { run, fetchAll, uid } from './db.js';
-import { DEFAULT_MUSCLES, DEFAULT_EQUIPMENT, MEASURE_KEYS, CIRC_KEYS, MEASURE_REMIND } from './config.js';
+import { DEFAULT_MUSCLES, DEFAULT_EQUIPMENT, MEASURE_REMIND } from './config.js';
 import { byName, todayIso } from './ui.js';
 
 export const state = {
@@ -17,7 +17,7 @@ export const state = {
   workoutItems: [],     // elementi degli allenamenti
   activities: [],       // tipi di attività (es. Corsa), anche nel cestino
   diary: [],            // voci del diario
-  measurements: [],     // misure corporee, una per giorno (peso e circonferenze)
+  measurements: [],     // peso corporeo, una riga per giorno
   settings: null,
 };
 
@@ -509,34 +509,33 @@ export function suggestedWorkout() {
 }
 
 /* ---------------------------------------------------------------------
-   Misure corporee: peso (kg) e circonferenze lato destro (cm), una riga per giorno
+   Peso corporeo (kg), una riga per giorno in gym_measurements.
+   Le vecchie colonne delle circonferenze restano nel database ma l'app non le usa più.
    --------------------------------------------------------------------- */
 
-/** PostgREST può restituire i numeric come testo: li riporta a numero. */
+/** PostgREST può restituire i numeric come testo: lo riporta a numero. */
 function numifyMeasure(row) {
-  for (const k of MEASURE_KEYS) if (row[k] != null) row[k] = Number(row[k]);
+  if (row.weight != null) row.weight = Number(row.weight);
   return row;
 }
 
-/** Misure in ordine cronologico inverso (più recente prima). */
-export const measurementsSorted = () => state.measurements.slice().sort((a, b) => b.day.localeCompare(a.day));
-export const measurementOn = day => state.measurements.find(m => m.day === day) || null;
+const rowOn = day => state.measurements.find(m => m.day === day) || null;
 
-/**
- * Salva le misure di un giorno. values: { weight, waist, ... } con null per i campi vuoti.
- * Se per quel giorno c'è già una riga viene sostituita (la schermata precompila i valori esistenti).
- */
-export async function saveMeasurement(day, values) {
-  const clean = {};
-  for (const k of MEASURE_KEYS) clean[k] = values[k] == null ? null : values[k];
-  const existing = measurementOn(day);
+/** Pesate in ordine cronologico inverso (più recente prima); le righe senza peso sono ignorate. */
+export const measurementsSorted = () => state.measurements.filter(m => m.weight != null)
+  .sort((a, b) => b.day.localeCompare(a.day));
+export const measurementOn = day => { const r = rowOn(day); return r && r.weight != null ? r : null; };
+
+/** Salva il peso di un giorno; se per quel giorno c'è già una riga, ne aggiorna il peso. */
+export async function saveMeasurement(day, weight) {
+  const existing = rowOn(day);
   if (existing) {
-    const saved = await run(c => c.from('gym_measurements').update({ ...clean, updated_at: nowIso() })
+    const saved = await run(c => c.from('gym_measurements').update({ weight, updated_at: nowIso() })
       .eq('id', existing.id).select().single());
     Object.assign(existing, numifyMeasure(saved));
     return existing;
   }
-  const saved = numifyMeasure(await run(c => c.from('gym_measurements').insert({ id: newId(), day, ...clean }).select().single()));
+  const saved = numifyMeasure(await run(c => c.from('gym_measurements').insert({ id: newId(), day, weight }).select().single()));
   state.measurements.push(saved);
   return saved;
 }
@@ -552,26 +551,11 @@ export function daysSinceDay(day) {
   return Math.round((a - b) / 86400000);
 }
 
-/** Giorno più recente con almeno uno dei campi indicati, o null. */
-function lastMeasureDay(keys) {
-  let best = null;
-  for (const m of state.measurements) {
-    if (keys.some(k => m[k] != null) && (!best || m.day > best)) best = m.day;
-  }
-  return best;
-}
-
-/**
- * Promemoria: il peso dopo più di 15 giorni, le circonferenze dopo più di 30.
- * Per ciascuno: { last, days, due } (days = null se non è mai stato inserito).
- */
+/** Promemoria del peso dopo più di 15 giorni: { last, days, due } (days = null se mai inserito). */
 export function measureStatus() {
-  const build = (keys, limit) => {
-    const last = lastMeasureDay(keys);
-    const days = last ? daysSinceDay(last) : null;
-    return { last, days, due: days == null || days > limit };
-  };
-  return { weight: build(['weight'], MEASURE_REMIND.weight), circ: build(CIRC_KEYS, MEASURE_REMIND.circ) };
+  const last = measurementsSorted()[0]?.day || null;
+  const days = last ? daysSinceDay(last) : null;
+  return { last, days, due: days == null || days > MEASURE_REMIND };
 }
 
 /* ---------------------------------------------------------------------

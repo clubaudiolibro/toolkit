@@ -49,7 +49,7 @@ const ROUTES = [
   [/^altro\/cestino$/, trash, 'altro'],
   [/^altro\/attivita$/, activities, 'altro'],
   [/^altro\/statistiche$/, stats, 'altro'],
-  [/^altro\/misure$/, measures, 'altro'],
+  [/^altro\/(peso|misure)$/, measures, 'altro'],   // «misure» è il vecchio indirizzo
   [/^altro\/impostazioni$/, settings, 'altro'],
   [/^altro\/backup$/, backup, 'altro'],
 ];
