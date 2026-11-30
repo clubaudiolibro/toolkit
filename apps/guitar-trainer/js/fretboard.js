@@ -127,7 +127,7 @@ export function createFretboard(opts = {}) {
       const b = stringB(st);
       const s = pt(showOpen ? 0 : OPEN, b), e = pt(neckLen, b);
       const focus = o.focusStrings && o.focusStrings.includes(st);
-      root.appendChild(svg('line', { x1: s.x, y1: s.y, x2: e.x, y2: e.y, class: 'fb-string' + (focus ? ' is-focus' : ''), 'stroke-width': (focus ? 3 : 1) + (st - 1) * 0.45 }));
+      root.appendChild(svg('line', { x1: s.x, y1: s.y, x2: e.x, y2: e.y, class: 'fb-string' + (focus ? ' is-focus' : ''), 'stroke-width': (focus ? 5 : 1) + (st - 1) * 0.45 }));
     }
     for (let f = first; f <= f1; f++) {
       if (!(INLAYS.includes(f) || DOUBLE.includes(f) || f === first)) continue;

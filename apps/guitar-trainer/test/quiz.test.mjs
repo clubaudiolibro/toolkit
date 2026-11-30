@@ -148,6 +148,17 @@ test('trova la nota: tutte le risposte valide sulla corda', () => {
   }
 });
 
+test('trova la nota: mai la stessa nota (o enarmonica) due volte di fila, anche su corde diverse', () => {
+  const r = rng(7);
+  const c = Q.candidates([1, 2, 3, 4, 5, 6], 0, 12);
+  let last = null, prevPc = null;
+  for (let i = 0; i < 500; i++) {
+    const q = Q.findNoteQuestion(c, new Map(), 0, 12, last, r);
+    if (prevPc != null) assert.notEqual(q.pc, prevPc);
+    last = q.target; prevPc = q.pc;
+  }
+});
+
 test('punti deboli: errori e lentezza pesano di più', () => {
   const att = [];
   for (let i = 0; i < 8; i++) {
