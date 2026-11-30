@@ -81,7 +81,8 @@ export function quizMetrics(answers) {
   const total = answers.length;
   const correct = answers.filter(a => a.ok).length;
   const times = answers.filter(a => a.ms > 0).map(a => a.ms);
-  const avgMs = times.length ? Math.round(times.reduce((x, y) => x + y, 0) / times.length) : 0;
+  // tempo medio per risposta (cioè già diviso per il numero di domande), a decimi di secondo
+  const avgMs = times.length ? Math.max(100, Math.round(times.reduce((x, y) => x + y, 0) / times.length / 100) * 100) : 0;
   return { total, correct, accuracy: total ? correct / total : 0, avgMs };
 }
 

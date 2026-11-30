@@ -3,7 +3,7 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "guitar-trainer" in assets/js/apps.js. */
-export const APP_VERSION = '2.0';
+export const APP_VERSION = '2.1';
 
 /** Versione del database (vedi supabase/guitar-trainer.sql, funzione guitartrainer_schema_version). */
 export const SCHEMA_VERSION = 1;
@@ -14,7 +14,7 @@ export const MAX_FRETS = 15;
 
 /** Gruppi della home e esercizi (l'ordine è quello mostrato). */
 export const GROUPS = [
-  { id: 'manico', label: 'Manico' },
+  { id: 'manico', label: 'Fretboard' },
   { id: 'scale', label: 'Scale' },
   { id: 'orecchio', label: 'Orecchio' },
   { id: 'teoria', label: 'Teoria' },

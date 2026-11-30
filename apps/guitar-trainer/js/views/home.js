@@ -1,5 +1,5 @@
 /**
- * Home di Guitar Trainer: esercizi raggruppati (Manico, Scale, Orecchio, Teoria), ognuno col suo record.
+ * Home di Guitar Trainer: esercizi raggruppati (Fretboard, Scale, Orecchio, Teoria), ognuno col suo record.
  */
 import { el, icon } from '../ui.js';
 import { GROUPS, EXERCISES } from '../config.js';

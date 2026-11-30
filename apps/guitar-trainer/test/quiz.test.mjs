@@ -184,3 +184,24 @@ test('record e storico', () => {
   const conf = S.confusions([{ dettagli: [{ type: 'maj7', answer: 'dom7', ok: false }, { type: 'maj7', answer: 'maj7', ok: true }] }]);
   assert.deepEqual(conf, { maj7: { dom7: 1 } });
 });
+
+test('controllo per classe di nota (12 box A … G#/Ab): conta il suono, non lo spelling', () => {
+  const sc = Q.majorCard('spell:F#');                                   // F# G# A# B C# D# E#
+  assert.deepEqual(sc.answer.notes.map(pitchClass), [6, 8, 10, 11, 1, 3, 5]);
+  assert.ok(Q.checkByPitchClass(sc.answer, [6, 8, 10, 11, 1, 3, 5]).ok);   // E# = F (5)
+  assert.ok(!Q.checkByPitchClass(sc.answer, [6, 8, 10, 11, 1, 3, 4]).ok);
+  assert.ok(!Q.checkByPitchClass(sc.answer, [6, 8, 10]).ok);
+  const deg = Q.majorCard('deg:Gb:4');                                 // Cb = B (11)
+  assert.ok(Q.checkByPitchClass(deg.answer, 11).ok);
+  assert.ok(!Q.checkByPitchClass(deg.answer, 0).ok);
+  const sig = Q.majorCard('sig:D');                                    // F# C#, in qualsiasi ordine
+  assert.ok(Q.checkByPitchClass(sig.answer, [1, 6]).ok);
+  assert.ok(!Q.checkByPitchClass(sig.answer, [6]).ok);
+  assert.ok(Q.checkByPitchClass(Q.majorCard('sig:C').answer, []).ok);  // nessuna alterazione
+});
+
+test('tempo medio a decimi di secondo', () => {
+  assert.equal(S.quizMetrics([{ ok: true, ms: 1234 }, { ok: true, ms: 1300 }]).avgMs, 1300);   // 1267 → 1,3 s
+  assert.equal(S.quizMetrics([{ ok: true, ms: 20 }]).avgMs, 100);
+  assert.equal(S.quizMetrics([{ ok: true, ms: 0 }]).avgMs, 0);
+});

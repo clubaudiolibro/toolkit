@@ -2,7 +2,7 @@
  * G) Costruisci l'accordo — «Quali note ha A7?»: si scelgono le note dai 12 pulsanti, in qualsiasi ordine.
  * Vale il suono (classe di nota), ma la correzione mostra sempre lo spelling corretto.
  */
-import { ctl, chips } from '../ui.js';
+import { ctl, chips, countControl } from '../ui.js';
 import { buildChordQuestion } from '../engine/quiz.js';
 import { runQuiz, setupScreen } from './common.js';
 import * as store from '../store.js';
@@ -12,7 +12,7 @@ const EX = 'costruisci-accordo';
 export function render(ctx) {
   ctx.setTitle("Costruisci l'accordo");
   ctx.setBack('#/');
-  const s = store.getLast(EX, { level: 'triads', count: 15 });
+  const s = store.getLast(EX, { level: 'triads', count: 25 });
   const save = () => store.setLast(EX, s);
   setupScreen(ctx, {
     title: "Costruisci l'accordo",
@@ -20,7 +20,7 @@ export function render(ctx) {
     controls: [
       ctl('Accordi', chips('Accordi', [['triads', 'Solo triadi'], ['sevenths', 'Con le settime']], s.level, v => { s.level = v; save(); }),
         'Triadi: maggiore, minore, diminuito. Con le settime: anche 7, maj7, m7, m7b5.'),
-      ctl('Domande', chips('Domande', [[10, '10'], [15, '15'], [20, '20']], s.count, v => { s.count = v; save(); })),
+      ctl('Domande', countControl('Domande', s, save)),
     ],
     start: () => start(ctx, s),
   });

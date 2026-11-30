@@ -26,11 +26,12 @@ export const TRAIN_SCALES = {
  */
 const CAGED_MAJOR = ['E', 'D', 'C', 'A', 'G'];
 const CAGED_MINOR = ['Em', 'Dm', 'Cm', 'Am', 'Gm'];
+const BOX_SHAPES = ['E', 'D', 'C', 'A', 'G'];          // le 5 posizioni delle pentatoniche (e del blues) per forma CAGED
 export function positionLabel(scale, k) {
   if (k === 'all') return 'Tutto il manico';
   const s = TRAIN_SCALES[scale];
   if (s && s.kind === 'caged') return `Posizione ${k} (forma ${(s.family === 'major' ? CAGED_MAJOR : CAGED_MINOR)[k - 1]})`;
-  return `Box ${k}`;
+  return `${BOX_SHAPES[k - 1]} shape`;
 }
 
 const posOf = (string, fret, item) => ({ string, fret, midi: STRINGS[string] + fret, note: item.note, code: item.code });

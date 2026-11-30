@@ -4,13 +4,11 @@
 import { el, ordString } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
 import { nameNoteQuestion, candidates } from '../engine/quiz.js';
-import { NOTE_BUTTONS } from '../engine/theory.js';
-import { runQuiz, setupScreen, noteGrid, fmtNote } from './common.js';
+import { runQuiz, setupScreen, noteGrid, pcLabel } from './common.js';
 import { neckDefaults, neckControls, weakStats } from './neck-common.js';
 import * as store from '../store.js';
 
 const EX = 'che-nota';
-const pcLabel = pc => NOTE_BUTTONS[pc].names.map(fmtNote).join('/');
 
 export function render(ctx) {
   ctx.setTitle('Che nota è');
@@ -44,7 +42,7 @@ function start(ctx, s) {
       const fb = createFretboard({ frets, sound: false, marks: [{ string: q.target.s, fret: q.target.f, role: 'target', label: '?' }] });
       api.body.appendChild(fb.el);
       let done = false;
-      const grid = noteGrid({ onPick: (pc, btn) => {
+      const grid = noteGrid({ fromA: true, onPick: (pc, btn) => {
         if (done) return;
         done = true;
         const ok = pc === q.pc;

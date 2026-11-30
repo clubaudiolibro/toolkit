@@ -1,14 +1,14 @@
 /**
  * neck-common.js — impostazioni e dati comuni a «Trova la nota» e «Che nota è».
  */
-import { el, chips, ctl, stringName } from '../ui.js';
+import { el, chips, ctl, countControl } from '../ui.js';
 import { positionStats } from '../engine/weak.js';
 import { fretAttempts } from '../engine/stats.js';
 import { MAX_FRETS } from '../config.js';
 import * as store from '../store.js';
 
 export function neckDefaults() {
-  return { strings: [1, 2, 3, 4, 5, 6], from: 0, to: store.settings().frets || 12, count: 20 };
+  return { strings: [1, 2, 3, 4, 5, 6], from: 0, to: store.settings().frets || 12, count: 25 };
 }
 
 /** Statistiche per posizione da tutte le sessioni di A e B (mappa dei punti deboli). */
@@ -28,9 +28,9 @@ export function neckControls(s, save) {
   const fromSel = sel(s.from, v => { s.from = Math.min(v, s.to - 1); save(); }, 0, MAX_FRETS - 1);
   const toSel = sel(s.to, v => { s.to = Math.max(v, s.from + 1); save(); }, 1, Math.max(maxF, MAX_FRETS));
   return [
-    ctl('Corde', chips('Corde', [6, 5, 4, 3, 2, 1].map(n => [n, `${n}ª ${stringName(n)}`]), s.strings, v => { s.strings = v.sort(); save(); }, true)),
+    ctl('Corde (6 = Mi grave, 1 = Mi cantino)', chips('Corde', [6, 5, 4, 3, 2, 1].map(n => [n, String(n)]), s.strings, v => { s.strings = v.sort(); save(); }, true)),
     ctl('Tasti', el('div', { class: 'range-row' }, el('label', { text: 'dal' }), fromSel, el('label', { text: 'al' }), toSel),
       'Di solito 0–12; si può arrivare al 15.'),
-    ctl('Domande', chips('Domande', [[10, '10'], [20, '20'], [30, '30']], s.count, v => { s.count = v; save(); })),
+    ctl('Domande', countControl('Domande', s, save)),
   ];
 }

@@ -1,7 +1,7 @@
 /**
  * E) Intervalli — tre modalità: per nome, sul manico, a orecchio. Si può scegliere un sottoinsieme.
  */
-import { el, icon, ctl, chips } from '../ui.js';
+import { el, icon, ctl, chips, countControl } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
 import { intervalNameQuestion, intervalFretQuestion, intervalOptions } from '../engine/quiz.js';
 import { TRAIN_INTERVALS, trainInterval, STRINGS, midiToName } from '../engine/theory.js';
@@ -17,7 +17,7 @@ const pitchName = midi => midiToName(midi).replace(/-?\d+$/, '');
 export function render(ctx) {
   ctx.setTitle('Intervalli');
   ctx.setBack('#/');
-  const s = store.getLast(EX, { mode: 'name', ids: ['3', '5', '8'], ear: 'up', count: 15 });
+  const s = store.getLast(EX, { mode: 'name', ids: ['3', '5', '8'], ear: 'up', count: 25 });
   const save = () => store.setLast(EX, s);
   const earRow = ctl('Come li suono', chips('Ascolto', Object.entries(EAR), s.ear, v => { s.ear = v; save(); }));
   setupScreen(ctx, {
@@ -28,7 +28,7 @@ export function render(ctx) {
       earRow,
       ctl('Intervalli', chips('Intervalli', TRAIN_INTERVALS.map(x => [x.id, x.short]), s.ids, v => { s.ids = v; save(); }, true),
         'm minore, M maggiore, G giusta; 4A/5d è il tritono. Tocca per aggiungere o togliere.'),
-      ctl('Domande', chips('Domande', [[10, '10'], [15, '15'], [20, '20']], s.count, v => { s.count = v; save(); })),
+      ctl('Domande', countControl('Domande', s, save)),
     ],
     start: () => start(ctx, s),
   });

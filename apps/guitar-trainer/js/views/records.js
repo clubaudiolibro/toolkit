@@ -8,7 +8,8 @@ import { positionLabel, TRAIN_SCALES } from '../engine/neck.js';
 import { pct, secs } from '../ui.js';
 import * as store from '../store.js';
 
-export const SUBDIV_LABEL = { 1: 'semiminime', 2: 'crome', 3: 'terzine', 4: 'semicrome' };
+/** Note per beat (1 o 2). 3 e 4 esistono solo nei record salvati prima della semplificazione del metronomo. */
+export const SUBDIV_LABEL = { 1: '1 nota per beat', 2: '2 note per beat', 3: 'terzine', 4: 'semicrome' };
 
 /** Stato delle flashcard: { id: { level, next } }. */
 export function cardStates() {

@@ -1,6 +1,6 @@
 /**
  * C) Scale con metronomo — scala sul manico (box / posizione CAGED / tutto il manico) e metronomo preciso.
- * «Pulita» salva il BPM come record per scala + posizione + suddivisione (la tonica non conta).
+ * «Pulita» salva il BPM come record per scala + posizione + note per beat (la tonica non conta).
  */
 import { el, icon, chips, ctl, seg, toast, shortDate } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
@@ -13,13 +13,14 @@ import { fmtNote } from './common.js';
 import * as store from '../store.js';
 
 const EX = 'scale';
-const DEFAULTS = { scale: 'pentaMinor', pc: 9, pos: 1, labels: 'note', bpm: 70, sub: 2, follow: true };
+const DEFAULTS = { scale: 'pentaMinor', pc: 9, pos: 1, labels: 'note', bpm: 70, sub: 1, follow: true };
 
 export function render(ctx) {
   ctx.setTitle('Scale con metronomo');
   ctx.setBack('#/');
   ctx.keepAwake();
   const s = store.getLast(EX, DEFAULTS);
+  if (s.sub !== 1 && s.sub !== 2) s.sub = 1;                 // vecchie impostazioni (crome, terzine, semicrome): ora 1 o 2 note per beat
   const save = () => store.setLast(EX, s);
   const view = ctx.view;
   const root = () => tonicFor(s.pc, TRAIN_SCALES[s.scale].family === 'minor' ? 'min' : 'maj');
@@ -64,9 +65,9 @@ export function render(ctx) {
       keys.appendChild(el('button', { type: 'button', class: 'tk-chip key', 'aria-pressed': String(s.pc === pc), text: fmtNote(name), on: { click: () => { s.pc = pc; save(); paintControls(); paintBoard(); } } }));
     }
     controls.appendChild(ctl('Tonica', keys));
-    const posOpts = [1, 2, 3, 4, 5].map(k => [k, TRAIN_SCALES[s.scale].kind === 'caged' ? `${k} · ${positionLabel(s.scale, k).replace(/^.*forma /, '').replace(')', '')}` : `Box ${k}`]);
+    const posOpts = [1, 2, 3, 4, 5].map(k => [k, TRAIN_SCALES[s.scale].kind === 'caged' ? `${k} · ${positionLabel(s.scale, k).replace(/^.*forma /, '').replace(')', '')}` : positionLabel(s.scale, k)]);
     posOpts.push(['all', 'Tutto il manico']);
-    controls.appendChild(ctl(TRAIN_SCALES[s.scale].kind === 'caged' ? 'Posizione (forma CAGED)' : 'Box', chips('Posizione', posOpts, s.pos, v => { s.pos = v; save(); paintBoard(); paintFollow(); })));
+    controls.appendChild(ctl(TRAIN_SCALES[s.scale].kind === 'caged' ? 'Posizione (forma CAGED)' : 'Posizione', chips('Posizione', posOpts, s.pos, v => { s.pos = v; save(); paintBoard(); paintFollow(); })));
     controls.appendChild(ctl('Sul manico', seg('Etichette', [['note', 'Nomi'], ['degree', 'Gradi'], ['none', 'Niente']], s.labels, v => { s.labels = v; save(); paintBoard(); })));
   }
 
@@ -95,7 +96,7 @@ export function render(ctx) {
 
   function onTick(i, time, kind) {
     const beat = Math.floor(i / s.sub) % 4;
-    if (kind !== 'sub') beatDots.querySelectorAll('span').forEach((x, k) => { x.className = k === beat ? (beat === 0 ? 'is-on is-accent' : 'is-on') : ''; });
+    if (kind !== 'sub') beatDots.querySelectorAll('span').forEach((x, k) => { x.className = k === beat ? 'is-on' : ''; });
     if (s.follow && seq.length) { fb.setActive(seq[step % seq.length]); step++; }
   }
 
@@ -136,10 +137,10 @@ export function render(ctx) {
       el('div', { class: 'bpm' }, bpmOut, el('span', { class: 'bpm-unit', text: 'BPM' })), beatDots),
     el('div', { class: 'metro-row' }, minus, slider, plus),
     el('div', { class: 'metro-row metro-row--wrap' }, playBtn, tapBtn),
-    ctl('Suddivisione', seg('Suddivisione', [[1, 'Semiminime'], [2, 'Crome'], [3, 'Terzine'], [4, 'Semicrome']], s.sub, v => { s.sub = v; m.setSubdivision(v); save(); paintRecord(); })),
+    ctl('Note per beat', seg('Note per beat', [[1, '1'], [2, '2']], s.sub, v => { s.sub = v; m.setSubdivision(v); step = 0; save(); paintRecord(); })),
     followBox,
     el('div', { class: 'metro-save' }, recordBox, cleanBtn),
-    el('p', { class: 'ctl-hint', text: 'Accento sul primo movimento (4/4). Quando hai suonato la scala senza errori a questo tempo premi «Pulita»: il record vale per scala, posizione e suddivisione, con qualunque tonica.' }));
+    el('p', { class: 'ctl-hint', text: 'Quando hai suonato la scala senza errori a questo tempo premi «Pulita»: il record vale per scala, posizione e note per beat, con qualunque tonica.' }));
 
   paintControls();
   paintFollow();
