@@ -270,9 +270,15 @@ export function candidates(strings, f0, f1) {
 const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-/** «Trova G sulla 4a corda»: posizione scelta (pesata sui punti deboli) e tutte le risposte valide sulla corda. */
+/**
+ * «Trova G sulla 4a corda»: posizione scelta (pesata sui punti deboli) e tutte le risposte valide sulla corda.
+ * La nota non è mai uguale (né enarmonica, es. G#/Ab) alla precedente, nemmeno su un'altra corda:
+ * col microfono la corda che vibra ancora verrebbe presa per la risposta nuova.
+ */
 export function findNoteQuestion(cands, byPos, f0, f1, last = null, rnd = Math.random) {
-  const p = pickWeighted(cands, byPos, last, rnd);
+  const lastPc = last ? mod(STRINGS[last.s] + last.f, 12) : null;
+  const other = lastPc == null ? cands : cands.filter(c => mod(STRINGS[c.s] + c.f, 12) !== lastPc);
+  const p = pickWeighted(other.length ? other : cands, byPos, last, rnd);
   const pc = mod(STRINGS[p.s] + p.f, 12);
   const name = (rnd() < 0.5 ? SHARP : FLAT)[pc];
   const valid = [];

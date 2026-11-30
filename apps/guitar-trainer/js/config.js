@@ -3,7 +3,7 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "guitar-trainer" in assets/js/apps.js. */
-export const APP_VERSION = '2.1';
+export const APP_VERSION = '2.2';
 
 /** Versione del database (vedi supabase/guitar-trainer.sql, funzione guitartrainer_schema_version). */
 export const SCHEMA_VERSION = 1;

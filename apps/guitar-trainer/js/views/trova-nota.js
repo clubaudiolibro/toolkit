@@ -54,7 +54,9 @@ async function start(ctx, s) {
     restart: () => start(ctx, s),
     next() { const q = findNoteQuestion(cands, byPos, s.from, s.to, last); last = q.target; return q; },
     render(q, api) {
-      api.body.appendChild(el('p', { class: 'q-prompt q-prompt--big' }, 'Trova ', el('strong', { class: 'q-note', text: fmtNote(q.note) }), ` sulla ${ordString(q.target.s)} (${stringName(q.target.s)})`));
+      // solo la nota, grande al centro: la corda si riconosce dalla linea evidenziata sul manico
+      api.body.appendChild(el('p', { class: 'q-prompt q-prompt--note', 'aria-label': `Trova ${fmtNote(q.note)} sulla ${ordString(q.target.s)} (${stringName(q.target.s)})` },
+        el('strong', { class: 'q-note', text: fmtNote(q.note) })));
       const fb = createFretboard({ frets: [s.from, s.to], focusStrings: [q.target.s], onTap: (st, f) => answer({ s: st, f }) });
       const heard = el('div', { class: 'mic-live', 'aria-live': 'off' });
       api.body.appendChild(fb.el);
