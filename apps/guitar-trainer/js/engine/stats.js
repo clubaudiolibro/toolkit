@@ -86,10 +86,13 @@ export function quizMetrics(answers) {
   return { total, correct, accuracy: total ? correct / total : 0, avgMs };
 }
 
-/** Tentativi sul manico (per la mappa dei punti deboli) da tutte le sessioni di A e B, in ordine cronologico. */
-export function fretAttempts(sessions) {
+/**
+ * Tentativi sul manico (per la mappa dei punti deboli), in ordine cronologico.
+ * `ids` = esercizi da includere: di base entrambi (per la scelta delle domande); la mappa in Progressi ne passa uno solo.
+ */
+export function fretAttempts(sessions, ids = ['trova-nota', 'che-nota']) {
   const out = [];
-  for (const s of sessions.filter(x => x.esercizio === 'trova-nota' || x.esercizio === 'che-nota').sort(byDate)) {
+  for (const s of sessions.filter(x => ids.includes(x.esercizio)).sort(byDate)) {
     for (const d of s.dettagli || []) if (d.s && d.f != null) out.push({ s: d.s, f: d.f, ok: !!d.ok, ms: d.ms || 0 });
   }
   return out;

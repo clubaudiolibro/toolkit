@@ -11,8 +11,8 @@ export function neckDefaults() {
   return { strings: [1, 2, 3, 4, 5, 6], from: 0, to: store.settings().frets || 12, count: 25 };
 }
 
-/** Statistiche per posizione da tutte le sessioni di A e B (mappa dei punti deboli). */
-export function weakStats() { return positionStats(fretAttempts(store.sessions())).byPos; }
+/** Statistiche per posizione dalle sessioni degli esercizi indicati (di base entrambi). */
+export function weakStats(ids) { return positionStats(fretAttempts(store.sessions(), ids)).byPos; }
 
 /** Controlli: corde, intervallo di tasti, numero di domande. Modificano `s` e chiamano save(). */
 export function neckControls(s, save) {
