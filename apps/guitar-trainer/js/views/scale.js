@@ -125,17 +125,15 @@ export function render(ctx) {
 
   bpmOut.textContent = s.bpm;
   paintPlay();
-  const minus = el('button', { type: 'button', class: 'tk-btn bpm-step', 'aria-label': 'Meno 5 BPM', on: { click: () => setBpm(s.bpm - 5) } }, icon('minus'), el('span', { text: '5' }));
-  const plus = el('button', { type: 'button', class: 'tk-btn bpm-step', 'aria-label': 'Più 5 BPM', on: { click: () => setBpm(s.bpm + 5) } }, icon('plus'), el('span', { text: '5' }));
   const slider = el('input', { type: 'range', class: 'bpm-slider', min: MIN_BPM, max: MAX_BPM, step: 1, value: s.bpm, 'aria-label': 'BPM' });
   slider.addEventListener('input', () => setBpm(Number(slider.value)));
+  const stepBtn = d => el('button', { type: 'button', class: 'tk-btn bpm-step', 'aria-label': (d < 0 ? 'Meno ' : 'Più ') + Math.abs(d) + ' BPM', on: { click: () => { setBpm(s.bpm + d); slider.value = s.bpm; } } }, icon(d < 0 ? 'minus' : 'plus'), el('span', { text: String(Math.abs(d)) }));
   const tapBtn = el('button', { type: 'button', class: 'tk-btn tap-btn', text: 'Tap tempo', on: { click: () => { const b = tap(); if (b) { setBpm(b); slider.value = b; } } } });
-  minus.addEventListener('click', () => { slider.value = s.bpm; });
-  plus.addEventListener('click', () => { slider.value = s.bpm; });
   metro.append(
     el('div', { class: 'metro-top' },
       el('div', { class: 'bpm' }, bpmOut, el('span', { class: 'bpm-unit', text: 'BPM' })), beatDots),
-    el('div', { class: 'metro-row' }, minus, slider, plus),
+    el('div', { class: 'metro-row' }, slider),
+    el('div', { class: 'metro-row metro-steps' }, stepBtn(-5), stepBtn(-1), stepBtn(1), stepBtn(5)),
     el('div', { class: 'metro-row metro-row--wrap' }, playBtn, tapBtn),
     ctl('Note per beat', seg('Note per beat', [[1, '1'], [2, '2']], s.sub, v => { s.sub = v; m.setSubdivision(v); step = 0; save(); paintRecord(); })),
     followBox,
