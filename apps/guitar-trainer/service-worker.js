@@ -11,7 +11,7 @@
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
  * cache con prefisso "guitartrainer-app-" e quelle della vecchia Music Theory ("musictheory-app-").
  */
-const CACHE_VERSION = 'guitartrainer-app-v2';
+const CACHE_VERSION = 'guitartrainer-app-v3';
 const APP_CACHE_PREFIX = 'guitartrainer-app-';
 const OLD_PREFIX = 'musictheory-app-';          // vecchia Music Theory
 

@@ -76,9 +76,9 @@ function statTable(rows, { time = false, empty = 'Ancora nessun dato.' } = {}) {
   return t;
 }
 
-/** Mappa dei punti deboli (condivisa da Trova la nota e Che nota è). */
-function weakMap(view) {
-  const byPos = weakStats();
+/** Mappa dei punti deboli: solo le risposte dell'esercizio scelto (Trova la nota o Che nota è). */
+function weakMap(view, ex) {
+  const byPos = weakStats([ex]);
   const heatMap = new Map();
   for (const [k, st] of byPos) heatMap.set(k, heat(st));
   const maxF = store.settings().frets || 12;
@@ -93,12 +93,12 @@ function weakMap(view) {
   const legend = el('ul', { class: 'legend' },
     [['good', 'Sicura'], ['mid', 'Da rivedere'], ['weak', 'Debole (errori o lentezza)'], ['none', 'Mai chiesta']].map(([k, t]) =>
       el('li', {}, el('span', { class: 'sw heat-sw heat-' + k }), el('span', { text: t }))));
-  view.appendChild(section('Mappa dei punti deboli', el('p', { class: 'muted', text: 'Unisce «Trova la nota» e «Che nota è»: conta le ultime risposte di ogni posizione. Le posizioni deboli escono più spesso nelle domande.' }), fb.el, legend, info));
+  view.appendChild(section('Mappa dei punti deboli', el('p', { class: 'muted', text: 'Solo le risposte di «' + exercise(ex).title + '»: conta le ultime risposte di ogni posizione. Le posizioni deboli escono più spesso nelle domande.' }), fb.el, legend, info));
 }
 
 const DETAILS = {
-  'trova-nota': (view, list) => { quizCharts(view, list); weakMap(view); },
-  'che-nota': (view, list) => { quizCharts(view, list); weakMap(view); },
+  'trova-nota': (view, list) => { quizCharts(view, list); weakMap(view, 'trova-nota'); },
+  'che-nota': (view, list) => { quizCharts(view, list); weakMap(view, 'che-nota'); },
 
   scale(view, list) {
     const rec = bpmRecords(list);

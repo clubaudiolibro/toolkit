@@ -70,7 +70,7 @@ const APPS = [
     description: "Palestra di esercizi brevi: note sul manico, scale con metronomo, orecchio e teoria, con record personali.",
     url: "./apps/guitar-trainer/index.html",
     category: "chitarra",
-    version: "2.2",
+    version: "2.3",
     tags: ["Esercizi", "Metronomo", "Microfono"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M4 6v12M10 6v12M16 6v12"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="8" r="1.6" fill="currentColor"/></svg>'
   },
@@ -103,6 +103,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-01", app: "guitar-trainer", version: "2.3", text: "Progressi: la mappa dei punti deboli è separata per esercizio: con «Trova la nota» mostra solo le risposte di Trova la nota, con «Che nota è» solo quelle di Che nota è. Lo storico già registrato resta e viene diviso tra i due." },
   { date: "2026-11-30", app: "guitar-trainer", version: "2.2", text: "Trova la nota: compare solo la nota da trovare, grande al centro; la corda in gioco è più spessa sul manico; due domande di fila non chiedono mai la stessa nota (nemmeno enarmonica, es. G#/Ab), così col microfono la corda che vibra ancora non falsa la risposta." },
   { date: "2026-11-30", app: "gymlog", version: "1.9", text: "Tolte le circonferenze corporee e la sagoma: resta solo il peso corporeo (Altro → Peso corporeo) con grafico settimanale e promemoria dopo 15 giorni." },
   { date: "2026-11-30", app: "guitar-trainer", version: "2.1", text: "Pensato per il tablet: la sezione Manico si chiama Fretboard e i controlli sono più grandi. Numero di domande: 25, 50 o a scelta (in tutti gli esercizi); tempo medio per risposta in secondi e decimi. Trova la nota: niente «Non la so», si passa alla domanda dopo solo con la nota giusta. Corde chiamate 6 5 4 3 2 1 e niente nomi delle corde a inizio riga sul manico. Che nota è: i pulsanti vanno da A a G#/Ab. Scale con metronomo: pentatoniche in E, D, C, A, G shape, un solo clic uguale su ogni beat e «Note per beat» (1 o 2) al posto delle suddivisioni. Scale maggiori a memoria: 12 box da A a G#/Ab al posto di note e diesis/bemolle." },
