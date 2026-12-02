@@ -34,6 +34,11 @@ export function positionLabel(scale, k) {
   return `${BOX_SHAPES[k - 1]} shape`;
 }
 
+/** Etichetta breve di una posizione per i pulsanti: «E shape» (pentatoniche) o «1 · E» (CAGED: numero e forma). */
+export function shapeOptionLabel(scale, k) {
+  return TRAIN_SCALES[scale].kind === 'caged' ? `${k} · ${positionLabel(scale, k).replace(/^.*forma /, '').replace(')', '')}` : positionLabel(scale, k);
+}
+
 const posOf = (string, fret, item) => ({ string, fret, midi: STRINGS[string] + fret, note: item.note, code: item.code });
 
 /** Tutte le note di una scala tra i tasti f0 e f1, in ordine di altezza (a parità, dalla corda grave). */

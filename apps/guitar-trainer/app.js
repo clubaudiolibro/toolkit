@@ -18,6 +18,7 @@ import * as intervalli from './js/views/intervalli.js';
 import * as accordiOrecchio from './js/views/accordi-orecchio.js';
 import * as costruisci from './js/views/costruisci.js';
 import * as gradi from './js/views/gradi.js';
+import * as trovaGradi from './js/views/trova-gradi.js';
 
 const TITLE = 'Guitar Trainer';
 const TABS = [
@@ -26,7 +27,7 @@ const TABS = [
   { id: 'impostazioni', href: '#/impostazioni', label: 'Impostazioni', icon: 'settings' },
 ];
 const EX_VIEWS = {
-  'trova-nota': trovaNota, 'che-nota': cheNota, scale, 'scale-maggiori': scaleMaggiori,
+  'trova-nota': trovaNota, 'che-nota': cheNota, 'trova-gradi': trovaGradi, scale, 'scale-maggiori': scaleMaggiori,
   intervalli, 'accordi-orecchio': accordiOrecchio, 'costruisci-accordo': costruisci, gradi,
 };
 

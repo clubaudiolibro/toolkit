@@ -106,3 +106,42 @@ export function createStability({ holdMs = 150, tolerance = 50, expected = null 
     },
   };
 }
+
+/**
+ * Nota stabile qualunque (senza nota attesa): restituisce il MIDI intero quando la stessa nota resta per
+ * almeno holdMs entro ±tolerance cent. Lo stesso suono tenuto non conta due volte: per contare ancora la stessa
+ * nota serve un nuovo attacco (silenzio, oppure il livello che risale), per una nota diversa basta suonarla.
+ *
+ *   const tr = createNoteTracker({ holdMs: 150, tolerance: 40 });
+ *   tr.push(result, timeMs, rms) → { midi, accepted }   // accepted = true una sola volta per nota suonata
+ */
+export function createNoteTracker({ holdMs = 150, tolerance = 40, attackRatio = 1.6, silenceMs = 90 } = {}) {
+  let cur = null, since = 0;          // nota (MIDI) che si sta ascoltando e da quando
+  let spent = null;                   // nota già contata e ancora in corso
+  let low = Infinity;                 // livello più basso dall'ultimo conteggio (per riconoscere un nuovo attacco)
+  let quietSince = null;
+  return {
+    reset() { cur = null; spent = null; low = Infinity; quietSince = null; },
+    push(res, t, level = 0) {
+      if (!res) {
+        cur = null;
+        if (quietSince == null) quietSince = t;
+        if (spent != null && t - quietSince >= silenceMs) { spent = null; low = Infinity; }
+        return { midi: null, accepted: false };
+      }
+      quietSince = null;
+      const m = Math.round(freqToMidi(res.freq));
+      if (Math.abs(centsOff(res.freq, m)) > tolerance) { cur = null; return { midi: null, accepted: false }; }
+      if (spent != null) {
+        if (m !== spent) spent = null;                                   // nota diversa: di nuovo valida
+        else {
+          low = Math.min(low, level);
+          if (level > low * attackRatio && level > 0) { spent = null; cur = null; low = Infinity; }   // stessa nota ripizzicata
+        }
+      }
+      if (m !== cur) { cur = m; since = t; }
+      if (spent == null && t - since >= holdMs) { spent = m; low = level || Infinity; return { midi: m, accepted: true }; }
+      return { midi: m, accepted: false };
+    },
+  };
+}

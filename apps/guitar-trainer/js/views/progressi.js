@@ -12,7 +12,8 @@ import { mastered, LEVELS } from '../engine/leitner.js';
 import { TRAIN_INTERVALS, MAJOR_KEYS, STRINGS, midiToName } from '../engine/theory.js';
 import { lineChart } from '../chart.js';
 import { createFretboard } from '../fretboard.js';
-import { recordSummary, configLabel, cardStates } from './records.js';
+import { recordSummary, configLabel, gradiLabel, cardStates } from './records.js';
+import { bestRuns } from '../engine/degrees.js';
 import { weakStats } from './neck-common.js';
 import { kpi, fmtNote } from './common.js';
 import { MODES } from './intervalli.js';
@@ -99,6 +100,21 @@ function weakMap(view, ex) {
 const DETAILS = {
   'trova-nota': (view, list) => { quizCharts(view, list); weakMap(view, 'trova-nota'); },
   'che-nota': (view, list) => { quizCharts(view, list); weakMap(view, 'che-nota'); },
+
+  'trova-gradi'(view, list) {
+    const runs = bestRuns(list);
+    const configs = Object.keys(runs).filter(c => runs[c].best).sort((a, b) => runs[a].best.ms - runs[b].best.ms);
+    if (!configs.length) { view.appendChild(section('Record', el('p', { class: 'muted', text: 'Ancora nessun giro completato: i tempi si salvano per tonalità, scala e zona.' }))); return; }
+    const t = el('table', { class: 'stat-table' }, el('thead', {}, el('tr', {}, el('th', { text: 'Tonalità · scala · zona' }), el('th', { text: 'Miglior tempo' }), el('th', { text: 'Errori' }), el('th', { text: 'Giri' }))));
+    const tb = el('tbody');
+    for (const c of configs) tb.appendChild(el('tr', {}, el('th', { scope: 'row', text: gradiLabel(c) }), el('td', { class: 'num strong', text: secs(runs[c].best.ms) }), el('td', { class: 'num', text: String(runs[c].best.errors) }), el('td', { class: 'num', text: String(runs[c].n) })));
+    t.appendChild(tb);
+    view.appendChild(section('Record per tonalità, scala e zona', el('p', { class: 'muted', text: 'Gli errori sono quelli del giro più veloce.' }), t));
+    const chartBox = el('div');
+    const paint = c => { chartBox.textContent = ''; chartBox.appendChild(lineChart(series(list.filter(s => s.config === c), s => (s.metriche.ms ? Math.round(s.metriche.ms / 100) / 10 : null)), { min: 0, format: secFmt, label: 'Tempo totale' })); };
+    view.appendChild(section('Storico dei tempi', chips('Configurazione', configs.map(c => [c, gradiLabel(c)]), configs[0], paint), chartBox));
+    paint(configs[0]);
+  },
 
   scale(view, list) {
     const rec = bpmRecords(list);

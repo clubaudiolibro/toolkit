@@ -8,6 +8,7 @@
  *   note = nome (es. "Bb"), code = intervallo dalla tonica ("1", "b3"…), role = 'root' | 'tone' | 'target' | 'answer'
  * labels: 'note' | 'degree' | 'none'          focusStrings: [n] corde da evidenziare
  * heat:   Map "corda-tasto" → 'good' | 'mid' | 'weak' | 'none' (mappa dei punti deboli: colora le caselle)
+ * cells: Map "corda-tasto" → 'out' | 'zone' (zona di lavoro: 'out' attenua la casella, 'zone' la tinge); senza celle nessun effetto.
  * orientation: 'auto' (verticale sugli schermi stretti), 'horizontal' (scorre di lato), 'vertical'.
  * Orizzontale: capotasto a sinistra, Mi acuto in alto come nelle tablature.
  * Verticale: capotasto in alto, Mi grave a sinistra, così le note restano grandi sul telefono.
@@ -31,7 +32,7 @@ function svg(tag, attrs = {}, text) {
 
 export function createFretboard(opts = {}) {
   const o = {
-    frets: [0, 12], marks: [], labels: 'note', onTap: null, sound: true, heat: null, focusStrings: null,
+    frets: [0, 12], marks: [], labels: 'note', onTap: null, sound: true, heat: null, cells: null, focusStrings: null,
     orientation: null, ...opts,
   };
   const wrap = document.createElement('div');
@@ -134,6 +135,15 @@ export function createFretboard(opts = {}) {
       const a = fretA(f);
       const c = vertical ? { x: across0 + neckW + pad + NUM / 2 - 8, y: LAB + a } : { x: LAB + a, y: across0 + neckW + pad + 4 };
       root.appendChild(svg('text', { x: c.x, y: c.y, class: 'fb-fnum' }, String(f)));
+    }
+    // zona di lavoro: fuori dalla zona le caselle sono attenuate, dentro hanno una velatura (le righe restano visibili)
+    if (o.cells) {
+      for (let st = 1; st <= 6; st++) for (let f = f0; f <= f1; f++) {
+        const k = o.cells.get(st + '-' + f);
+        if (!k) continue;
+        const c = cell(st, f);
+        root.appendChild(svg('rect', { ...c, x: c.x + 1, y: c.y + 1, width: c.width - 2, height: c.height - 2, rx: k === 'zone' ? 10 : 0, class: 'fb-cell cell-' + k }));
+      }
     }
     markEls = [];
     for (const m of o.marks || []) {

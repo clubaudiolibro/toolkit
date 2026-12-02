@@ -67,6 +67,8 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  dots: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="7" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/><circle cx="17" cy="9" r="1.3" fill="currentColor"/>',
+  order: '<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
 };
 
@@ -85,13 +87,13 @@ export function icon(name, cls = 'ico') {
 }
 
 let toastTimer = null;
-export function toast(msg) {
+export function toast(msg, ms = 3200) {
   const t = document.getElementById('toast');
   if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 /** Controllo segmentato .tk-seg: options = [[valore, etichetta]]. */

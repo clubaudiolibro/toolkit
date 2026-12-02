@@ -4,7 +4,7 @@
  */
 import { el, icon, chips, ctl, seg, toast, shortDate } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
-import { TRAIN_SCALES, scalePosition, scaleOnNeck, positionLabel, upDown, fretSpan } from '../engine/neck.js';
+import { TRAIN_SCALES, scalePosition, scaleOnNeck, positionLabel, shapeOptionLabel, upDown, fretSpan } from '../engine/neck.js';
 import { tonicFor } from '../engine/theory.js';
 import { bpmRecords, sessionsOf } from '../engine/stats.js';
 import { createMetronome, createTapTempo, clampBpm, MIN_BPM, MAX_BPM } from '../metronome.js';
@@ -65,7 +65,7 @@ export function render(ctx) {
       keys.appendChild(el('button', { type: 'button', class: 'tk-chip key', 'aria-pressed': String(s.pc === pc), text: fmtNote(name), on: { click: () => { s.pc = pc; save(); paintControls(); paintBoard(); } } }));
     }
     controls.appendChild(ctl('Tonica', keys));
-    const posOpts = [1, 2, 3, 4, 5].map(k => [k, TRAIN_SCALES[s.scale].kind === 'caged' ? `${k} · ${positionLabel(s.scale, k).replace(/^.*forma /, '').replace(')', '')}` : positionLabel(s.scale, k)]);
+    const posOpts = [1, 2, 3, 4, 5].map(k => [k, shapeOptionLabel(s.scale, k)]);
     posOpts.push(['all', 'Tutto il manico']);
     controls.appendChild(ctl(TRAIN_SCALES[s.scale].kind === 'caged' ? 'Posizione (forma CAGED)' : 'Posizione', chips('Posizione', posOpts, s.pos, v => { s.pos = v; save(); paintBoard(); paintFollow(); })));
     controls.appendChild(ctl('Sul manico', seg('Etichette', [['note', 'Nomi'], ['degree', 'Gradi'], ['none', 'Niente']], s.labels, v => { s.labels = v; save(); paintBoard(); })));
