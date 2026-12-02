@@ -123,6 +123,13 @@ a { color: var(--tk-accent-text); }
 .role-answer circle, .role-answer rect { fill: var(--tk-accent-soft); stroke: var(--tk-accent-text); stroke-width: 2.5; }
 .role-answer text { fill: var(--tk-accent-text); }
 .fb-mark.is-dim { opacity: .45; }
+.role-ok circle { fill: var(--tk-ok-soft); stroke: var(--tk-ok); stroke-width: 3.5; }
+.role-ok text { fill: var(--tk-ok); }
+.role-wrong circle { fill: var(--tk-danger-soft); stroke: var(--tk-danger); stroke-width: 3.5; }
+.role-wrong text { fill: var(--tk-danger); }
+.fb-cell { pointer-events: none; }
+.fb-cell.cell-out { fill: var(--tk-bg); opacity: .62; }
+.fb-cell.cell-zone { fill: var(--tk-accent-soft); opacity: .9; }
 .fb-flash circle { fill: none; stroke-width: 4; }
 .fb-flash.is-ok circle { stroke: var(--tk-ok); }
 .fb-flash.is-wrong circle { stroke: var(--tk-danger); fill: var(--tk-danger-soft); }
@@ -221,7 +228,7 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .q-play { display: flex; justify-content: center; margin: 4px 0 18px; }
 .play-btn--big { min-height: 60px; padding: 0 28px; font-size: 1.1rem; }
 .q-tools { display: flex; justify-content: flex-end; margin-top: 10px; }
-.mic-live { margin-top: 10px; padding: 10px 14px; border-radius: var(--tk-radius); background: var(--tk-surface-2); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.mic-live { margin-top: 10px; padding: 10px 14px; min-height: 3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--tk-radius); background: var(--tk-surface-2); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
 .answer { display: flex; flex-direction: column; gap: 14px; }
 .answer-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .answer-actions .tk-btn { min-height: 52px; }
@@ -247,22 +254,52 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .spell-letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .spell-letters .note-btn { padding: 4px 2px; font-size: 1.1rem; }
 @media (max-width: 400px) { .spell-letters .note-btn { font-size: .98rem; } }
-.slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; padding: 8px 10px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 58px; align-items: center; padding: 8px 10px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
 .slots-empty { color: var(--tk-muted); font-size: .95rem; }
 .slot { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 48px; padding: 0 12px; border: 0; border-radius: var(--tk-radius-pill); background: var(--tk-surface); color: var(--tk-text); font: 800 1.08rem/1 var(--tk-font); box-shadow: inset 0 0 0 1.5px var(--tk-line-strong); }
-.q-feedback { margin-top: 16px; font-size: 1.06rem; }
-.q-feedback:empty { display: none; }
-.q-feedback.is-ok, .q-feedback.is-wrong { padding: 14px 16px; border-radius: var(--tk-radius); }
-.q-feedback.is-ok { background: var(--tk-ok-soft); }
-.q-feedback.is-ok > strong:first-child { color: var(--tk-ok); }
-.q-feedback.is-wrong { background: var(--tk-danger-soft); }
-.q-feedback.is-wrong > strong:first-child { color: var(--tk-danger); }
 .q-feedback p { margin: 6px 0 0; }
 .q-right { font-size: 1.15rem; }
-.q-footer { margin-top: 14px; display: flex; justify-content: flex-end; }
-.q-footer:empty { display: none; }
+/* spazio per i messaggi e per «Avanti»: sempre presente e a altezza fissa, così niente si sposta */
+.q-status { margin-top: 14px; display: grid; gap: 10px; }
+.q-footer { display: flex; justify-content: flex-end; }
 .q-next { min-width: 180px; min-height: 56px; font-size: 1.08rem; }
+.q-next.is-idle { visibility: hidden; }
 @media (max-width: 640px) { .q-next { width: 100%; } }
+@media (min-width: 720px) { .q-status { grid-template-columns: 1fr auto; align-items: stretch; } .q-footer { align-items: flex-end; } }
+
+/* ---------- Feedback senza spostamenti (js/feedback.js) ---------- */
+.fx-host { position: relative; }
+.fx-slot {
+  height: 5.1rem; overflow-y: auto; padding: 8px 14px; border-radius: var(--tk-radius);
+  font-size: 1.04rem; background: transparent; transition: background-color .15s;
+}
+@media (min-width: 720px) { .fx-slot { height: 4.8rem; } }
+.fx-slot p { margin: 0; }
+.fx-slot p + p { margin-top: 4px; }
+.fx-slot.is-ok.has-text, .fx-slot.is-ok.is-pulse { background: var(--tk-ok-soft); }
+.fx-slot.is-wrong.has-text, .fx-slot.is-wrong.is-pulse { background: var(--tk-danger-soft); }
+.fx-slot.is-neutral.has-text, .fx-slot.is-neutral.is-pulse { background: var(--tk-warn-soft); }
+.fx-slot.is-pulse { box-shadow: inset 0 0 0 3px var(--tk-warn); }
+.fx-slot.is-wrong.is-pulse { box-shadow: inset 0 0 0 3px var(--tk-danger); }
+.fx-slot.is-ok.is-pulse { box-shadow: inset 0 0 0 3px var(--tk-ok); }
+.fx-ring {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+  opacity: 0; transition: opacity .18s; box-shadow: inset 0 0 0 4px transparent;
+}
+.fx-ring.is-ok { box-shadow: inset 0 0 0 4px var(--tk-ok); }
+.fx-ring.is-wrong { box-shadow: inset 0 0 0 4px var(--tk-danger); }
+.fx-ring.is-neutral { box-shadow: inset 0 0 0 4px var(--tk-warn); }
+.fx-badge {
+  position: absolute; top: 8px; left: 50%; margin-left: -24px; z-index: 5; width: 48px; height: 48px; border-radius: var(--tk-radius-pill);
+  display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .18s;
+  color: var(--tk-on-accent); box-shadow: var(--tk-shadow-float);
+}
+.fx-badge .ico { width: 28px; height: 28px; stroke-width: 3; }
+.fx-badge.is-ok { background: var(--tk-ok); }
+.fx-badge.is-wrong { background: var(--tk-danger); }
+.fx-badge.is-neutral { background: var(--tk-warn); }
+.fx-ring.is-on, .fx-badge.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fx-ring, .fx-badge, .fx-slot { transition: none; } }
 
 .done { text-align: center; padding: 8px 0; }
 .done-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: var(--tk-radius-pill); background: var(--tk-accent-fill); color: var(--tk-on-accent); margin-bottom: 10px; }
@@ -349,7 +386,7 @@ code { font-family: var(--tk-font); font-weight: 700; background: var(--tk-surfa
 .heat-sw.heat-mid { background: var(--tk-warn-soft); box-shadow: inset 0 0 0 2px var(--tk-warn); }
 .heat-sw.heat-weak { background: var(--tk-danger-soft); box-shadow: inset 0 0 0 3px var(--tk-danger); }
 .heat-sw.heat-none { background: var(--tk-surface-2); box-shadow: inset 0 0 0 1px var(--tk-line); }
-.map-info { margin: 12px 0 0; text-align: center; font-weight: 700; }
+.map-info { margin: 12px 0 0; text-align: center; font-weight: 700; min-height: 4.2em; }
 
 /* ---------- Prova del microfono ---------- */
 .tuner { display: flex; flex-direction: column; gap: 16px; text-align: center; }
@@ -428,3 +465,16 @@ body.in-exercise .toast { bottom: calc(24px + var(--safe-b)); }
   .view--scale .keys { grid-template-columns: repeat(6, 1fr); }
   .view--scale .fb-svg { max-width: 720px; }
 }
+
+/* ---------- Trova gradi ---------- */
+.chips .tk-chip:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--tk-line); color: var(--tk-muted); opacity: .5; cursor: not-allowed; text-decoration: line-through; }
+.chips--degrees .tk-chip { min-width: 52px; justify-content: center; font-variant-numeric: tabular-nums; }
+.gp-degree { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 10px; min-height: 4rem; }
+.gp-degree-num { font-size: 3.2rem; line-height: 1.1; font-weight: 800; color: var(--tk-accent-text); }
+.gp-degree-code { font-size: 1.5rem; font-weight: 800; color: var(--tk-muted); min-width: 2.4rem; }
+.gp-count { margin: 0 0 8px; text-align: center; min-height: 1.6em; color: var(--tk-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gradi-play .quiz-score { min-width: 5rem; text-align: right; }
+.gradi-play .fx-slot { margin-top: 10px; }
+.fx-slot.is-info.has-text, .fx-slot.is-info.is-pulse { background: var(--tk-accent-soft); color: var(--tk-accent-text); font-weight: 700; }
+.fx-slot.is-info.is-pulse { box-shadow: inset 0 0 0 3px var(--tk-accent-text); }
+@media (max-width: 640px) { .gp-degree-num { font-size: 2.6rem; } .gp-degree { min-height: 3.2rem; } }

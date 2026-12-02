@@ -11,7 +11,7 @@
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
  * cache con prefisso "guitartrainer-app-" e quelle della vecchia Music Theory ("musictheory-app-").
  */
-const CACHE_VERSION = 'guitartrainer-app-v3';
+const CACHE_VERSION = 'guitartrainer-app-v4';
 const APP_CACHE_PREFIX = 'guitartrainer-app-';
 const OLD_PREFIX = 'musictheory-app-';          // vecchia Music Theory
 
@@ -29,6 +29,7 @@ const CORE = [
   './js/audio.js',
   './js/chart.js',
   './js/config.js',
+  './js/engine/degrees.js',
   './js/engine/leitner.js',
   './js/engine/neck.js',
   './js/engine/pitch.js',
@@ -36,6 +37,7 @@ const CORE = [
   './js/engine/stats.js',
   './js/engine/theory.js',
   './js/engine/weak.js',
+  './js/feedback.js',
   './js/fretboard.js',
   './js/metronome.js',
   './js/mic.js',
@@ -56,6 +58,7 @@ const CORE = [
   './js/views/records.js',
   './js/views/scale-maggiori.js',
   './js/views/scale.js',
+  './js/views/trova-gradi.js',
   './js/views/trova-nota.js',
   './js/wakelock.js',
   '../../assets/css/app-nav.css',

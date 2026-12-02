@@ -1,7 +1,7 @@
 /**
  * A) Trova la nota — «Trova G sulla 4ª corda»: si risponde toccando il manico o suonando (microfono).
  */
-import { el, icon, ctl, chips, ordString, stringName, toast, inline } from '../ui.js';
+import { el, icon, ctl, chips, ordString, stringName, toast, notes } from '../ui.js';
 import { createFretboard } from '../fretboard.js';
 import { findNoteQuestion, candidates } from '../engine/quiz.js';
 import { createStability, freqToMidi } from '../engine/pitch.js';
@@ -78,13 +78,9 @@ async function start(ctx, s) {
         tries++;
         const ok = given.s === q.target.s && q.valid.some(v => v.f === given.f);
         fb.flash(given.s, given.f, ok ? 'ok' : 'wrong');
-        if (!ok) { feedbackWrong(); return; }
+        if (!ok) { api.hint('Non è questa: riprova'); return; }
         done = true; onFrame = null;
         api.answer({ ...given, tries });
-      }
-      function feedbackWrong() {
-        api.feedback.className = 'q-feedback is-wrong';
-        api.feedback.textContent = 'Non è questa: riprova';
       }
     },
     judge(q, given) {
@@ -93,10 +89,10 @@ async function start(ctx, s) {
     },
     detail: (q, given) => ({ s: q.target.s, f: q.target.f, note: q.note, tries: given.tries }),
   });
-  if (micError) showMicError(ctx, micError);           // dopo l'avvio della sessione, che ridisegna la schermata
+  if (micError) showMicError(micError);           // dopo l'avvio della sessione, che ridisegna la schermata
 }
 
-function showMicError(ctx, reason) {
-  toast('Microfono non disponibile: uso il tocco');
-  ctx.view.prepend(el('div', { class: 'notice notice--warn', role: 'alert' }, inline(micErrorText(reason))));
+function showMicError(reason) {
+  // avviso che galleggia (fixed): non sposta niente nella schermata
+  toast(notes(micErrorText(reason)), 7000);
 }

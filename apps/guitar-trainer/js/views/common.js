@@ -9,6 +9,7 @@ import { check, checkByPitchClass } from '../engine/quiz.js';
 import { quizMetrics, quizRecord, sessionsOf } from '../engine/stats.js';
 import * as store from '../store.js';
 import { unlock } from '../audio.js';
+import { createFeedback } from '../feedback.js';
 
 export const fmtNote = n => formatNote(n, store.getNotation());
 
@@ -149,7 +150,8 @@ export function answerText(answer) {
  * spec: {
  *   ex, total, config, impostazioni,
  *   next(i)           → domanda (oggetto del motore, o altro con answer)
- *   render(q, api)    facoltativo: disegna domanda e risposta da sé; api.answer(given, extra) chiude la domanda.
+ *   render(q, api)    facoltativo: disegna domanda e risposta da sé; api.answer(given, extra) chiude la domanda;
+ *                     api.flash('ok'|'wrong') e api.hint(testo) per un tentativo sbagliato che non chiude la domanda.
  *                     Senza render: prompt + answerArea(q.answer).
  *   judge(q, given)   facoltativo → { ok, nearly, text, scored } (di default check() del motore).
  *                     ok = la domanda è chiusa (giusta); scored = conta come giusta nelle statistiche (di base uguale a ok:
@@ -171,14 +173,16 @@ export function runQuiz(ctx, spec) {
   let i = 0;
   let timer = null;
   ctx.keepAwake();
-  ctx.onLeave(() => { clearTimeout(timer); if (spec.onLeave) spec.onLeave(); });
+  ctx.onLeave(() => { clearTimeout(timer); fx.destroy(); if (spec.onLeave) spec.onLeave(); });
 
   const head = el('div', { class: 'quiz-head' });
   const bar = el('div', { class: 'quiz-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': spec.total }, el('span'));
   const body = el('div', { class: 'quiz-body' });
-  const feedback = el('div', { class: 'q-feedback', 'aria-live': 'polite' });
-  const footer = el('div', { class: 'q-footer' });
-  card.append(head, bar, body, feedback, footer);
+  // feedback senza spostamenti: segnali in sovrapposizione + uno spazio a altezza fissa per i messaggi
+  const fx = createFeedback(card);
+  const nextBtn = el('button', { type: 'button', class: 'tk-btn tk-btn--primary q-next', disabled: true, tabindex: '-1', on: { click: () => advance() } });
+  const status = el('div', { class: 'q-status' }, fx.slot, el('div', { class: 'q-footer' }, nextBtn));
+  card.append(head, bar, body, status);
 
   function paintHead() {
     head.textContent = '';
@@ -191,7 +195,7 @@ export function runQuiz(ctx, spec) {
   function ask() {
     clearTimeout(timer);
     paintHead();
-    body.textContent = ''; feedback.textContent = ''; feedback.className = 'q-feedback'; footer.textContent = '';
+    body.textContent = ''; fx.clear(); setNext(false);
     const q = spec.next(i);
     const t0 = performance.now();
     let closed = false;
@@ -207,10 +211,9 @@ export function runQuiz(ctx, spec) {
       if (spec.onAnswered) spec.onAnswered(q, res, entry);
       showFeedback(q, res);
       if (res.ok && !spec.manualNext) timer = setTimeout(advance, res.delay || 900);
-      else footer.appendChild(el('button', { type: 'button', class: 'tk-btn tk-btn--primary q-next', on: { click: advance } },
-        el('span', { text: i + 1 >= spec.total ? 'Vedi il risultato' : 'Avanti' }), icon('next')));
+      else setNext(true);
     };
-    if (spec.render) spec.render(q, { body, answer: close, feedback });
+    if (spec.render) spec.render(q, { body, answer: close, flash: fx.flash, hint: (text, kind = 'wrong') => { fx.flash(kind); fx.say(kind, text); } });
     else {
       body.appendChild(el('p', { class: 'q-prompt' }, inline(q.prompt)));
       area = answerArea(q.answer, close, { pc: !!spec.pcAnswers });
@@ -218,13 +221,24 @@ export function runQuiz(ctx, spec) {
     }
   }
 
+  /** Il pulsante «Avanti» c'è sempre (spazio riservato): prima della risposta è solo invisibile e non cliccabile. */
+  function setNext(on) {
+    nextBtn.disabled = !on;
+    nextBtn.tabIndex = on ? 0 : -1;
+    nextBtn.classList.toggle('is-idle', !on);
+    nextBtn.textContent = '';
+    nextBtn.append(el('span', { text: i + 1 >= spec.total ? 'Vedi il risultato' : 'Avanti' }), icon('next'));
+  }
+
   function showFeedback(q, res) {
-    feedback.className = 'q-feedback ' + (res.ok ? 'is-ok' : 'is-wrong');
-    feedback.textContent = '';
-    feedback.appendChild(el('strong', { text: res.ok ? 'Giusto' : res.nearly ? 'Quasi: il suono è giusto, il nome no' : 'Non è così' }));
-    if (!res.ok && q.answer && !res.hideAnswer) feedback.appendChild(el('p', {}, 'Risposta: ', el('strong', { class: 'q-right', text: answerText(q.answer) })));
-    if (res.text) feedback.appendChild(el('p', {}, inline(res.text)));
-    if (q.explain && (!res.ok || spec.alwaysExplain)) feedback.appendChild(el('p', { class: 'q-explain' }, inline(q.explain)));
+    const kind = res.ok ? 'ok' : res.nearly ? 'neutral' : 'wrong';
+    fx.flash(kind);
+    const lines = [];
+    if (!res.ok && res.nearly) lines.push(el('p', {}, el('strong', { text: 'Quasi: il suono è giusto, il nome no.' })));
+    if (!res.ok && q.answer && !res.hideAnswer) lines.push(el('p', {}, 'Risposta: ', el('strong', { class: 'q-right', text: answerText(q.answer) })));
+    if (res.text) lines.push(el('p', {}, inline(res.text)));
+    if (q.explain && (!res.ok || spec.alwaysExplain)) lines.push(el('p', { class: 'q-explain' }, inline(q.explain)));
+    if (lines.length) fx.say(kind, ...lines);
   }
 
   function advance() {
