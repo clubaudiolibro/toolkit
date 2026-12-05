@@ -7,6 +7,7 @@ Web app statica (PWA installabile) che raccoglie:
 - **Postcard audiolibri** — `apps/postcard-audiolibri/`
 - **TabShelf** — `apps/tabshelf/` (libreria di tablature con tag e filtri: si carica dal PC, si studia dal tablet; dati e file su Supabase. Guida completa più sotto)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
+- **NextMeal** — `apps/nextmeal/` (cosa mangiare al prossimo pasto: catalogo dei cibi, pasti registrati a porzioni, piano dei prossimi 3 pasti; dati su Supabase. Vedi «NextMeal» più sotto)
 - **FilmShelf** — `apps/filmshelf/` (film visti e watchlist con ricerca su TMDB, pensato per il telefono; dati su Supabase. Vedi «FilmShelf» più sotto)
 - **Guitar Trainer** — `apps/guitar-trainer/` (palestra di esercizi brevi per la chitarra: manico, scale con metronomo, orecchio e teoria, con record personali; dati su Supabase. Vedi «Guitar Trainer» più sotto). Il vecchio indirizzo `apps/music-theory/` porta qui.
 - `apps/tablature/` — contiene solo il reindirizzamento a TabShelf della vecchia *Guitar Tab Library* (vedi «Vecchia Guitar Tab Library»)
@@ -44,6 +45,7 @@ Contenuto dello zip (si sceglie quali strumenti includere):
 manifest.json         indice (data, versione, un elemento per strumento)
 LEGGIMI.txt
 gymlog/gymlog.json    stesso formato del backup di GymLog (usabile anche da «Altro → Backup»)
+nextmeal/nextmeal.json   stesso formato del backup di NextMeal (usabile anche da «Impostazioni → Backup»)
 filmshelf/filmshelf.json   film e tag (la chiave TMDB NON è inclusa)
 tabshelf/             tabshelf.json + documenti/ + miniature/ (il cestino non è incluso)
 guitar-trainer/guitar-trainer.json   sessioni degli esercizi, flashcard, impostazioni
@@ -51,10 +53,11 @@ audiolibri/, citazioni/, postcard-audiolibri/   impostazioni e template salvati 
 ```
 Come si comporta il ripristino:
 - **GymLog**: sostituisce tutto, in un'unica operazione (se si interrompe non cambia niente).
+- **NextMeal**: sostituisce catalogo, pasti tipo, pasti registrati, profilo e frequenze in un'unica operazione (`nm_restore`). Il peso corporeo è quello di GymLog e torna con GymLog.
 - **Guitar Trainer**: *integra* come la sincronizzazione dell'app: aggiunge le sessioni che mancano; impostazioni e flashcard cambiano solo se nel backup sono più recenti. Non cancella nulla. (Nei backup fatti prima, la parte di Music Theory viene indicata come «non supportata»: quei dati non esistono più.)
 - **FilmShelf** e **TabShelf**: *integrano*, non cancellano e non modificano nulla di ciò che c'è già (film con lo stesso id o id TMDB, categorie/tag con lo stesso nome, tablature con lo stesso id vengono riusati). TabShelf controlla prima lo spazio disponibile (1 GB), carica i file e solo dopo registra la scheda; se qualcosa va storto toglie i file appena caricati. Se si interrompe basta ripetere lo stesso ripristino: riparte dalle tablature che mancano. Ciò che è nel cestino non viene ripristinato.
 - **Diario, Citazioni, Postcard**: sostituiscono le impostazioni di *questo browser* (il CSV del Diario non è incluso: arriva ogni notte da Notion).
-- Prima di sostituire qualcosa (GymLog, impostazioni) la home scarica una copia di sicurezza `toolbox-prima-del-ripristino-AAAA-MM-GG.zip`; senza quella il ripristino non parte.
+- Prima di sostituire qualcosa (GymLog, NextMeal, impostazioni) la home scarica una copia di sicurezza `toolbox-prima-del-ripristino-AAAA-MM-GG.zip`; senza quella il ripristino non parte.
 - Da PC (Chrome/Edge) lo zip viene scritto direttamente su disco; da telefono TabShelf è proposto disattivato perché i file occupano memoria.
 
 Codice: `assets/js/backup/` (`core.js`, `util.js`, `home-backup.js`, un adattatore per strumento in `adapters/`), stile in `assets/css/backup.css`. Gli adattatori non importano codice delle app (solo le loro costanti `config.js`): **se si aggiunge una tabella a GymLog o FilmShelf va aggiunta anche nel loro adattatore**. Per includere un nuovo strumento: crea un adattatore (modello: `adapters/gymlog.js`) con lo stesso `id` di `apps.js` e aggiungilo a `adapters/index.js`.
@@ -271,6 +274,66 @@ Stile comune della Toolbox (vedi «Stile e tema»), accento della categoria Bene
   - Su iPhone con l'app installata sulla Home i file si salvano dal foglio «Condividi» (Salva su File).
   - Avviso in Oggi e in Altro se l'ultimo backup ha più di 30 giorni o non è mai stato fatto (e ci sono dati).
 - `APP_VERSION` in `apps/gymlog/js/config.js` va tenuta uguale alla versione di `gymlog` in `assets/js/apps.js`.
+
+## NextMeal
+
+Suggerisce cosa mangiare nei prossimi pasti (sezione Benessere), pensato prima per il telefono.
+Si registra a porzioni (piccola, normale, abbondante), mai a grammi; l'app stima calorie e macronutrienti
+e propone i prossimi 3 pranzi o cene scegliendo **solo tra i cibi del catalogo**.
+
+- **Database:** `supabase/nextmeal.sql` (una volta sola nel SQL Editor; rilanciabile senza perdere dati).
+  Tabelle con prefisso `nm_` (`nm_foods`, `nm_templates`, `nm_meals`, `nm_settings`), RLS attiva, nessun accesso
+  per `anon`. Versione dello schema in `nm_schema_version()` e in `SCHEMA_VERSION` di `apps/nextmeal/js/config.js`
+  (attuale: 1): se il database è più vecchio l'app mostra «Database da aggiornare».
+- **Accesso:** login unico della Toolbox (`Toolbox.getClient()`), nessun dato di collegamento duplicato.
+- **Catalogo:** ogni cibo ha categoria e valori di una porzione normale (kcal, proteine, carboidrati, grassi;
+  facoltativi grammi e valori per 100 g, con cui i valori si ricalcolano cambiando i grammi). Tre modi per aggiungerlo:
+  - *Cibi comuni*: tabella di circa 200 cibi in `js/data/generic-foods.js` (valori indicativi per 100 g dalle tabelle
+    di composizione CREA, integrate con USDA; porzioni standard delle linee guida italiane). Ricerca immediata, nessun servizio esterno.
+    L'`id` di ogni riga non va mai cambiato (è salvato in `nm_foods.source_ref`).
+  - *Prodotto di marca*: Open Food Facts (gratuito, senza chiave, licenza ODbL), `js/off.js`. Ricerca per nome su
+    search.openfoodfacts.org con ripiego su `cgi/search.pl`, solo premendo «Cerca» (limite del servizio: 10 ricerche al minuto);
+    codice a barre su `/api/v2/product/<codice>.json`. La categoria viene indovinata dal nome e si può cambiare.
+  - *Codice a barre*: `js/scanner.js` usa `BarcodeDetector` del browser; dove manca (iPhone) carica
+    `barcode-detector@3.2.5` (ZXing in WebAssembly, MIT) da jsDelivr. Il codice si può sempre scrivere a mano.
+  - *A mano*, anche copiando i valori da un cibo comune. Al primo avvio l'app inserisce i pasti fuori casa
+    (Pizza, Ristorante, Mensa, Pasto libero) con valori stimati e modificabili.
+  - Archivio: un cibo archiviato non compare più nei suggerimenti; si ripristina o si elimina dall'archivio.
+- **Pasti registrati** (`nm_meals`): ogni voce conserva nome, categoria, porzione e valori del momento, così lo storico non
+  cambia se poi si modifica il cibo. A pranzo e cena c'è in automatico un cucchiaio d'olio (`OIL` in `config.js`, 90 kcal),
+  disattivabile pasto per pasto; non c'è nei pasti con un pasto fuori casa.
+- **Fabbisogno:** Mifflin-St Jeor con sesso, anno di nascita e altezza (Impostazioni) e peso, × livello di attività
+  (predefinito 1,375). Obiettivi: mantenimento (calorie = fabbisogno, proteine 1,6 g/kg), perdita di peso (−15%, 2,0 g/kg),
+  massa (+10%, 1,8 g/kg); grassi al 28% delle calorie, carboidrati il resto. Profilo, altezza e anno di nascita stanno solo
+  nel database, mai nella repo.
+- **Peso:** è quello di GymLog (ultima riga con peso di `gym_measurements`); salvarlo da NextMeal scrive la riga di oggi
+  di GymLog. Se GymLog non è preparato, il peso va in `nm_settings.weight_kg`.
+- **Piano** (`js/engine/planner.js`, funzione pura): prossimi 3 pranzi o cene non registrati (oggi il pranzo si salta dopo le 16,
+  la cena dopo le 22). Per ogni pasto:
+  1. fonte proteica: categoria scelta con le frequenze settimanali (ultimi 7 giorni, pasti già pianificati compresi):
+     prima quelle sotto il minimo, mai oltre il massimo se c'è altro, mai la stessa del pasto prima; dentro la categoria
+     il cibo non mangiato da più tempo;
+  2. carboidrato e verdura a rotazione (diversi dal pasto prima); frutta se nella giornata non si è arrivati al minimo;
+  3. porzioni di proteina e carboidrato scelte per avvicinare calorie e proteine a quanto manca alla giornata, diviso tra
+     i pranzi/cene ancora da fare, tenendo da parte la quota di colazione (20%) e spuntino (10%) se non registrati.
+     Se ieri pranzo e cena erano registrati e si è andati oltre (o sotto) del 10%, oggi si corregge di metà della
+     differenza, al massimo il 10%.
+  Le scelte manuali («Proponi un altro», «Scegli dal catalogo», porzione, «Prova qualcosa di nuovo», «Cambia pasto»)
+  stanno solo nel telefono (`localStorage`, chiave `nextmeal.overrides`) e si cancellano da sole il giorno dopo o
+  quando il pasto viene registrato. «Prova qualcosa di nuovo» propone cibi della tabella generica non presenti nel catalogo.
+- **Frequenze settimanali** (Impostazioni → Frequenze, `nm_settings.freq` e `fruit`): predefinite pesce, carne bianca e
+  legumi 2–3, uova e formaggi 1–2, carne rossa e salumi al massimo 1 su 14 pranzi e cene; frutta 2–3 al giorno.
+- **Diario:** calendario (punto per pasto, colorato rispetto all'obiettivo), elenco delle giornate e vista settimanale
+  (`js/engine/stats.js`): fonti proteiche rispetto alle frequenze, pasti con verdura, frutta e calorie medie sui giorni
+  con pranzo e cena registrati.
+- **Backup** (Impostazioni → Backup, `js/backup.js`): JSON `{ app: 'nextmeal', format: 1, … data: { foods, templates, meals, settings } }`;
+  il ripristino chiama `nm_restore(payload)` in un'unica transazione, dopo una copia di sicurezza dei dati attuali.
+  Avviso in Oggi e nel Diario se l'ultimo backup ha più di 30 giorni (se non è mai stato fatto, dopo la prima settimana di pasti registrati). Incluso anche nel backup globale della home.
+- **Installazione (PWA):** `manifest.json` + `service-worker.js` (cache `nextmeal-app-*`, prima la rete; non tocca mai
+  Supabase né Open Food Facts). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file.
+- **Test:** `node --test apps/nextmeal/test/*.test.mjs` (tabella dei cibi, fabbisogno, piano, vista settimanale);
+  li esegue anche l'Action «NextMeal — test» a ogni pull request che tocca l'app.
+- `APP_VERSION` in `apps/nextmeal/js/config.js` va tenuta uguale alla versione di `nextmeal` in `assets/js/apps.js`.
 
 ## FilmShelf
 

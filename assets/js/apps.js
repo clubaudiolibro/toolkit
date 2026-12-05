@@ -85,6 +85,16 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
   },
   {
+    id: "nextmeal",
+    title: "NextMeal",
+    description: "Cosa mangiare al prossimo pasto: registri a porzioni, ti propone i prossimi 3 pasti per una dieta equilibrata.",
+    url: "./apps/nextmeal/index.html",
+    category: "benessere",
+    version: "1.0",
+    tags: ["Pasti", "Telefono", "Cloud"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 4.5v3.5a1.5 1.5 0 0 0 3 0V4.5M5 9.5V19.5M20.5 19.5V4.5c-1.6.9-2.5 3-2.5 5.5h2.5"/></svg>'
+  },
+  {
     id: "filmshelf",
     title: "FilmShelf",
     description: "I film che ho visto e la watchlist: ricerca su TMDB, voti, luoghi e statistiche.",
@@ -103,6 +113,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-05", app: "nextmeal", version: "1.0", text: "Prima versione: catalogo dei cibi (tabella di circa 200 cibi comuni, prodotti di marca da Open Food Facts con ricerca o codice a barre, cibi a mano), pasti tipo, registrazione dei pasti a porzioni (piccola, normale, abbondante) con olio automatico a pranzo e cena, piano dei prossimi 3 pasti secondo fabbisogno, obiettivo e frequenze settimanali, diario con vista settimanale, backup. Richiede supabase/nextmeal.sql." },
+  { date: "2026-12-05", app: "toolbox", version: "3.4", text: "Nuovo strumento NextMeal nella sezione Benessere; il backup globale include anche NextMeal." },
   { date: "2026-12-05", app: "gymlog", version: "1.10", text: "Barra in basso: tolta «Oggi» (l'app si apre sul Diario, che mostra gli avvisi di backup e peso) e aggiunta «Statistiche» dopo «Esercizi». In Statistiche gli interruttori Allenamenti e Attività scelgono cosa contare (almeno uno sempre acceso, scelta ricordata). L'allenamento si avvia dal menu ⋯ della sua scheda («Inizia l'allenamento»)." },
   { date: "2026-12-02", app: "guitar-trainer", version: "2.5", text: "Nuovo esercizio «Trova gradi» (Fretboard): ti dico un grado della scala e trovi tutte le sue posizioni sul manico muto, suonando (microfono) o toccando; tonalità, scala, shape o tutto il manico, gradi 1–7 (quelli che non esistono nella scala sono spenti), tempo totale ed errori salvati per ogni combinazione. In tutti gli esercizi i feedback non spostano più l'interfaccia: bordo verde/rosso con ✓/✗ in sovrapposizione e messaggi in uno spazio fisso." },
   { date: "2026-12-01", app: "guitar-trainer", version: "2.4", text: "Scale con metronomo: oltre a −5 e +5 ci sono i tasti −1 e +1 per regolare i BPM di un battito alla volta." },
