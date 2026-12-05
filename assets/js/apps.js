@@ -80,7 +80,7 @@ const APPS = [
     description: "Registro degli allenamenti in palestra: esercizi, gruppi, allenamenti e pesi sempre aggiornati.",
     url: "./apps/gymlog/index.html",
     category: "benessere",
-    version: "1.9",
+    version: "1.10",
     tags: ["Palestra", "Telefono", "Cloud"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
   },
@@ -103,6 +103,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-05", app: "gymlog", version: "1.10", text: "Barra in basso: tolta «Oggi» (l'app si apre sul Diario, che mostra gli avvisi di backup e peso) e aggiunta «Statistiche» dopo «Esercizi». In Statistiche gli interruttori Allenamenti e Attività scelgono cosa contare (almeno uno sempre acceso, scelta ricordata). L'allenamento si avvia dal menu ⋯ della sua scheda («Inizia l'allenamento»)." },
   { date: "2026-12-02", app: "guitar-trainer", version: "2.5", text: "Nuovo esercizio «Trova gradi» (Fretboard): ti dico un grado della scala e trovi tutte le sue posizioni sul manico muto, suonando (microfono) o toccando; tonalità, scala, shape o tutto il manico, gradi 1–7 (quelli che non esistono nella scala sono spenti), tempo totale ed errori salvati per ogni combinazione. In tutti gli esercizi i feedback non spostano più l'interfaccia: bordo verde/rosso con ✓/✗ in sovrapposizione e messaggi in uno spazio fisso." },
   { date: "2026-12-01", app: "guitar-trainer", version: "2.4", text: "Scale con metronomo: oltre a −5 e +5 ci sono i tasti −1 e +1 per regolare i BPM di un battito alla volta." },
   { date: "2026-12-01", app: "guitar-trainer", version: "2.3", text: "Progressi: la mappa dei punti deboli è separata per esercizio: con «Trova la nota» mostra solo le risposte di Trova la nota, con «Che nota è» solo quelle di Che nota è. Lo storico già registrato resta e viene diviso tra i due." },

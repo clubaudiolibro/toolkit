@@ -13,7 +13,6 @@ import * as trash from './js/views/trash.js';
 import * as workouts from './js/views/workouts.js';
 import * as workoutEdit from './js/views/workout-edit.js';
 import * as groupEdit from './js/views/group-edit.js';
-import * as today from './js/views/today.js';
 import * as run from './js/views/run.js';
 import * as diary from './js/views/diary.js';
 import * as activities from './js/views/activities.js';
@@ -25,17 +24,16 @@ import { initTimer } from './js/timer.js';
 import { initInstall } from './js/install.js';
 
 const TABS = [
-  { id: 'oggi', label: 'Oggi', icon: 'today' },
   { id: 'diario', label: 'Diario', icon: 'diary' },
   { id: 'allenamenti', label: 'Allenamenti', icon: 'workouts' },
   { id: 'esercizi', label: 'Esercizi', icon: 'dumbbell' },
+  { id: 'statistiche', label: 'Statistiche', icon: 'stats' },
   { id: 'altro', label: 'Altro', icon: 'more' },
 ];
 
 /** Rotte: [espressione, modulo, tab]. I gruppi catturati diventano params. */
 const ROUTES = [
-  [/^oggi$/, today, 'oggi'],
-  [/^esegui\/([0-9a-f-]{36})$/, run, 'oggi'],
+  [/^esegui\/([0-9a-f-]{36})$/, run, 'allenamenti'],
   [/^diario$/, diary, 'diario'],
   [/^allenamenti$/, workouts, 'allenamenti'],
   [/^allenamenti\/gruppi$/, workouts, 'allenamenti'],
@@ -44,11 +42,11 @@ const ROUTES = [
   [/^esercizi$/, exercises, 'esercizi'],
   [/^esercizi\/nuovo$/, exerciseEdit, 'esercizi'],
   [/^esercizi\/([0-9a-f-]{36})$/, exerciseEdit, 'esercizi'],
+  [/^statistiche$/, stats, 'statistiche'],
   [/^altro$/, more, 'altro'],
   [/^altro\/(muscoli|attrezzi)$/, lists, 'altro'],
   [/^altro\/cestino$/, trash, 'altro'],
   [/^altro\/attivita$/, activities, 'altro'],
-  [/^altro\/statistiche$/, stats, 'altro'],
   [/^altro\/(peso|misure)$/, measures, 'altro'],   // «misure» è il vecchio indirizzo
   [/^altro\/impostazioni$/, settings, 'altro'],
   [/^altro\/backup$/, backup, 'altro'],
@@ -106,7 +104,7 @@ function makeCtx(params, path) {
 
 async function route(force = false) {
   if (!ready) return;
-  const hash = location.hash || '#/oggi';
+  const hash = location.hash || '#/diario';
   if (!force && hash === currentHash) return;
 
   if (leaveGuard && currentHash && hash !== currentHash && leaveGuard()) {
@@ -128,7 +126,7 @@ async function route(force = false) {
     const m = path.match(re);
     if (m) { match = { mod, tab, params: m.slice(1) }; break; }
   }
-  if (!match) { location.replace('#/oggi'); return; }
+  if (!match) { location.replace('#/diario'); return; }
 
   currentHash = hash;
   leaveGuard = null;
