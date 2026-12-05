@@ -21,7 +21,7 @@ function summary(c) {
   ].join(', ');
 }
 
-/** Riquadro con la data dell'ultimo backup (usato anche in Oggi e in Altro). */
+/** Riquadro con la data dell'ultimo backup (usato anche nel Diario e in Altro). */
 export function backupBanner({ link = true } = {}) {
   const overdue = backupOverdue();
   const text = el('div', { class: 'row-main' },
@@ -105,7 +105,7 @@ export function render(ctx) {
       await restoreBackup(backup);
       toast('Dati ripristinati: ' + summary(backup.counts), 'ok');
       setBusy(false);
-      ctx.go('#/oggi');
+      ctx.go('#/diario');
       return;
     } catch (e) {
       console.error(e);

@@ -23,7 +23,7 @@ function parseValue(raw) {
 }
 
 /* ---------------------------------------------------------------------
-   Promemoria (usato anche in Oggi)
+   Promemoria (usato anche nel Diario)
    --------------------------------------------------------------------- */
 
 /** Riquadro «Peso da inserire» se manca da più di 15 giorni; altrimenti null. */

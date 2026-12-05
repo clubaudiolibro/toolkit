@@ -10,11 +10,11 @@ import { hold, release } from '../wakelock.js';
 
 export async function render(ctx) {
   const w = getWorkout(ctx.params[0]);
-  ctx.setBack('#/oggi');
+  ctx.setBack('#/allenamenti');
   if (!w || w.deleted_at) {
     ctx.setTitle('Allenamento');
     ctx.view.appendChild(el('div', { class: 'placeholder' }, el('strong', { text: 'Allenamento non trovato' }),
-      el('a', { class: 'btn', href: '#/oggi', text: 'Torna a Oggi' })));
+      el('a', { class: 'btn', href: '#/allenamenti', text: 'Torna agli allenamenti' })));
     return;
   }
   ctx.setTitle(w.name);
@@ -93,7 +93,7 @@ export async function render(ctx) {
       toast('«' + w.name + '» registrato nel diario', 'ok');
       const stars = await askStars({ title: 'Com\'è andata?', text: w.name + ' · ' + fmtDate(entry.day) + '. Puoi saltare e aggiungere le stelline dopo dal diario.' });
       if (stars) { try { await setDiaryStars(entry.id, stars); } catch (e) { /* avviso già mostrato */ } }
-      ctx.go('#/oggi');
+      ctx.go('#/diario');
     } catch (e) {
       // salvataggio non riuscito: le spunte vere restano quelle di prima
       checkboxes.forEach(c => c.set(checked.has(c.key)));

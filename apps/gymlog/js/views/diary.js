@@ -5,6 +5,9 @@
 import { el, icon, fmtDate, todayIso, confirmDialog, customSheet, toast } from '../ui.js';
 import { diarySorted, diaryByDay, lastWorkouts, isActivityEntry, activeWorkouts, activeActivities,
   addDiaryEntry, setDiaryStars, deleteDiaryEntry } from '../store.js';
+import { backupBanner } from './backup.js';
+import { backupOverdue } from '../backup.js';
+import { measureBanner } from './measures.js';
 import { starsText, starsInput, askStars, pickFromList } from '../components.js';
 
 const MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -25,6 +28,10 @@ export function render(ctx) {
   ctx.setActions(el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Aggiungi una voce a oggi',
     on: { click: () => daySheet(ctx, todayIso()) } }, icon('plus'), el('span', { text: 'Oggi' })));
   if (!month) { const n = new Date(); month = new Date(n.getFullYear(), n.getMonth(), 1); }
+
+  if (backupOverdue()) ctx.view.appendChild(backupBanner());
+  const mb = measureBanner();
+  if (mb) ctx.view.appendChild(mb);
 
   const mode = getMode();
   const mk = (key, label) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(mode === key), text: label,

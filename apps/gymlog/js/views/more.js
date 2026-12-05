@@ -1,4 +1,4 @@
-/** more.js — sezione "Altro": statistiche, backup, cestino, liste personali, impostazioni. */
+/** more.js — sezione "Altro": backup, cestino, liste personali, impostazioni. */
 import { el, icon } from '../ui.js';
 import { state, trashItems, activeActivities } from '../store.js';
 import { APP_VERSION } from '../config.js';
@@ -33,7 +33,6 @@ export function render(ctx) {
     el('ul', { class: 'list' },
       row({ href: '#/altro/cestino', ico: 'trash', title: 'Cestino', sub: nTrash ? (nTrash === 1 ? '1 elemento' : nTrash + ' elementi') : 'Vuoto' }),
       row({ href: '#/altro/backup', ico: 'backup', title: 'Backup', sub: backupStatusText() }),
-      row({ href: '#/altro/statistiche', ico: 'stats', title: 'Statistiche', sub: 'Mese, media settimanale, stelline' }),
       row({ href: '#/altro/peso', ico: 'scale', title: 'Peso corporeo', sub: measureSubtitle() }),
       row({ href: '#/altro/impostazioni', ico: 'settings', title: 'Impostazioni', sub: 'Installa sulla Home, timer' })),
     el('p', { class: 'about', text: 'GymLog v' + APP_VERSION }));

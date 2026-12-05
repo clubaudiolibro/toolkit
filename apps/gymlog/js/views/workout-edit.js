@@ -16,6 +16,7 @@ export async function render(ctx) {
   }
   ctx.setTitle(w.name);
   ctx.setActions(el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Azioni dell\'allenamento', on: { click: () => actionMenu(w.name, [
+    { label: 'Inizia l\'allenamento', icon: 'play', run: () => ctx.go('#/esegui/' + w.id) },
     { label: 'Rinomina', icon: 'edit', run: async () => {
       const name = await promptDialog({ title: 'Rinomina allenamento', value: w.name });
       if (!name || name === w.name) return;
