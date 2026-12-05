@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "NextMeal",
+  "short_name": "NextMeal",
+  "description": "Cosa mangiare al prossimo pasto: catalogo dei cibi, pasti registrati a porzioni e piano dei prossimi pasti.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./index.html#/oggi",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#eef1f4",
+  "background_color": "#eef1f4",
+  "categories": ["health", "food", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
