@@ -64,6 +64,9 @@ export function defaultSection() {
 
 let ready = null;      // Promise dell'avvio in corso o finito
 
+/** Carica (una volta) i dati della Libreria: usato anche da Obiettivi e Catalogo per tag e tablature. */
+export function ensureLibrary() { return boot(); }
+
 function boot() {
   if (!ready) ready = doBoot().catch((e) => { ready = null; throw e; });
   return ready;

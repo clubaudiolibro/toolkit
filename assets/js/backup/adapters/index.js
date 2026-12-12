@@ -19,5 +19,6 @@ import gymlog from './gymlog.js';
 import filmshelf from './filmshelf.js';
 import guitarTrainer from './guitar-trainer.js';
 import nextmeal from './nextmeal.js';
+import totalGuitar from './total-guitar.js';
 
-export const ADAPTERS = [audiolibri, citazioni, postcard, tabshelf, guitarTrainer, gymlog, nextmeal, filmshelf];
+export const ADAPTERS = [audiolibri, citazioni, postcard, tabshelf, guitarTrainer, totalGuitar, gymlog, nextmeal, filmshelf];

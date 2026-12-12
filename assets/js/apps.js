@@ -60,7 +60,7 @@ const APPS = [
     description: "Tutta la chitarra in un'app: libreria di tablature, esercizi interattivi e progressi. In arrivo la routine automatica.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.0",
+    version: "1.1",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
@@ -123,6 +123,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-12", app: "total-guitar", version: "1.1", text: "Fase 2 di 4: nuova scheda Obiettivi (macrobiettivi e sottobiettivi con peso, filtro di tag della Libreria, soglia e traguardi raggiunti, riapribili) e «Il mio catalogo» negli Esercizi (esercizi interattivi con impostazioni fisse e liberi con istruzioni, metronomo e misura a scelta). Segnalibro durante un esercizio per salvarne le impostazioni. Obiettivo «Improvvisare col sistema CAGED» proposto al primo avvio. Richiede supabase/total-guitar.sql." },
+  { date: "2026-12-12", app: "toolbox", version: "3.6", text: "Il backup globale include Total Guitar (obiettivi, catalogo, sessioni)." },
   { date: "2026-12-12", app: "total-guitar", version: "1.0", text: "Prima versione (fase 1 di 4): un'unica app con la Libreria di TabShelf e gli esercizi, i progressi e le impostazioni di Guitar Trainer, con gli stessi dati. TabShelf e Guitar Trainer restano disponibili finché Total Guitar non è completa." },
   { date: "2026-12-12", app: "tabshelf", version: "1.4", text: "Nessun cambiamento visibile: il collegamento a Supabase può essere condiviso con Total Guitar." },
   { date: "2026-12-12", app: "toolbox", version: "3.5", text: "Nuovo strumento Total Guitar nella sezione Chitarra." },

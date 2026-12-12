@@ -4,7 +4,8 @@
  * Total Guitar riunisce in un'unica app:
  *   - Esercizi, Progressi, Impostazioni: le schermate di Guitar Trainer (apps/guitar-trainer/js),
  *     con gli stessi indirizzi (#/, #/es/<esercizio>, #/progressi, #/impostazioni, #/microfono, #/database);
- *   - Libreria: le schermate di TabShelf (apps/tabshelf/js), vedi js/libreria.js.
+ *   - Libreria: le schermate di TabShelf (apps/tabshelf/js), vedi js/libreria.js;
+ *   - Obiettivi e catalogo degli esercizi (#/obiettivi, #/catalogo…): js/views, dati in js/data.js.
  * Il codice delle due app è usato così com'è: stessi dati, stesse funzioni.
  * Progetto completo e fasi successive (Oggi, Obiettivi): docs/TOTAL-GUITAR.md.
  */
@@ -12,7 +13,6 @@ import { el, icon } from '../guitar-trainer/js/ui.js';
 import * as store from '../guitar-trainer/js/store.js';
 import { setVolume, stopAll } from '../guitar-trainer/js/audio.js';
 import * as wakelock from '../guitar-trainer/js/wakelock.js';
-import * as home from '../guitar-trainer/js/views/home.js';
 import * as progressi from '../guitar-trainer/js/views/progressi.js';
 import * as impostazioni from '../guitar-trainer/js/views/impostazioni.js';
 import * as microfono from '../guitar-trainer/js/views/microfono.js';
@@ -27,6 +27,13 @@ import * as costruisci from '../guitar-trainer/js/views/costruisci.js';
 import * as gradi from '../guitar-trainer/js/views/gradi.js';
 import * as trovaGradi from '../guitar-trainer/js/views/trova-gradi.js';
 import * as libreria from './js/libreria.js';
+import * as eserciziHome from './js/views/esercizi-home.js';
+import * as catalogo from './js/views/catalogo.js';
+import * as esercizio from './js/views/esercizio.js';
+import * as obiettivi from './js/views/obiettivi.js';
+import * as obiettivo from './js/views/obiettivo.js';
+import * as sottobiettivo from './js/views/sottobiettivo.js';
+import * as setup from './js/views/setup.js';
 
 const TITLE = 'Total Guitar';
 
@@ -38,9 +45,18 @@ function libIcon() {
   return s;
 }
 
+/** Icona degli Obiettivi (bandierina). */
+const GOAL_ICON = '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>';
+function goalIcon() {
+  const s = icon('home');
+  s.innerHTML = GOAL_ICON;
+  return s;
+}
+
 const TABS = [
   { id: 'esercizi', href: '#/', label: 'Esercizi', icon: () => icon('home') },
   { id: 'libreria', href: '#/lib', label: 'Libreria', icon: libIcon },
+  { id: 'obiettivi', href: '#/obiettivi', label: 'Obiettivi', icon: goalIcon },
   { id: 'progressi', href: '#/progressi', label: 'Progressi', icon: () => icon('progress') },
   { id: 'impostazioni', href: '#/impostazioni', label: 'Impostazioni', icon: () => icon('settings') },
 ];
@@ -50,9 +66,19 @@ const EX_VIEWS = {
   intervalli, 'accordi-orecchio': accordiOrecchio, 'costruisci-accordo': costruisci, gradi,
 };
 
-/** Schermate degli esercizi (Guitar Trainer): [espressione, modulo, scheda attiva]. */
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
+/** Schermate degli esercizi (Guitar Trainer) e di Total Guitar: [espressione, modulo, scheda attiva]. */
 const ROUTES = [
-  [/^$/, () => home, 'esercizi'],
+  [/^$/, () => eserciziHome, 'esercizi'],
+  [/^catalogo$/, () => catalogo, 'esercizi'],
+  [new RegExp('^catalogo\\/(nuovo)(?:\\/([a-z-]+))?$'), () => esercizio, 'esercizi'],
+  [new RegExp('^catalogo\\/(' + UUID + ')$'), () => esercizio, 'esercizi'],
+  [/^obiettivi$/, () => obiettivi, 'obiettivi'],
+  [new RegExp('^obiettivi\\/(nuovo|' + UUID + ')$'), () => obiettivo, 'obiettivi'],
+  [new RegExp('^sotto\\/(nuovo)\\/(' + UUID + ')$'), () => sottobiettivo, 'obiettivi'],
+  [new RegExp('^sotto\\/(' + UUID + ')$'), () => sottobiettivo, 'obiettivi'],
+  [/^tg-database$/, () => setup, 'obiettivi'],
   [/^es\/([a-z-]+)$/, p => EX_VIEWS[p[0]], 'esercizi'],
   [/^progressi(?:\/([a-z-]+))?$/, () => progressi, 'progressi'],
   [/^impostazioni$/, () => impostazioni, 'impostazioni'],
@@ -101,6 +127,18 @@ function makeCtx(params) {
   };
 }
 
+/** Segnalibro in alto durante un esercizio interattivo: salva le impostazioni attuali nel catalogo. */
+const BOOKMARK = '<path d="M6 3h12v18l-6-4.5L6 21Z"/><path d="M12 7v6M9 10h6"/>';
+function paintTopActions(path) {
+  const box = $('top-actions');
+  box.textContent = '';
+  const m = path.match(/^es\/([a-z-]+)$/);
+  if (!m || !EX_VIEWS[m[1]]) return;
+  const ic = icon('home');
+  ic.innerHTML = BOOKMARK;
+  box.appendChild(el('a', { class: 'round-btn', href: '#/catalogo/nuovo/' + m[1], title: 'Salva queste impostazioni nel catalogo', 'aria-label': 'Salva queste impostazioni nel catalogo' }, ic));
+}
+
 /** Chiude la schermata attuale: pulizia, schermo acceso, suoni. */
 function leaveCurrent() {
   if (cleanup) { try { cleanup(); } catch (e) { /* niente */ } cleanup = null; }
@@ -121,6 +159,7 @@ async function route(force = false) {
     currentHash = hash;
     leaveCurrent();
     currentMod = libreria;
+    paintTopActions('');
     setActiveTab('libreria');
     document.body.classList.add('sec-lib');
     document.body.classList.remove('in-exercise');
@@ -148,6 +187,7 @@ async function route(force = false) {
   leaveCurrent();
   currentMod = match.mod;
   setActiveTab(match.tab);
+  paintTopActions(path);
   document.body.classList.remove('sec-lib');
   const ctx = makeCtx(match.params);
   ctx.setBack(null);
@@ -171,7 +211,7 @@ async function route(force = false) {
 }
 
 /** Le schermate che si aggiornano da sole quando arrivano dati da un altro dispositivo. */
-const LIVE = new Set([home, progressi, impostazioni]);
+const LIVE = new Set([eserciziHome, progressi, impostazioni]);
 
 function paintSync() {
   const s = store.sync;

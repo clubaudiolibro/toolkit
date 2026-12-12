@@ -2,7 +2,7 @@
 
 App unica per la chitarra dentro il toolkit. Unisce TabShelf (libreria di tablature), Guitar Trainer (esercizi interattivi) e un nuovo motore che a ogni sessione decide cosa esercitare e per quanto tempo.
 
-Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0.
+Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1.
 
 ---
 
@@ -61,6 +61,7 @@ I **tag** sono quelli di TabShelf (categorie e valori) e valgono anche per gli e
   - esercizi aggiunti a mano, oltre a quelli del filtro;
   - soglia di raggiungimento (di default 80%);
   - stato: attivo, raggiunto (con data) o riaperto.
+- **Un filtro senza tag inclusi non prende nulla** (al contrario di TabShelf, dove mostra tutto): così un sottobiettivo nuovo non contiene tutta la libreria.
 - **Progresso del sottobiettivo** = media del progresso dei suoi esercizi.
 - **Raggiungimento:** quando il progresso supera la soglia, l'app propone «Segnare come raggiunto?». Decidi tu. Una volta raggiunto, il sottobiettivo esce dalla rotazione. Un esercizio che appartiene anche a un altro sottobiettivo attivo continua a uscire per quello.
 
@@ -177,10 +178,9 @@ Indichi i minuti in più. Il motore rifà il calcolo escludendo gli esercizi gi�
 | Tabella | Contenuto |
 |---|---|
 | `totalguitar_obiettivi` | macrobiettivi: nome, descrizione, attivo, ordine |
-| `totalguitar_sottobiettivi` | obiettivo, nome, peso, filtro (jsonb), esercizi extra, soglia, stato, raggiunto_il, ordine |
-| `totalguitar_esercizi` | esercizi interattivi e liberi: titolo, variante, drill + preset (jsonb), istruzioni, tipo di misura, obiettivo (es. BPM), livelli, durata min/max, prerequisiti |
-| `totalguitar_esercizio_tag` | tag degli esercizi (stessi tag della Libreria) |
-| `totalguitar_impostazioni_tab` | solo se servono: durate personalizzate di una tablatura |
+| `totalguitar_sottobiettivi` | obiettivo, nome, peso, filtro (jsonb), aggiunti a mano (`extra` jsonb: esercizi o tab), soglia, stato, raggiunto_il, ordine |
+| `totalguitar_esercizi` | esercizi interattivi e liberi: titolo, variante, drill + preset (jsonb), istruzioni, tipo di misura, obiettivo (es. BPM), livelli, durata min/max, tag della Libreria (`tag_ids`), prerequisiti |
+| `totalguitar_tab_impostazioni` | solo se servono: durate personalizzate di una tablatura |
 | `totalguitar_sessioni` | inizio, fine, minuti previsti e minuti effettivi |
 | `totalguitar_esecuzioni` | sessione, esercizio o documento, sottobiettivo, minuti, valore, metriche (jsonb), saltato sì/no, collegamento alla riga del Trainer |
 

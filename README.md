@@ -93,18 +93,29 @@ In breve:
 Un'unica app per la chitarra (`apps/total-guitar/`) che riunisce TabShelf, Guitar Trainer e, nelle prossime fasi,
 la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR.md`](docs/TOTAL-GUITAR.md).
 
-- **Fase 1 (versione 1.0):** schede Esercizi, Libreria, Progressi, Impostazioni. Le schermate sono quelle di
-  Guitar Trainer (`apps/guitar-trainer/js`) e di TabShelf (`apps/tabshelf/js`), importate così come sono:
-  stessi dati, stesse tabelle Supabase, nessuno script SQL nuovo. TabShelf e Guitar Trainer restano in home
-  finché Total Guitar non è completa (fase 4), poi il loro codice si sposta qui.
-- **Indirizzi:** quelli di Guitar Trainer (`#/`, `#/es/<esercizio>`, `#/progressi`, `#/impostazioni`…) e quelli
-  di TabShelf (`#/visualizza`, `#/carica`, `#/da-classificare`, `#/libreria`, `#/tag`, `#/cestino`);
-  `#/lib` apre la Libreria (Visualizza da tablet, Elenco da PC), `#/libreria-impostazioni` le sue impostazioni.
-- **Accesso:** quello unico della home; la Libreria usa il client Supabase condiviso (`Toolbox.getClient()`).
+- **Schede:** Esercizi (interattivi + «Il mio catalogo»), Libreria, Obiettivi, Progressi, Impostazioni.
+  Esercizi interattivi, Progressi e Impostazioni sono le schermate di Guitar Trainer (`apps/guitar-trainer/js`),
+  la Libreria quelle di TabShelf (`apps/tabshelf/js`), importate così come sono: stessi dati e stesse tabelle.
+  TabShelf e Guitar Trainer restano in home finché Total Guitar non è completa (fase 4), poi il loro codice si sposta qui.
+- **Database:** `supabase/total-guitar.sql` (da eseguire una volta; tabelle `totalguitar_*` per obiettivi,
+  sottobiettivi, catalogo, durate delle tablature, sessioni ed esecuzioni). Senza, la scheda Obiettivi spiega come prepararlo.
+- **Obiettivi (fase 2):** macrobiettivo → sottobiettivi con peso 1–5, filtro di tag della Libreria (regole di TabShelf,
+  ma senza tag inclusi non prende nulla), esercizi aggiunti a mano, soglia di raggiungimento e stato (raggiunto/riaperto).
+  Al primo avvio si può creare l'obiettivo «Improvvisare col sistema CAGED» (`js/presets.js`).
+- **Catalogo:** esercizi *interattivi* (un drill di Guitar Trainer con impostazioni fisse: si avvia scrivendole come
+  «ultime impostazioni» del drill e aprendolo) e *liberi* (istruzioni, metronomo, misura BPM/voto/livelli). Durante un
+  drill il segnalibro in alto salva le impostazioni attuali come esercizio.
+- **Indirizzi:** quelli di Guitar Trainer (`#/`, `#/es/<esercizio>`, `#/progressi`, `#/impostazioni`…), quelli di TabShelf
+  (`#/visualizza`, `#/carica`, `#/da-classificare`, `#/libreria`, `#/tag`, `#/cestino`; `#/lib` apre la Libreria,
+  `#/libreria-impostazioni` le sue impostazioni) e quelli propri (`#/catalogo…`, `#/obiettivi…`, `#/sotto/…`, `#/tg-database`).
+- **Codice proprio:** `app.js` (navigazione), `js/libreria.js`, `js/data.js` (dati su Supabase), `js/match.js` e
+  `js/presets.js` (logica pura, con test in `test/`: `node apps/total-guitar/test/match.test.mjs`), `js/views/`.
+- **Accesso:** quello unico della home (`Toolbox.getClient()`); backup globale: `assets/js/backup/adapters/total-guitar.js`
+  (unisce, non cancella).
 - **Stili:** `trainer.css` e `libreria.css` sono **generati** da `tools/build-css.mjs` a partire dagli `styles.css`
   delle due app (le classi con lo stesso nome valgono solo nella loro sezione, grazie a `@scope`).
   **Dopo ogni modifica a `apps/guitar-trainer/styles.css` o `apps/tabshelf/styles.css` va rilanciato lo script**
-  (istruzioni in testa al file). Le regole proprie della cornice sono in `styles.css`.
+  (istruzioni in testa al file). Le regole proprie sono in `styles.css`.
 
 ## TabShelf
 
