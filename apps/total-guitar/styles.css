@@ -28,3 +28,110 @@ body.sec-lib #toast-host { bottom: calc(var(--nav-h) + 36px + var(--safe-b)); }
 
 /* Visualizzazione a schermo intero di una tablatura: niente barre della cornice sopra */
 body.viewer-open .tabs-bottom { display: none; }
+
+/* =====================================================================
+   Obiettivi e catalogo (fase 2)
+   ===================================================================== */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.top-actions:empty { display: none; }
+
+/* Passaggio tra esercizi interattivi e catalogo (link con l'aspetto di .tk-seg) */
+.tg-switch-nav { align-self: flex-start; }
+.tg-seg-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--tk-radius-pill);
+  color: var(--tk-muted); font: 700 .95rem/1 var(--tk-font); text-decoration: none;
+}
+.tg-seg-link[aria-current="page"] { background: var(--tk-surface); color: var(--tk-text); box-shadow: 0 1px 3px rgba(28,36,48,.18); }
+
+/* Intestazione di schermata */
+.tg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.tg-head-text { flex: 1 1 320px; }
+.tg-title { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.tg-sub { margin: 0; color: var(--tk-muted); font-size: .95rem; }
+.tg-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Elenchi a righe */
+.tg-list { display: flex; flex-direction: column; gap: 10px; }
+.tg-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.tg-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tg-row-text strong { font-size: 1.05rem; line-height: 1.3; }
+.tg-row-sub { color: var(--tk-muted); font-size: .9rem; }
+.tg-row-link { color: inherit; text-decoration: none; }
+.tg-row--sub { background: var(--tk-surface-2); padding: 10px 12px; }
+.tg-row-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.tg-meta-text { color: var(--tk-muted); font-size: .88rem; }
+@media (max-width: 640px) {
+  .tg-row { flex-wrap: wrap; }
+  .tg-row > .tk-icon-disc { display: none; }
+  .tg-row-actions { width: 100%; justify-content: flex-start; }
+}
+
+/* Obiettivi */
+.tg-goal h2 { margin: 0 0 4px; }
+.tg-goal.is-off { opacity: .75; }
+.tg-goal .tg-list { margin-bottom: 12px; }
+.tg-order { display: flex; flex-direction: column; gap: 2px; }
+.tg-order .tk-btn--icon { width: 36px; height: 32px; min-height: 32px; }
+.tg-up { transform: rotate(-90deg); }
+.tg-down { transform: rotate(90deg); }
+.tg-dots { display: inline-flex; gap: 4px; align-items: center; }
+.tg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tk-line-strong); }
+.tg-dot.is-on { background: var(--tk-accent-fill); }
+
+/* Moduli */
+.tg-form { display: flex; flex-direction: column; gap: 18px; }
+.tg-form-group { display: flex; flex-direction: column; gap: 18px; }
+.tg-field { display: flex; flex-direction: column; gap: 6px; }
+.tg-field .tk-input { width: 100%; }
+.tg-textarea { min-height: 96px; resize: vertical; font: inherit; line-height: 1.45; padding-top: 10px; }
+.tg-num { max-width: 140px; }
+.tg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+@media (max-width: 480px) { .tg-two { grid-template-columns: 1fr; } }
+.tg-preset { margin: 0; font-weight: 700; }
+.tg-field > .tk-btn { align-self: flex-start; }
+.tg-section { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--tk-line); }
+.tg-section h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+.tg-section > .tk-btn { align-self: flex-start; }
+.tg-summary { padding: 14px 16px; border-radius: var(--tk-radius); background: var(--tk-accent-softer, var(--tk-accent-soft)); }
+.tg-summary p { margin: 6px 0 0; }
+.tg-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.tg-actions--start { justify-content: flex-start; }
+.tg-push-left { margin-right: auto; }
+
+/* Caselle di spunta */
+.tg-checks { display: flex; flex-direction: column; gap: 6px; }
+.tg-check { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--tk-radius); background: var(--tk-surface-2); cursor: pointer; }
+.tg-check input { width: 22px; height: 22px; accent-color: var(--tk-accent-fill); flex: none; }
+.tg-check > span { display: flex; flex-direction: column; gap: 2px; }
+.tg-check input:disabled + span { opacity: .8; }
+
+/* Interruttore */
+.tg-switch { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 700; }
+.tg-switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tg-switch-track { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--tk-line-strong); flex: none; transition: background .15s; }
+.tg-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--tk-surface); transition: transform .15s; }
+.tg-switch-input:checked + .tg-switch-track { background: var(--tk-accent-fill); }
+.tg-switch-input:checked + .tg-switch-track::after { transform: translateX(20px); }
+.tg-switch-input:focus-visible + .tg-switch-track { outline: 3px solid var(--tk-accent-fill); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tg-switch-track, .tg-switch-track::after { transition: none; } }
+
+/* Filtro a tre stati: incluso (velatura) ed escluso (barrato) */
+.chips .tk-chip.tg-tri[data-state="exclude"] { background: var(--tk-danger-soft); color: var(--tk-danger); box-shadow: inset 0 0 0 2px var(--tk-danger); text-decoration: line-through; }
+
+/* Prerequisiti */
+.tg-pre-list { display: flex; flex-direction: column; gap: 8px; }
+.tg-pre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tg-pre select:first-child { flex: 1 1 240px; }
+.tg-pre select { width: auto; }
+.tg-pre-at { color: var(--tk-muted); }
+
+/* Finestra di conferma */
+.tg-dialog { border: 0; padding: 22px; max-width: min(92vw, 460px); color: var(--tk-text); box-shadow: var(--tk-shadow-lg); }
+.tg-dialog::backdrop { background: rgba(10, 14, 20, .45); }
+.tg-dialog h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.tg-dialog p { margin: 0 0 12px; color: var(--tk-muted); }
+
+/* Passi numerati */
+.tg-steps { display: flex; flex-direction: column; gap: 12px; padding-left: 22px; margin: 8px 0 18px; }
+.tg-steps li strong { display: block; }

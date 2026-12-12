@@ -12,7 +12,7 @@
  * cartella, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate le vecchie cache con prefisso
  * "totalguitar-app-".
  */
-const CACHE_VERSION = 'totalguitar-app-v1';
+const CACHE_VERSION = 'totalguitar-app-v2';
 const APP_CACHE_PREFIX = 'totalguitar-app-';
 
 const CORE = [
@@ -24,6 +24,18 @@ const CORE = [
   './trainer.css',
   './libreria.css',
   './js/libreria.js',
+  './js/config.js',
+  './js/data.js',
+  './js/match.js',
+  './js/presets.js',
+  './js/tg-ui.js',
+  './js/views/catalogo.js',
+  './js/views/esercizi-home.js',
+  './js/views/esercizio.js',
+  './js/views/obiettivi.js',
+  './js/views/obiettivo.js',
+  './js/views/setup.js',
+  './js/views/sottobiettivo.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
