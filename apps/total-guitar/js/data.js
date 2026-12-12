@@ -11,10 +11,14 @@ import { membersOf } from './match.js';
 import { CAGED_PROPOSTA } from './presets.js';
 import { ensureLibrary } from './libreria.js';
 import { activeTags, activeCategories, activeDocuments, docActiveTagIds, compareTags } from '../../tabshelf/js/store.js';
+import { docTitle } from '../../tabshelf/js/filter.js';
+import * as gtStore from '../../guitar-trainer/js/store.js';
+import { progressIndex, groupProgress } from './progress.js';
+import { buildCandidates } from './engine.js';
 
 export const data = {
   loaded: false, dbMissing: false, found: null,
-  obiettivi: [], sottobiettivi: [], esercizi: [], tabImpostazioni: [],
+  obiettivi: [], sottobiettivi: [], esercizi: [], tabImpostazioni: [], sessioni: [], esecuzioni: [],
 };
 
 let client = null;
@@ -60,10 +64,11 @@ async function doLoad() {
     return data;
   }
   data.dbMissing = false;
-  const [ob, so, es, ti] = await Promise.all([
+  const [ob, so, es, ti, se, ex] = await Promise.all([
     fetchAll(T.obiettivi), fetchAll(T.sottobiettivi), fetchAll(T.esercizi), fetchAll(T.tabImpostazioni, 'document_id'),
+    fetchAll(T.sessioni), fetchAll(T.esecuzioni, 'creata_il'),
   ]);
-  Object.assign(data, { obiettivi: ob, sottobiettivi: so, esercizi: es, tabImpostazioni: ti, loaded: true });
+  Object.assign(data, { obiettivi: ob, sottobiettivi: so, esercizi: es, tabImpostazioni: ti, sessioni: se, esecuzioni: ex, loaded: true });
   emit();
   return data;
 }
@@ -138,6 +143,42 @@ export function members(sotto) {
 export function sottobiettiviWith(esId) {
   return data.sottobiettivi.filter((s) => !s.deleted_at && members(s).esercizi.includes(esId));
 }
+
+/* ================================================================ PROGRESSI E ROUTINE */
+
+/** Progresso e ultima volta di ogni elemento, con i dati di adesso (vedi js/progress.js). */
+export function progressNow() {
+  return progressIndex({
+    esercizi: data.esercizi,
+    docs: new Map(activeDocuments().map((d) => [d.id, d])),
+    trainerSessions: gtStore.sessions(),
+    esecuzioni: data.esecuzioni,
+  });
+}
+
+/** Durata di una tablatura: quella personalizzata o quella di default. */
+export function durataTab(docId) {
+  const r = data.tabImpostazioni.find((x) => x.document_id === docId);
+  return r ? { min: r.durata_min, max: r.durata_max } : { min: DURATE.tablatura.min, max: DURATE.tablatura.max };
+}
+
+/** Candidati per la routine (js/engine.js). */
+export function candidatesNow(index = progressNow()) {
+  return buildCandidates({
+    obiettivi: data.obiettivi, sottobiettivi: data.sottobiettivi, esercizi: data.esercizi,
+    tabs: activeDocuments().map((d) => ({ id: d.id, title: docTitle(d), tagIds: docActiveTagIds(d.id) })),
+    tagCat: tagCatMap(), index, durataTab,
+  });
+}
+
+/** Progresso di un sottobiettivo (0…1, null se vuoto). */
+export function subgoalProgress(sotto, index = progressNow()) {
+  const m = members(sotto);
+  return groupProgress([...m.esercizi.map((id) => 'e:' + id), ...m.tabs.map((id) => 't:' + id)], index);
+}
+
+/** Documento della Libreria (o null). */
+export const documentById = (id) => activeDocuments().find((d) => d.id === id) || null;
 
 /* ================================================================ OBIETTIVO PROPOSTO */
 

@@ -5,7 +5,8 @@
  *   - Esercizi, Progressi, Impostazioni: le schermate di Guitar Trainer (apps/guitar-trainer/js),
  *     con gli stessi indirizzi (#/, #/es/<esercizio>, #/progressi, #/impostazioni, #/microfono, #/database);
  *   - Libreria: le schermate di TabShelf (apps/tabshelf/js), vedi js/libreria.js;
- *   - Obiettivi e catalogo degli esercizi (#/obiettivi, #/catalogo…): js/views, dati in js/data.js.
+ *   - Oggi e la sessione (#/oggi, #/sessione), Obiettivi e catalogo (#/obiettivi, #/catalogo…): js/views,
+ *     dati in js/data.js, motore della routine in js/engine.js e js/progress.js.
  * Il codice delle due app è usato così com'è: stessi dati, stesse funzioni.
  * Progetto completo e fasi successive (Oggi, Obiettivi): docs/TOTAL-GUITAR.md.
  */
@@ -34,6 +35,8 @@ import * as obiettivi from './js/views/obiettivi.js';
 import * as obiettivo from './js/views/obiettivo.js';
 import * as sottobiettivo from './js/views/sottobiettivo.js';
 import * as setup from './js/views/setup.js';
+import * as oggi from './js/views/oggi.js';
+import * as sessione from './js/views/sessione.js';
 
 const TITLE = 'Total Guitar';
 
@@ -53,8 +56,17 @@ function goalIcon() {
   return s;
 }
 
+/** Icona di Oggi (calendario con un segno). */
+const TODAY_ICON = '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>';
+function todayIcon() {
+  const s = icon('home');
+  s.innerHTML = TODAY_ICON;
+  return s;
+}
+
 const TABS = [
-  { id: 'esercizi', href: '#/', label: 'Esercizi', icon: () => icon('home') },
+  { id: 'oggi', href: '#/oggi', label: 'Oggi', icon: todayIcon },
+  { id: 'esercizi', href: '#/', label: 'Esercizi', icon: () => icon('neck') },
   { id: 'libreria', href: '#/lib', label: 'Libreria', icon: libIcon },
   { id: 'obiettivi', href: '#/obiettivi', label: 'Obiettivi', icon: goalIcon },
   { id: 'progressi', href: '#/progressi', label: 'Progressi', icon: () => icon('progress') },
@@ -70,6 +82,8 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 /** Schermate degli esercizi (Guitar Trainer) e di Total Guitar: [espressione, modulo, scheda attiva]. */
 const ROUTES = [
+  [/^oggi$/, () => oggi, 'oggi'],
+  [/^sessione$/, () => sessione, 'oggi'],
   [/^$/, () => eserciziHome, 'esercizi'],
   [/^catalogo$/, () => catalogo, 'esercizi'],
   [new RegExp('^catalogo\\/(nuovo)(?:\\/([a-z-]+))?$'), () => esercizio, 'esercizi'],
@@ -194,7 +208,8 @@ async function route(force = false) {
   ctx.setTitle(TITLE);
   const view = $('view');
   view.className = 'view view--' + match.tab + (path.startsWith('es/') ? ' view--es view--' + path.slice(3) : '');
-  document.body.classList.toggle('in-exercise', path.startsWith('es/'));   // durante un esercizio niente barra in basso: più spazio
+  // durante un esercizio o una sessione niente barra in basso: più spazio
+  document.body.classList.toggle('in-exercise', path.startsWith('es/') || path === 'sessione');
   const y = window.scrollY;
   view.textContent = '';
   try {
@@ -244,6 +259,7 @@ async function start() {
     else if (what === 'pull' && LIVE.has(currentMod)) route(true);
   });
   window.addEventListener('hashchange', () => { route(); paintSync(); });
+  if (!location.hash) location.replace('#/oggi');        // l'app si apre su Oggi
   route();
   store.syncNow(true);
 }

@@ -135,3 +135,82 @@ body.viewer-open .tabs-bottom { display: none; }
 /* Passi numerati */
 .tg-steps { display: flex; flex-direction: column; gap: 12px; padding-left: 22px; margin: 8px 0 18px; }
 .tg-steps li strong { display: block; }
+
+/* =====================================================================
+   Oggi e sessione (fase 3)
+   ===================================================================== */
+.tg-q { margin: 0 0 12px; font-size: 1.3rem; font-weight: 800; }
+.tg-minutes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tg-minutes .tg-num { width: 110px; }
+.tg-plan { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tg-plan-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
+.tg-plan-min { font: 800 1.25rem/1 var(--tk-font); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+@media (max-width: 640px) {
+  .tg-plan-item { flex-wrap: wrap; }
+  .tg-plan-item > .tk-icon-disc { display: none; }
+  .tg-plan-item .tg-row-actions { width: 100%; justify-content: flex-start; }
+}
+.tg-ready h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.tg-resume h2 { margin: 0 0 4px; }
+
+/* Barra del progresso (Obiettivi) */
+.tg-prog { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.tg-prog-track { position: relative; flex: 1; max-width: 320px; height: 8px; border-radius: 999px; background: var(--tk-line); }
+.tg-prog-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--tk-accent-fill); }
+.tg-prog-mark { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--tk-text); opacity: .55; }
+.tg-prog-num { font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+/* Sessione: testata con timer */
+.tg-focus { display: flex; flex-direction: column; gap: 14px; }
+.tg-focus-top { display: flex; align-items: center; gap: 14px; }
+.tg-focus-title { font-size: 1.3rem !important; }
+.tg-focus-timer { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.tg-clock-box { display: flex; flex-direction: column; }
+.tg-clock { font: 800 3.4rem/1 var(--tk-font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.tg-clock-label { color: var(--tk-muted); font-weight: 700; font-size: .95rem; }
+.tg-focus.is-over .tg-clock { color: var(--tk-accent-text); }
+.tg-focus-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg-focus-btns .tk-btn { min-height: 52px; padding: 0 20px; }
+.tg-steps-bar { display: flex; gap: 4px; }
+.tg-step { flex: 1; height: 6px; border-radius: 999px; background: var(--tk-line); }
+.tg-step.is-done { background: var(--tk-accent-fill); }
+.tg-step.is-skip { background: var(--tk-line-strong); }
+.tg-step.is-now { background: var(--tk-text); }
+.tg-focus-body { display: flex; flex-direction: column; gap: 14px; }
+
+/* Drill di Guitar Trainer dentro la sessione */
+.view.tg-embed { max-width: none; margin: 0; padding: 0; }
+.tg-embed .done-actions a.tk-btn, .tg-embed .mic-test-link { display: none; }
+
+/* Tablatura */
+.tg-tab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 720px) { .tg-tab { grid-template-columns: 1fr; } }
+.tg-tab-open { padding: 0; border: 0; background: var(--tk-surface-2); border-radius: var(--tk-radius); overflow: hidden; cursor: zoom-in; min-height: 160px; }
+.tg-tab-thumb { display: block; width: 100%; height: auto; }
+.tg-tab-info { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.tg-tab-info strong { font-size: 1.2rem; }
+.tg-notes { margin: 0; white-space: pre-wrap; }
+
+/* Esercizio libero */
+.tg-instr { margin: 0 0 16px; font-size: 1.15rem; line-height: 1.55; white-space: pre-wrap; }
+.tg-metro { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 14px; border-top: 1px solid var(--tk-line); }
+.tg-metro-read { display: flex; align-items: baseline; gap: 8px; }
+.tg-bpm { font: 800 2.4rem/1 var(--tk-font); font-variant-numeric: tabular-nums; }
+.tg-beat { width: 14px; height: 14px; border-radius: 50%; background: var(--tk-line); align-self: center; }
+.tg-beat.is-on { animation: tg-beat .18s ease-out; }
+@keyframes tg-beat { from { background: var(--tk-accent-fill); transform: scale(1.4); } to { background: var(--tk-line); transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tg-beat.is-on { animation: none; background: var(--tk-accent-fill); } }
+.tg-metro-steps { display: flex; gap: 6px; }
+.tg-metro-steps .tk-btn { min-width: 56px; }
+
+/* Domanda di fine esercizio e riepilogo */
+.tg-result { display: flex; flex-direction: column; gap: 14px; }
+.tg-result h2 { margin: 0; }
+.tg-result .tg-num { max-width: 160px; font-size: 1.3rem; }
+.tg-end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tg-end h2 { margin: 6px 0 0; font-size: 1.6rem; }
+.tg-summary-list { list-style: none; padding: 0; margin: 12px 0 0; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.tg-summary-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
+.tg-summary-list li > span:nth-child(2) { flex: 1; font-weight: 700; }
+.tg-summary-list li.is-done .ico { color: var(--tk-ok); }
+.tg-summary-list li.is-skipped { opacity: .7; }

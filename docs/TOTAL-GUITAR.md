@@ -2,7 +2,7 @@
 
 App unica per la chitarra dentro il toolkit. Unisce TabShelf (libreria di tablature), Guitar Trainer (esercizi interattivi) e un nuovo motore che a ogni sessione decide cosa esercitare e per quanto tempo.
 
-Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1.
+Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2.
 
 ---
 
@@ -114,10 +114,12 @@ Conta come «ultima volta» anche un drill fatto fuori dalla sessione.
 ### Come riempie i minuti
 
 1. Ordina i candidati per punteggio.
-2. Prende il primo e gli assegna la sua durata minima.
+2. Prende il primo e gli assegna la sua durata media (a metà tra minima e massima): meglio pochi esercizi fatti bene che tanti spezzoni.
 3. Per varietà, gli altri esercizi dello stesso sottobiettivo vedono il punteggio moltiplicato per 0,6. Poi ripete il passo 2 finché ci sono minuti.
-4. I minuti avanzati vanno agli esercizi scelti in proporzione al punteggio, senza superare la durata massima di ciascuno.
-5. Se il tempo è meno della durata minima del primo esercizio, gli dà tutto il tempo (minimo 3 minuti).
+4. Quando non entra più nessun esercizio alla durata media, riempie gli ultimi minuti con esercizi alla durata minima.
+5. I minuti avanzati vanno agli esercizi scelti in proporzione al punteggio, senza superare la durata massima di ciascuno.
+6. Se il tempo è meno della durata minima del primo esercizio, gli dà tutto il tempo.
+7. Ordine nella sessione: prima gli esercizi interattivi (tecnica), poi le tablature, poi gli esercizi liberi (applicazione).
 
 **Durate di default** (modificabili per ogni esercizio):
 

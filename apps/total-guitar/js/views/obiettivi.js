@@ -1,7 +1,7 @@
 /**
  * obiettivi.js — scheda Obiettivi: macrobiettivi con i loro sottobiettivi, e i traguardi raggiunti.
  */
-import { obiettivi, sottobiettiviOf, members, loadLibrary, createCagedProposal, save, reorder, data } from '../data.js';
+import { obiettivi, sottobiettiviOf, members, loadLibrary, createCagedProposal, save, reorder, data, progressNow, subgoalProgress } from '../data.js';
 import { el, icon, ready, attempt, pageHead, pesoDots, confirmBox } from '../tg-ui.js';
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -30,6 +30,7 @@ export async function render(ctx) {
       el('div', { class: 'tg-actions tg-actions--start' }, btn)));
   }
 
+  const index = progressNow();
   const reached = [];
   for (const ob of list) {
     const subs = sottobiettiviOf(ob.id);
@@ -41,7 +42,7 @@ export async function render(ctx) {
         ob.attivo ? null : el('span', { class: 'tk-badge tk-badge--neutral', text: 'In pausa: non entra nella routine' })),
       el('a', { class: 'tk-btn tk-btn--sm', href: '#/obiettivi/' + ob.id, text: 'Modifica' })));
     const box = el('div', { class: 'tg-list' });
-    active.forEach((s, i) => box.appendChild(subRow(ctx, s, i, active)));
+    active.forEach((s, i) => box.appendChild(subRow(ctx, s, i, active, subgoalProgress(s, index))));
     if (!active.length) box.appendChild(el('p', { class: 'tg-sub', text: subs.length ? 'Tutti i sottobiettivi sono raggiunti.' : 'Nessun sottobiettivo: aggiungine uno.' }));
     card.appendChild(box);
     card.appendChild(el('div', { class: 'tg-actions tg-actions--start' },
@@ -68,7 +69,7 @@ export async function render(ctx) {
   if (data.dbMissing === false && list.length) view.appendChild(el('p', { class: 'sync-line', text: 'Il peso (pallini) decide quanto spesso un sottobiettivo entra nella routine.' }));
 }
 
-function subRow(ctx, s, i, all) {
+function subRow(ctx, s, i, all, prog) {
   const m = members(s);
   const counts = [
     m.esercizi.length ? `${m.esercizi.length} ${m.esercizi.length === 1 ? 'esercizio' : 'esercizi'}` : null,
@@ -86,6 +87,16 @@ function subRow(ctx, s, i, all) {
       el('button', { type: 'button', class: 'tk-btn tk-btn--icon tk-btn--sm', 'aria-label': 'Sposta giù', disabled: i === all.length - 1 ? true : null, on: { click: () => move(1) } }, icon('next', 'ico tg-down'))),
     el('a', { class: 'tg-row-text tg-row-link', href: '#/sotto/' + s.id },
       el('strong', { text: s.nome }),
-      el('span', { class: 'tg-meta' }, pesoDots(s.peso), el('span', { class: 'tg-meta-text', text: counts }))),
+      el('span', { class: 'tg-meta' }, pesoDots(s.peso), el('span', { class: 'tg-meta-text', text: counts }),
+        prog != null && prog * 100 >= s.soglia ? el('span', { class: 'tk-badge tk-badge--fill', text: 'Soglia superata' }) : null),
+      prog != null ? progressBar(prog, s.soglia) : null),
     icon('next', 'ico chevron'));
+}
+
+/** Barra del progresso con il segno della soglia. */
+function progressBar(p, soglia) {
+  const pct = Math.round(p * 100);
+  return el('span', { class: 'tg-prog', title: `Progresso ${pct}% (soglia ${soglia}%)` },
+    el('span', { class: 'tg-prog-track' }, el('span', { class: 'tg-prog-fill', style: `width:${pct}%` }), el('span', { class: 'tg-prog-mark', style: `left:${soglia}%` })),
+    el('span', { class: 'tg-prog-num', text: pct + '%' }));
 }

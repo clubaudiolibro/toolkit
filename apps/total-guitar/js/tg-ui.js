@@ -102,7 +102,9 @@ export function confirmBox({ title, text, ok = 'Conferma', danger = false }) {
   return new Promise((resolve) => {
     const dlg = el('dialog', { class: 'tg-dialog tk-card' },
       el('h2', { text: title }), text ? el('p', { text }) : null);
-    const close = (v) => { dlg.close(); dlg.remove(); resolve(v); };
+    const close = (v) => { window.removeEventListener('hashchange', onNav); if (dlg.open) dlg.close(); dlg.remove(); resolve(v); };
+    const onNav = () => close(false);              // cambiando schermata la domanda sparisce
+    window.addEventListener('hashchange', onNav);
     dlg.appendChild(el('div', { class: 'tg-actions' },
       el('button', { type: 'button', class: 'tk-btn', text: 'Annulla', on: { click: () => close(false) } }),
       el('button', { type: 'button', class: 'tk-btn ' + (danger ? 'tk-btn--danger' : 'tk-btn--primary'), text: ok, on: { click: () => close(true) } })));
