@@ -3,43 +3,26 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "total-guitar" in assets/js/apps.js. */
-export const APP_VERSION = '1.2';
+export const APP_VERSION = '1.3';
 
 /** Versione del database (vedi supabase/total-guitar.sql, funzione totalguitar_schema_version). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
-/** Tabelle Supabase di Total Guitar. */
+/** Tabelle Supabase di Total Guitar (struttura Path → Esercizi → Task). */
 export const T = {
-  obiettivi: 'totalguitar_obiettivi',
-  sottobiettivi: 'totalguitar_sottobiettivi',
+  path: 'totalguitar_path',
   esercizi: 'totalguitar_esercizi',
-  tabImpostazioni: 'totalguitar_tab_impostazioni',
+  pathEsercizi: 'totalguitar_path_esercizi',
+  task: 'totalguitar_task',
   sessioni: 'totalguitar_sessioni',
   esecuzioni: 'totalguitar_esecuzioni',
 };
 
-/** Durate di default (minuti) per variante; ogni esercizio può cambiarle. */
-export const DURATE = {
-  interattivo: { min: 3, max: 10 },
-  tablatura: { min: 5, max: 15 },
-  libero: { min: 5, max: 15 },
-};
+/** Durata di default di un esercizio nuovo (minuti). */
+export const DURATA = { min: 5, max: 15 };
 
-export const VARIANTI = {
-  interattivo: 'Interattivo',
-  libero: 'Libero',
-  tablatura: 'Tablatura',
-};
+/** Priorità di default (1–5): quanto spesso un esercizio esce nella routine. */
+export const PRIORITA_DEFAULT = 3;
 
-/** Come si misura un esercizio libero (gli interattivi si misurano da soli: 'auto'). */
-export const MISURE = {
-  auto: 'Automatica',
-  bpm: 'BPM',
-  voto: 'Voto da 1 a 5',
-  livelli: 'Livelli',
-};
-
-/** Soglia di raggiungimento di un sottobiettivo (percentuale di progresso). */
-export const SOGLIA_DEFAULT = 80;
-/** BPM obiettivo di default per gli esercizi a metronomo. */
+/** BPM obiettivo di default per «Scale con metronomo». */
 export const BPM_OBIETTIVO_DEFAULT = 100;

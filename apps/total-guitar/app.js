@@ -5,7 +5,7 @@
  *   - Esercizi, Progressi, Impostazioni: le schermate di Guitar Trainer (apps/guitar-trainer/js),
  *     con gli stessi indirizzi (#/, #/es/<esercizio>, #/progressi, #/impostazioni, #/microfono, #/database);
  *   - Libreria: le schermate di TabShelf (apps/tabshelf/js), vedi js/libreria.js;
- *   - Oggi e la sessione (#/oggi, #/sessione), Obiettivi e catalogo (#/obiettivi, #/catalogo…): js/views,
+ *   - Oggi e la sessione (#/oggi, #/sessione), Percorsi (#/percorsi, #/path/…, #/ex/…), I miei esercizi (#/catalogo): js/views,
  *     dati in js/data.js, motore della routine in js/engine.js e js/progress.js.
  * Il codice delle due app è usato così com'è: stessi dati, stesse funzioni.
  * Progetto completo e fasi successive (Oggi, Obiettivi): docs/TOTAL-GUITAR.md.
@@ -31,9 +31,9 @@ import * as libreria from './js/libreria.js';
 import * as eserciziHome from './js/views/esercizi-home.js';
 import * as catalogo from './js/views/catalogo.js';
 import * as esercizio from './js/views/esercizio.js';
-import * as obiettivi from './js/views/obiettivi.js';
-import * as obiettivo from './js/views/obiettivo.js';
-import * as sottobiettivo from './js/views/sottobiettivo.js';
+import * as percorsi from './js/views/percorsi.js';
+import * as pathView from './js/views/path.js';
+import * as testo from './js/views/testo.js';
 import * as setup from './js/views/setup.js';
 import * as oggi from './js/views/oggi.js';
 import * as sessione from './js/views/sessione.js';
@@ -48,8 +48,8 @@ function libIcon() {
   return s;
 }
 
-/** Icona degli Obiettivi (bandierina). */
-const GOAL_ICON = '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>';
+/** Icona dei Percorsi (sentiero tra due punti). */
+const GOAL_ICON = '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5.5"/>';
 function goalIcon() {
   const s = icon('home');
   s.innerHTML = GOAL_ICON;
@@ -68,7 +68,7 @@ const TABS = [
   { id: 'oggi', href: '#/oggi', label: 'Oggi', icon: todayIcon },
   { id: 'esercizi', href: '#/', label: 'Esercizi', icon: () => icon('neck') },
   { id: 'libreria', href: '#/lib', label: 'Libreria', icon: libIcon },
-  { id: 'obiettivi', href: '#/obiettivi', label: 'Obiettivi', icon: goalIcon },
+  { id: 'percorsi', href: '#/percorsi', label: 'Percorsi', icon: goalIcon },
   { id: 'progressi', href: '#/progressi', label: 'Progressi', icon: () => icon('progress') },
   { id: 'impostazioni', href: '#/impostazioni', label: 'Impostazioni', icon: () => icon('settings') },
 ];
@@ -86,13 +86,12 @@ const ROUTES = [
   [/^sessione$/, () => sessione, 'oggi'],
   [/^$/, () => eserciziHome, 'esercizi'],
   [/^catalogo$/, () => catalogo, 'esercizi'],
-  [new RegExp('^catalogo\\/(nuovo)(?:\\/([a-z-]+))?$'), () => esercizio, 'esercizi'],
-  [new RegExp('^catalogo\\/(' + UUID + ')$'), () => esercizio, 'esercizi'],
-  [/^obiettivi$/, () => obiettivi, 'obiettivi'],
-  [new RegExp('^obiettivi\\/(nuovo|' + UUID + ')$'), () => obiettivo, 'obiettivi'],
-  [new RegExp('^sotto\\/(nuovo)\\/(' + UUID + ')$'), () => sottobiettivo, 'obiettivi'],
-  [new RegExp('^sotto\\/(' + UUID + ')$'), () => sottobiettivo, 'obiettivi'],
-  [/^tg-database$/, () => setup, 'obiettivi'],
+  [/^percorsi$/, () => percorsi, 'percorsi'],
+  [/^percorsi\/testo$/, () => testo, 'percorsi'],
+  [new RegExp('^path\\/(nuovo|' + UUID + ')$'), () => pathView, 'percorsi'],
+  [new RegExp('^ex\\/(nuovo)(?:\\/([a-z-]+|p-' + UUID + '))?$'), () => esercizio, 'percorsi'],
+  [new RegExp('^ex\\/(' + UUID + ')$'), () => esercizio, 'percorsi'],
+  [/^tg-database$/, () => setup, 'percorsi'],
   [/^es\/([a-z-]+)$/, p => EX_VIEWS[p[0]], 'esercizi'],
   [/^progressi(?:\/([a-z-]+))?$/, () => progressi, 'progressi'],
   [/^impostazioni$/, () => impostazioni, 'impostazioni'],
@@ -141,7 +140,7 @@ function makeCtx(params) {
   };
 }
 
-/** Segnalibro in alto durante un esercizio interattivo: salva le impostazioni attuali nel catalogo. */
+/** Segnalibro in alto durante un esercizio interattivo: crea un esercizio collegato con le impostazioni attuali. */
 const BOOKMARK = '<path d="M6 3h12v18l-6-4.5L6 21Z"/><path d="M12 7v6M9 10h6"/>';
 function paintTopActions(path) {
   const box = $('top-actions');
@@ -150,7 +149,7 @@ function paintTopActions(path) {
   if (!m || !EX_VIEWS[m[1]]) return;
   const ic = icon('home');
   ic.innerHTML = BOOKMARK;
-  box.appendChild(el('a', { class: 'round-btn', href: '#/catalogo/nuovo/' + m[1], title: 'Salva queste impostazioni nel catalogo', 'aria-label': 'Salva queste impostazioni nel catalogo' }, ic));
+  box.appendChild(el('a', { class: 'round-btn', href: '#/ex/nuovo/' + m[1], title: 'Salva come esercizio dei tuoi percorsi', 'aria-label': 'Salva come esercizio dei tuoi percorsi' }, ic));
 }
 
 /** Chiude la schermata attuale: pulizia, schermo acceso, suoni. */

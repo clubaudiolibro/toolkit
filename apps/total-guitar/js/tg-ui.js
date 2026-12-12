@@ -47,7 +47,7 @@ export async function ready(ctx) {
   if (data.dbMissing) {
     view.appendChild(el('div', { class: 'tk-card block' },
       el('h2', { text: 'Database da preparare' }),
-      el('p', { text: 'Obiettivi e catalogo degli esercizi hanno bisogno di nuove tabelle su Supabase. Si prepara una volta sola, dal PC.' }),
+      el('p', { text: 'Percorsi, esercizi e task hanno bisogno delle tabelle di Total Guitar su Supabase (versione 2). Si prepara una volta sola, dal PC.' }),
       el('a', { class: 'tk-btn tk-btn--primary', href: '#/tg-database', text: 'Come prepararlo' })));
     return false;
   }
@@ -121,9 +121,9 @@ export function pageHead(title, sub, ...actions) {
     actions.length ? el('div', { class: 'tg-head-actions' }, ...actions) : null);
 }
 
-/** Scheda Esercizi: interattivi (Guitar Trainer) o catalogo. */
+/** Scheda Esercizi: interattivi (Guitar Trainer) o tutti i miei esercizi. */
 export function exerciseSwitch(current) {
   return el('nav', { class: 'tk-seg tg-switch-nav', 'aria-label': 'Esercizi' },
     el('a', { href: '#/', class: 'tg-seg-link', 'aria-current': current === 'drill' ? 'page' : null, text: 'Esercizi interattivi' }),
-    el('a', { href: '#/catalogo', class: 'tg-seg-link', 'aria-current': current === 'catalogo' ? 'page' : null, text: 'Il mio catalogo' }));
+    el('a', { href: '#/catalogo', class: 'tg-seg-link', 'aria-current': current === 'catalogo' ? 'page' : null, text: 'I miei esercizi' }));
 }

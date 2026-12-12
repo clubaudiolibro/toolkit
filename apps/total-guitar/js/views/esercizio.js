@@ -1,21 +1,25 @@
 /**
- * esercizio.js — crea o modifica un esercizio del catalogo.
- *   #/catalogo/nuovo            nuovo esercizio
- *   #/catalogo/nuovo/<drill>    nuovo esercizio interattivo con le impostazioni attuali di quel drill
- *   #/catalogo/<id>             modifica
+ * esercizio.js — scheda di un esercizio: titolo, Path, collegamenti, task, routine, progresso, note, stato.
+ *   #/ex/<id>               modifica
+ *   #/ex/nuovo              nuovo
+ *   #/ex/nuovo/<drill>      nuovo, collegato a un esercizio del tool con le sue impostazioni attuali
+ *   #/ex/nuovo/p-<pathId>   nuovo, già dentro quel Path
+ * Le modifiche (anche ai task) si salvano tutte insieme con «Salva».
  */
 import * as gtStore from '../../../guitar-trainer/js/store.js';
-import { chips, seg, ctl } from '../../../guitar-trainer/js/ui.js';
-import { DURATE, MISURE, BPM_OBIETTIVO_DEFAULT } from '../config.js';
-import { data, esercizi, esercizio, obiettivi, sottobiettiviOf, members, save, trash, loadLibrary, tagGroups } from '../data.js';
+import { seg, ctl } from '../../../guitar-trainer/js/ui.js';
+import { BPM_OBIETTIVO_DEFAULT } from '../config.js';
+import { esercizio, paths, pathsOf, tasksOf, save, trash, setPaths, removeTask, newExercise, loadLibrary, libraryTabs, documentById, progressNow } from '../data.js';
+import { hasAutoProgress } from '../progress.js';
 import { DRILLS, describePreset, drillTitle } from '../presets.js';
+import { docTitle } from '../../../tabshelf/js/filter.js';
 import { el, icon, toast, ready, attempt, field, textInput, textArea, numberInput, select, toggle, confirmBox } from '../tg-ui.js';
+import { svgIcon, hostOf, pctText } from './sessione-ui.js';
 
-const PCTS = [50, 60, 70, 80, 90, 100];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export async function render(ctx) {
   const view = ctx.view;
-  ctx.setBack('#/catalogo');
   const [first, second] = ctx.params;
   const isNew = first === 'nuovo';
   ctx.setTitle(isNew ? 'Nuovo esercizio' : 'Esercizio');
@@ -24,184 +28,222 @@ export async function render(ctx) {
 
   const orig = isNew ? null : esercizio(first);
   if (!isNew && !orig) {
-    view.appendChild(el('div', { class: 'tk-card block empty' }, el('strong', { text: 'Esercizio non trovato' }),
-      el('a', { class: 'tk-btn', href: '#/catalogo', text: 'Torna al catalogo' })));
+    view.appendChild(el('div', { class: 'tk-card block empty' }, el('strong', { text: 'Esercizio non trovato' }), el('a', { class: 'tk-btn', href: '#/percorsi', text: 'Torna ai percorsi' })));
     return;
   }
-
   const fromDrill = isNew && second && DRILLS.some((d) => d.id === second) ? second : null;
-  const e = orig ? structuredClone(orig) : {
-    titolo: fromDrill ? drillTitle(fromDrill) : '',
-    variante: 'interattivo',
-    drill: fromDrill || DRILLS[0].id,
-    preset: fromDrill ? { ...(gtStore.getStato('ultimo:' + fromDrill) || {}) } : {},
-    istruzioni: '', misura: 'auto', obiettivo_bpm: null, livelli: null,
-    durata_min: DURATE.interattivo.min, durata_max: DURATE.interattivo.max,
-    tag_ids: [], prerequisiti: [],
-  };
+  const fromPath = isNew && second && second.startsWith('p-') && UUID_RE.test(second.slice(2)) ? second.slice(2) : null;
+  const back = fromPath ? '#/path/' + fromPath : orig && pathsOf(orig.id).length === 1 ? '#/path/' + pathsOf(orig.id)[0].id : '#/percorsi';
+  ctx.setBack(back);
+
+  const e = orig ? structuredClone(orig) : newExercise();
+  e.collegamenti = Array.isArray(e.collegamenti) ? e.collegamenti : [];
   if (fromDrill) {
-    const d = describePreset(fromDrill, e.preset);
-    if (d) e.titolo = `${drillTitle(fromDrill)} · ${d}`.slice(0, 160);
+    const preset = { ...(gtStore.getStato('ultimo:' + fromDrill) || {}) };
+    e.collegamenti.push({ tipo: 'drill', drill: fromDrill, preset, obiettivo_bpm: fromDrill === 'scale' ? BPM_OBIETTIVO_DEFAULT : undefined });
+    const d = describePreset(fromDrill, preset);
+    e.titolo = (drillTitle(fromDrill) + (d ? ' · ' + d : '')).slice(0, 160);
   }
-  // sottobiettivi in cui l'esercizio è aggiunto a mano (si possono cambiare da qui)
-  const allSubs = obiettivi().flatMap((o) => sottobiettiviOf(o.id).map((s) => ({ ...s, obNome: o.nome })));
-  const inExtra = new Set(allSubs.filter((s) => (s.extra || []).some((x) => x.tipo === 'esercizio' && x.id === e.id)).map((s) => s.id));
-  const viaTags = new Set(orig ? allSubs.filter((s) => !inExtra.has(s.id) && members(s).esercizi.includes(e.id)).map((s) => s.id) : []);
+  const selPaths = new Set(orig ? pathsOf(orig.id).map((p) => p.id) : fromPath ? [fromPath] : []);
+  const tasks = (orig ? tasksOf(orig.id) : []).map((t) => ({ ...t }));
+  const removedTasks = [];
 
   const form = el('form', { class: 'tk-card block tg-form', novalidate: true });
   view.appendChild(form);
 
-  /* ---------- titolo e variante ---------- */
-  const title = textInput(e.titolo, { maxlength: 160, placeholder: 'Es. Pentatonica minore di A · E shape', required: true });
+  /* ---------- titolo ---------- */
+  const title = textInput(e.titolo, { maxlength: 160, placeholder: 'Es. Studio delle forme CAGED' });
   title.addEventListener('input', () => { e.titolo = title.value; });
   form.appendChild(field('Titolo', title));
-  form.appendChild(ctl('Tipo', seg('Tipo', [['interattivo', 'Interattivo'], ['libero', 'Libero']], e.variante, (v) => {
-    e.variante = v;
-    e.preset = v === 'libero' ? { metronomo: false } : {};
-    if (v === 'interattivo') e.misura = 'auto'; else if (e.misura === 'auto') e.misura = 'voto';
-    const d = DURATE[v]; e.durata_min = d.min; e.durata_max = d.max; minIn.value = d.min; maxIn.value = d.max;
-    paintVariant();
-  }), 'Interattivo: un esercizio della scheda «Esercizi interattivi» con impostazioni fisse. Libero: istruzioni scritte, con timer e metronomo.'));
 
-  const variantBox = el('div', { class: 'tg-form-group' });
-  form.appendChild(variantBox);
-
-  function paintVariant() {
-    variantBox.textContent = '';
-    if (e.variante === 'interattivo') paintInteractive(); else paintFree();
-  }
-
-  function paintInteractive() {
-    const drillSel = select(DRILLS.map((d) => [d.id, d.title]), e.drill);
-    const desc = el('p', { class: 'tg-preset' });
-    const paintDesc = () => {
-      const d = describePreset(e.drill, e.preset);
-      desc.textContent = Object.keys(e.preset || {}).length ? 'Impostazioni: ' + (d || 'salvate') : 'Impostazioni: quelle con cui apri l\'esercizio (nessuna scelta salvata).';
-    };
-    drillSel.addEventListener('change', () => { e.drill = drillSel.value; e.preset = {}; paintDesc(); paintBpm(); });
-    variantBox.appendChild(field('Esercizio', drillSel));
-    const useLast = el('button', { type: 'button', class: 'tk-btn tk-btn--sm tk-btn--tint', on: { click: () => {
-      e.preset = { ...(gtStore.getStato('ultimo:' + e.drill) || {}) };
-      paintDesc();
-      toast(Object.keys(e.preset).length ? 'Impostazioni copiate' : 'Questo esercizio non ha ancora impostazioni salvate: aprilo una volta.');
-    } } }, icon('repeat'), el('span', { text: 'Usa le ultime impostazioni dell\'esercizio' }));
-    variantBox.appendChild(el('div', { class: 'tg-field' }, desc, useLast,
-      el('p', { class: 'ctl-hint', text: 'Per scegliere le impostazioni: apri l\'esercizio, impostalo come ti serve (scala, shape, gradi…) e tocca il segnalibro in alto, oppure torna qui e usa il pulsante sopra.' })));
-    paintDesc();
-    const bpmBox = el('div');
-    variantBox.appendChild(bpmBox);
-    function paintBpm() {
-      bpmBox.textContent = '';
-      if (e.drill !== 'scale') return;
-      const n = numberInput(e.obiettivo_bpm || BPM_OBIETTIVO_DEFAULT, { min: 20, max: 400 });
-      n.addEventListener('input', () => { e.obiettivo_bpm = Number(n.value) || null; });
-      if (!e.obiettivo_bpm) e.obiettivo_bpm = BPM_OBIETTIVO_DEFAULT;
-      bpmBox.appendChild(field('BPM obiettivo', n, 'Il progresso è il tuo record pulito diviso per questo valore.'));
+  /* ---------- Path ---------- */
+  const allPaths = paths();
+  if (allPaths.length) {
+    const box = el('div', { class: 'chips', role: 'group', 'aria-label': 'Path' });
+    for (const p of allPaths) {
+      const b = el('button', { type: 'button', class: 'tk-chip', 'aria-pressed': String(selPaths.has(p.id)), text: p.nome });
+      b.addEventListener('click', () => { if (selPaths.has(p.id)) selPaths.delete(p.id); else selPaths.add(p.id); b.setAttribute('aria-pressed', String(selPaths.has(p.id))); });
+      box.appendChild(b);
     }
-    paintBpm();
+    form.appendChild(ctl('Path', box, 'Tocca per mettere o togliere l\'esercizio da un Path. Senza Path non entra nella routine.'));
   }
 
-  function paintFree() {
-    const instr = textArea(e.istruzioni, { maxlength: 4000, rows: 5, placeholder: 'Cosa fare, come, su quale base…' });
-    instr.addEventListener('input', () => { e.istruzioni = instr.value; });
-    variantBox.appendChild(field('Istruzioni', instr));
-    const p = e.preset || (e.preset = {});
-    const bpmIn = numberInput(p.bpm || 70, { min: 20, max: 300 });
-    bpmIn.addEventListener('input', () => { p.bpm = Number(bpmIn.value) || 70; });
-    const bpmField = field('BPM di partenza del metronomo', bpmIn);
-    bpmField.hidden = !p.metronomo;
-    variantBox.appendChild(toggle('Metronomo durante l\'esercizio', !!p.metronomo, (v) => { p.metronomo = v; if (v && !p.bpm) p.bpm = 70; bpmField.hidden = !v; }));
-    variantBox.appendChild(bpmField);
-    const extra = el('div');
-    variantBox.appendChild(ctl('Come misuri il progresso', seg('Misura', ['bpm', 'voto', 'livelli'].map((k) => [k, MISURE[k]]), e.misura, (v) => { e.misura = v; paintMeasure(); })));
-    variantBox.appendChild(extra);
-    function paintMeasure() {
-      extra.textContent = '';
-      if (e.misura === 'bpm') {
-        const n = numberInput(e.obiettivo_bpm || BPM_OBIETTIVO_DEFAULT, { min: 20, max: 400 });
-        if (!e.obiettivo_bpm) e.obiettivo_bpm = BPM_OBIETTIVO_DEFAULT;
-        n.addEventListener('input', () => { e.obiettivo_bpm = Number(n.value) || null; });
-        extra.appendChild(field('BPM obiettivo', n, 'A fine esercizio scrivi i BPM raggiunti: il progresso è BPM ÷ obiettivo.'));
-      } else if (e.misura === 'livelli') {
-        const n = numberInput(e.livelli || 5, { min: 2, max: 20 });
-        if (!e.livelli) e.livelli = 5;
-        n.addEventListener('input', () => { e.livelli = Number(n.value) || null; });
-        extra.appendChild(field('Numero di livelli', n, 'A fine esercizio scegli il livello raggiunto.'));
+  /* ---------- collegamenti ---------- */
+  const linkSec = el('div', { class: 'tg-section' }, el('h3', { text: 'Collegamenti' }));
+  const linkList = el('div', { class: 'tg-links' });
+  const linkForm = el('div', { class: 'tg-link-form' });
+  const paintLinks = () => {
+    linkList.textContent = '';
+    e.collegamenti.forEach((l, i) => {
+      let ic, main, sub;
+      if (l.tipo === 'drill') {
+        ic = icon((DRILLS.find((d) => d.id === l.drill) || {}).icon || 'target');
+        main = drillTitle(l.drill);
+        sub = [describePreset(l.drill, l.preset) || 'impostazioni di base', l.drill === 'scale' ? `obiettivo ${l.obiettivo_bpm || BPM_OBIETTIVO_DEFAULT} BPM` : null].filter(Boolean).join(' · ');
+      } else if (l.tipo === 'tab') {
+        const d = documentById(l.id);
+        ic = svgIcon('lib');
+        main = d ? docTitle(d) : 'Tablatura non più nella Libreria';
+        sub = 'Tablatura della Libreria';
       } else {
-        extra.appendChild(el('p', { class: 'ctl-hint', text: 'A fine esercizio dai un voto da 1 a 5 a com\'è andata.' }));
+        ic = svgIcon('link');
+        main = l.etichetta || hostOf(l.url);
+        sub = l.url;
       }
+      linkList.appendChild(el('div', { class: 'tg-link-row' },
+        el('span', { class: 'tk-icon-disc' }, ic),
+        el('span', { class: 'tg-row-text' }, el('strong', { text: main }), el('span', { class: 'tg-row-sub tg-ellipsis', text: sub })),
+        el('button', { type: 'button', class: 'tk-btn tk-btn--icon tk-btn--sm', 'aria-label': 'Togli il collegamento', on: { click: () => { e.collegamenti.splice(i, 1); paintLinks(); paintProgress(); } } }, icon('close'))));
+    });
+    if (!e.collegamenti.length) linkList.appendChild(el('p', { class: 'tg-sub', text: 'Nessun collegamento.' }));
+  };
+  const addLink = (l) => { e.collegamenti.push(l); linkForm.textContent = ''; paintLinks(); paintProgress(); };
+  const openForm = (kind) => {
+    linkForm.textContent = '';
+    if (kind === 'drill') {
+      const s = select(DRILLS.map((d) => [d.id, d.title]), DRILLS[0].id);
+      const bpm = numberInput(BPM_OBIETTIVO_DEFAULT, { min: 20, max: 400 });
+      const bpmF = field('BPM obiettivo', bpm);
+      const paintBpm = () => { bpmF.hidden = s.value !== 'scale'; };
+      s.addEventListener('change', paintBpm); paintBpm();
+      linkForm.append(field('Esercizio del tool', s), bpmF,
+        el('p', { class: 'ctl-hint', text: 'Prende le ultime impostazioni usate in quell\'esercizio (scala, shape, gradi…). Per sceglierle: apri l\'esercizio, impostalo e tocca il segnalibro in alto, oppure impostalo e poi torna qui.' }),
+        el('div', { class: 'tg-actions tg-actions--start' },
+          el('button', { type: 'button', class: 'tk-btn tk-btn--primary', text: 'Aggiungi', on: { click: () => addLink({
+            tipo: 'drill', drill: s.value, preset: { ...(gtStore.getStato('ultimo:' + s.value) || {}) },
+            ...(s.value === 'scale' ? { obiettivo_bpm: Number(bpm.value) || BPM_OBIETTIVO_DEFAULT } : {}),
+          }) } }),
+          el('button', { type: 'button', class: 'tk-btn', text: 'Annulla', on: { click: () => { linkForm.textContent = ''; } } })));
+    } else if (kind === 'tab') {
+      const tabs = libOk ? libraryTabs() : [];
+      if (!tabs.length) { toast(libOk ? 'La Libreria è vuota' : 'Libreria non disponibile'); return; }
+      const search = textInput('', { placeholder: 'Cerca per titolo…', 'aria-label': 'Cerca tablatura' });
+      const s = select(tabs.map((t) => [t.id, t.title]), tabs[0].id, { size: Math.min(8, tabs.length) });
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        for (const o of s.options) o.hidden = q && !o.textContent.toLowerCase().includes(q);
+      });
+      linkForm.append(field('Tablatura della Libreria', search), s,
+        el('div', { class: 'tg-actions tg-actions--start' },
+          el('button', { type: 'button', class: 'tk-btn tk-btn--primary', text: 'Aggiungi', on: { click: () => {
+            if (!s.value) return;
+            if (e.collegamenti.some((l) => l.tipo === 'tab' && l.id === s.value)) { toast('Già collegata'); return; }
+            addLink({ tipo: 'tab', id: s.value });
+          } } }),
+          el('button', { type: 'button', class: 'tk-btn', text: 'Annulla', on: { click: () => { linkForm.textContent = ''; } } })));
+    } else {
+      const url = textInput('', { type: 'url', inputmode: 'url', placeholder: 'https://…' });
+      const lab = textInput('', { maxlength: 80, placeholder: 'Es. Video lezione (facoltativa)' });
+      linkForm.append(field('Indirizzo (YouTube, pagina web…)', url), field('Etichetta', lab),
+        el('div', { class: 'tg-actions tg-actions--start' },
+          el('button', { type: 'button', class: 'tk-btn tk-btn--primary', text: 'Aggiungi', on: { click: () => {
+            const u = url.value.trim();
+            if (!/^https?:\/\/\S+$/i.test(u)) { toast('Scrivi un indirizzo che inizia con https://'); url.focus(); return; }
+            addLink({ tipo: 'url', url: u, etichetta: lab.value.trim() });
+          } } }),
+          el('button', { type: 'button', class: 'tk-btn', text: 'Annulla', on: { click: () => { linkForm.textContent = ''; } } })));
+      url.focus();
     }
-    paintMeasure();
-  }
+  };
+  linkSec.append(linkList,
+    el('div', { class: 'tg-chiplinks' },
+      el('button', { type: 'button', class: 'tk-btn tk-btn--sm', on: { click: () => openForm('drill') } }, icon('plus'), el('span', { text: 'Esercizio del tool' })),
+      el('button', { type: 'button', class: 'tk-btn tk-btn--sm', on: { click: () => openForm('tab') } }, icon('plus'), el('span', { text: 'Tablatura' })),
+      el('button', { type: 'button', class: 'tk-btn tk-btn--sm', on: { click: () => openForm('url') } }, icon('plus'), el('span', { text: 'Link' }))),
+    linkForm);
+  form.appendChild(linkSec);
+  paintLinks();
 
-  /* ---------- durata ---------- */
+  /* ---------- task ---------- */
+  const taskSec = el('div', { class: 'tg-section' }, el('h3', { text: 'Task' }));
+  const taskList = el('div', { class: 'tg-checks' });
+  const paintTasks = () => {
+    taskList.textContent = '';
+    tasks.forEach((t, i) => {
+      const cb = el('input', { type: 'checkbox', checked: t.fatto ? true : null, 'aria-label': 'Fatto' });
+      cb.addEventListener('change', () => { t.fatto = cb.checked; t.fatto_il = cb.checked ? new Date().toISOString() : null; paintProgress(); });
+      const name = textInput(t.titolo, { maxlength: 200, class: 'tk-input tg-task-input', 'aria-label': 'Task' });
+      name.addEventListener('input', () => { t.titolo = name.value; });
+      const mv = (d) => { const [x] = tasks.splice(i, 1); tasks.splice(i + d, 0, x); paintTasks(); };
+      taskList.appendChild(el('div', { class: 'tg-check tg-task' }, cb, name,
+        el('button', { type: 'button', class: 'tk-btn tk-btn--icon tk-btn--sm', 'aria-label': 'Sposta su', disabled: i === 0 ? true : null, on: { click: () => mv(-1) } }, icon('next', 'ico tg-up')),
+        el('button', { type: 'button', class: 'tk-btn tk-btn--icon tk-btn--sm', 'aria-label': 'Togli', on: { click: () => { const [x] = tasks.splice(i, 1); if (x.id) removedTasks.push(x.id); paintTasks(); paintProgress(); } } }, icon('close'))));
+    });
+  };
+  const newTask = textInput('', { maxlength: 200, placeholder: 'Nuovo task… (poi Invio)', 'aria-label': 'Nuovo task' });
+  const addTask = () => {
+    const titolo = newTask.value.trim();
+    if (!titolo) return;
+    tasks.push({ titolo, fatto: false, fatto_il: null });
+    newTask.value = '';
+    paintTasks(); paintProgress();
+    newTask.focus();
+  };
+  newTask.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); addTask(); } });
+  taskSec.append(el('p', { class: 'ctl-hint', text: 'Facoltativi: i passi dell\'esercizio (es. impara la canzone → registrati → carica su YouTube). Si spuntano anche durante la sessione.' }),
+    taskList, el('div', { class: 'tg-quick' }, newTask, el('button', { type: 'button', class: 'tk-btn', on: { click: addTask } }, icon('plus'), el('span', { text: 'Aggiungi' }))));
+  form.appendChild(taskSec);
+  paintTasks();
+
+  /* ---------- progresso ---------- */
+  const progSec = el('div', { class: 'tg-section' }, el('h3', { text: 'Progresso' }));
+  const progBody = el('div');
+  progSec.appendChild(progBody);
+  form.appendChild(progSec);
+  function paintProgress() {
+    progBody.textContent = '';
+    if (hasAutoProgress(e, tasks)) {
+      const parts = [];
+      if (orig) {
+        const p = progressNow().of(orig.id);
+        if (p.parts.drill != null) parts.push('esercizi del tool ' + pctText(p.parts.drill));
+        if (p.parts.task != null) parts.push('task ' + pctText(p.parts.task));
+        if (p.parts.tab != null) parts.push('tablature ' + pctText(p.parts.tab));
+        progBody.appendChild(el('p', { class: 'tg-preset', text: 'Calcolato in automatico: ' + pctText(p.progress) }));
+      }
+      progBody.appendChild(el('p', { class: 'ctl-hint', text: (parts.length ? parts.join(' · ') + '. ' : '') + 'È la media di esercizi del tool collegati, task fatti e voto delle tablature collegate (si aggiorna quando salvi).' }));
+    } else {
+      const v = e.progresso_manuale ?? 0;
+      const out = el('strong', { class: 'tg-range-val', text: v + '%' });
+      const r = el('input', { type: 'range', class: 'tg-range', min: 0, max: 100, step: 5, value: v, 'aria-label': 'Progresso' });
+      r.addEventListener('input', () => { e.progresso_manuale = Number(r.value); out.textContent = r.value + '%'; });
+      progBody.append(el('div', { class: 'tg-range-row' }, r, out),
+        el('p', { class: 'ctl-hint', text: 'Questo esercizio non ha una misura automatica: imposta tu a che punto sei (te lo chiede anche a fine esercizio).' }));
+    }
+  }
+  paintProgress();
+
+  /* ---------- routine ---------- */
   const minIn = numberInput(e.durata_min, { min: 1, max: 120 });
   const maxIn = numberInput(e.durata_max, { min: 1, max: 180 });
   minIn.addEventListener('input', () => { e.durata_min = Math.round(Number(minIn.value)) || 1; });
   maxIn.addEventListener('input', () => { e.durata_max = Math.round(Number(maxIn.value)) || 1; });
-  form.appendChild(el('div', { class: 'tg-two' }, field('Durata minima (min)', minIn), field('Durata massima (min)', maxIn)));
+  const metroBpm = numberInput(e.metronomo_bpm || 70, { min: 20, max: 300 });
+  metroBpm.addEventListener('input', () => { e.metronomo_bpm = Number(metroBpm.value) || 70; });
+  const metroF = field('BPM di partenza', metroBpm);
+  metroF.hidden = !e.metronomo_bpm;
+  form.appendChild(el('div', { class: 'tg-section' }, el('h3', { text: 'Nella routine' }),
+    ctl('Priorità', seg('Priorità', [1, 2, 3, 4, 5].map((n) => [n, String(n)]), e.priorita, (v) => { e.priorita = v; }), '5 = esce più spesso.'),
+    el('div', { class: 'tg-two' }, field('Durata minima (min)', minIn), field('Durata massima (min)', maxIn)),
+    toggle('Metronomo durante l\'esercizio', !!e.metronomo_bpm, (v) => { e.metronomo_bpm = v ? (Number(metroBpm.value) || 70) : null; metroF.hidden = !v; }),
+    metroF));
 
-  /* ---------- tag ---------- */
-  const groups = libOk ? tagGroups() : [];
-  if (groups.length) {
-    const tagBox = el('div', { class: 'tg-form-group' });
-    const sel = new Set(e.tag_ids || []);
-    for (const g of groups) {
-      const box = el('div', { class: 'chips', role: 'group', 'aria-label': g.name });
-      for (const t of g.tags) {
-        const b = el('button', { type: 'button', class: 'tk-chip', 'aria-pressed': String(sel.has(t.id)), text: t.name });
-        b.addEventListener('click', () => { if (sel.has(t.id)) sel.delete(t.id); else sel.add(t.id); b.setAttribute('aria-pressed', String(sel.has(t.id))); e.tag_ids = [...sel]; });
-        box.appendChild(b);
-      }
-      tagBox.appendChild(ctl(g.name, box));
-    }
-    form.appendChild(el('div', { class: 'tg-section' }, el('h3', { text: 'Tag' }),
-      el('p', { class: 'ctl-hint', text: 'Gli stessi tag della Libreria: un sottobiettivo che filtra per questi tag prende anche questo esercizio.' }), tagBox));
-  }
-
-  /* ---------- sottobiettivi ---------- */
-  const subSel = new Set(inExtra);
-  if (allSubs.length) {
-    const list = el('div', { class: 'tg-checks' });
-    for (const s of allSubs) {
-      const viaTag = viaTags.has(s.id);
-      const cb = el('input', { type: 'checkbox', checked: subSel.has(s.id) || viaTag ? true : null, disabled: viaTag ? true : null });
-      cb.addEventListener('change', () => { if (cb.checked) subSel.add(s.id); else subSel.delete(s.id); });
-      list.appendChild(el('label', { class: 'tg-check' }, cb,
-        el('span', {}, el('strong', { text: s.nome }), el('span', { class: 'tg-row-sub', text: s.obNome + (viaTag ? ' · già incluso dai tag' : '') + (s.stato === 'raggiunto' ? ' · raggiunto' : '') }))));
-    }
-    form.appendChild(el('div', { class: 'tg-section' }, el('h3', { text: 'Sottobiettivi' }), list));
-  }
-
-  /* ---------- prerequisiti ---------- */
-  const others = esercizi().filter((x) => x.id !== e.id);
-  if (others.length) {
-    const preBox = el('div', { class: 'tg-pre-list' });
-    const paintPre = () => {
-      preBox.textContent = '';
-      (e.prerequisiti || []).forEach((p, i) => {
-        const s = select(others.map((x) => [x.id, x.titolo]), p.id);
-        s.addEventListener('change', () => { p.id = s.value; });
-        const pc = select(PCTS.map((n) => [n, n + '%']), p.pct);
-        pc.addEventListener('change', () => { p.pct = Number(pc.value); });
-        preBox.appendChild(el('div', { class: 'tg-pre' }, s, el('span', { class: 'tg-pre-at', text: 'almeno al' }), pc,
-          el('button', { type: 'button', class: 'tk-btn tk-btn--icon', 'aria-label': 'Togli', on: { click: () => { e.prerequisiti.splice(i, 1); paintPre(); } } }, icon('close'))));
-      });
-    };
-    paintPre();
-    form.appendChild(el('div', { class: 'tg-section' }, el('h3', { text: 'Prerequisiti' }),
-      el('p', { class: 'ctl-hint', text: 'Facoltativi: l\'esercizio entra nella routine solo quando questi arrivano alla percentuale scelta.' }),
-      preBox,
-      el('button', { type: 'button', class: 'tk-btn tk-btn--sm', on: { click: () => { (e.prerequisiti = e.prerequisiti || []).push({ id: others[0].id, pct: 80 }); paintPre(); } } }, icon('plus'), el('span', { text: 'Aggiungi prerequisito' }))));
-  }
+  /* ---------- note e stato ---------- */
+  const note = textArea(e.note, { maxlength: 4000, rows: 3, placeholder: 'Istruzioni, consigli, cosa ricordare…' });
+  note.addEventListener('input', () => { e.note = note.value; });
+  form.appendChild(el('div', { class: 'tg-section' }, field('Note', note),
+    toggle('Completato: esce dalla routine e va tra i traguardi', e.stato === 'completato', (v) => {
+      e.stato = v ? 'completato' : 'attivo';
+      e.completato_il = v ? (orig && orig.completato_il) || new Date().toISOString() : null;
+    })));
 
   /* ---------- azioni ---------- */
   const saveBtn = el('button', { type: 'submit', class: 'tk-btn tk-btn--primary', text: isNew ? 'Crea esercizio' : 'Salva' });
-  const actions = el('div', { class: 'tg-actions' }, el('a', { class: 'tk-btn', href: '#/catalogo', text: 'Annulla' }), saveBtn);
+  const actions = el('div', { class: 'tg-actions tg-actions--sticky' }, el('a', { class: 'tk-btn', href: back, text: 'Annulla' }), saveBtn);
   if (!isNew) {
     actions.prepend(el('button', { type: 'button', class: 'tk-btn tk-btn--danger tg-push-left', text: 'Elimina', on: { click: async () => {
-      if (!(await confirmBox({ title: 'Eliminare l\'esercizio?', text: 'Esce dal catalogo e dai sottobiettivi. Lo storico già registrato resta.', ok: 'Elimina', danger: true }))) return;
-      if (await attempt(() => trash('esercizi', orig), 'Esercizio eliminato')) ctx.go('#/catalogo');
+      if (!(await confirmBox({ title: 'Eliminare l\'esercizio?', text: 'Esce da tutti i Path. Lo storico già registrato resta.', ok: 'Elimina', danger: true }))) return;
+      if (await attempt(() => trash('esercizi', orig), 'Esercizio eliminato')) ctx.go(back);
     } } }));
   }
   form.appendChild(actions);
@@ -211,27 +253,24 @@ export async function render(ctx) {
     e.titolo = (e.titolo || '').trim();
     if (!e.titolo) { toast('Scrivi un titolo'); title.focus(); return; }
     if (e.durata_max < e.durata_min) { toast('La durata massima deve essere almeno quella minima'); maxIn.focus(); return; }
-    if (e.variante === 'libero') e.drill = null;
-    else { e.istruzioni = ''; e.misura = 'auto'; if (e.drill !== 'scale') e.obiettivo_bpm = null; e.livelli = null; }
-    if (e.misura !== 'bpm' && e.variante === 'libero') e.obiettivo_bpm = null;
-    if (e.misura !== 'livelli') e.livelli = null;
-    e.prerequisiti = (e.prerequisiti || []).filter((p, i, a) => p.id && a.findIndex((q) => q.id === p.id) === i);
+    const pending = newTask.value.trim();
+    if (pending) addTask();
     saveBtn.disabled = true;
-    const saved = await attempt(async () => {
+    const ok = await attempt(async () => {
       const row = await save('esercizi', e);
-      for (const s of allSubs) {
-        const has = inExtra.has(s.id), want = subSel.has(s.id);
-        if (has === want) continue;
-        const orig = data.sottobiettivi.find((x) => x.id === s.id);
-        const extra = (orig.extra || []).filter((x) => !(x.tipo === 'esercizio' && x.id === row.id));
-        if (want) extra.push({ tipo: 'esercizio', id: row.id });
-        await save('sottobiettivi', { ...orig, extra });
+      await setPaths(row.id, [...selPaths]);
+      for (const id of removedTasks) await removeTask(id);
+      for (let i = 0; i < tasks.length; i++) {
+        const t = tasks[i];
+        t.titolo = (t.titolo || '').trim();
+        if (!t.titolo) { if (t.id) await removeTask(t.id); continue; }
+        const o = t.id ? tasksOf(row.id).find((x) => x.id === t.id) : null;
+        if (o && o.titolo === t.titolo && o.fatto === t.fatto && o.ordine === i) continue;
+        await save('task', { ...t, esercizio_id: row.id, ordine: i });
       }
       return row;
     }, isNew ? 'Esercizio creato' : 'Salvato');
     saveBtn.disabled = false;
-    if (saved) ctx.go('#/catalogo');
+    if (ok) ctx.go(back);
   });
-
-  paintVariant();
 }

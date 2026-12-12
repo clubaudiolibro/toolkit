@@ -214,3 +214,61 @@ body.viewer-open .tabs-bottom { display: none; }
 .tg-summary-list li > span:nth-child(2) { flex: 1; font-weight: 700; }
 .tg-summary-list li.is-done .ico { color: var(--tk-ok); }
 .tg-summary-list li.is-skipped { opacity: .7; }
+
+/* =====================================================================
+   Percorsi: Path → Esercizi → Task
+   ===================================================================== */
+.tg-path-name { font-size: 1.15rem !important; }
+.tg-path-row.is-off, .tg-row.is-off { opacity: .7; }
+.tg-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tg-pre { white-space: pre-wrap; }
+.tg-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tg-chiplinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.tg-prog--sm { margin-top: 4px; }
+.tg-prog--sm .tg-prog-track { max-width: 200px; height: 6px; }
+.tg-prog--sm .tg-prog-num { font-size: .82rem; }
+.ico-xs { width: 15px; height: 15px; vertical-align: -3px; }
+
+/* Aggiunta veloce (titolo + Invio) */
+.tg-quick { display: flex; gap: 8px; margin-top: 12px; }
+.tg-quick .tk-input { flex: 1; min-width: 0; }
+.tg-path-head h2 { margin: 0 0 4px; }
+
+/* Collegamenti */
+.tg-links { display: flex; flex-direction: column; gap: 8px; }
+.tg-link-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--tk-radius); background: var(--tk-surface-2); min-width: 0; }
+.tg-link-row .tg-row-text { min-width: 0; }
+.tg-link-form:not(:empty) { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--tk-radius); background: var(--tk-surface-2); }
+.tg-link-form select[size] { height: auto; padding: 6px; }
+.tg-urls { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Task nella scheda */
+.tg-task { gap: 8px; }
+.tg-task .tg-task-input { flex: 1; min-width: 0; min-height: 40px; background: transparent; box-shadow: none; padding: 0 6px; font-weight: 700; }
+.tg-task .tg-task-input:focus { background: var(--tk-surface); }
+
+/* Progresso a mano */
+.tg-range-row { display: flex; align-items: center; gap: 14px; }
+.tg-range { flex: 1; max-width: 420px; accent-color: var(--tk-accent-fill); height: 32px; }
+.tg-range-val { font: 800 1.3rem/1 var(--tk-font); min-width: 4ch; font-variant-numeric: tabular-nums; }
+
+/* Pulsanti di salvataggio sempre a portata nella scheda lunga */
+.tg-actions--sticky { position: sticky; bottom: calc(var(--nav-h, 0px) + 20px + var(--safe-b, 0px)); background: var(--tk-surface); padding: 10px 0 4px; border-top: 1px solid var(--tk-line); z-index: 5; }
+@media (min-width: 1000px) { .tg-actions--sticky { bottom: 0; } }
+
+/* Da testo */
+.tg-help { color: var(--tk-muted); font-size: .95rem; }
+.tg-help p { margin: 0 0 6px; }
+.tg-help ul { margin: 0 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.tg-help code, .tg-mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.tg-help code { background: var(--tk-surface-2); padding: 1px 6px; border-radius: 6px; color: var(--tk-text); }
+.tg-mono { font-size: .95rem; line-height: 1.5; min-height: 280px; }
+.tg-warn { margin: 6px 0 0; color: var(--tk-danger); font-size: .9rem; }
+
+/* Telefono: sei schede in basso e aggiunta veloce su due righe */
+@media (max-width: 480px) {
+  .tabs-bottom a span { font-size: .66rem; letter-spacing: -.01em; }
+  .tg-quick { flex-wrap: wrap; }
+  .tg-quick .tk-input { flex-basis: 100%; }
+  .tg-quick .tk-btn { width: 100%; justify-content: center; }
+}
