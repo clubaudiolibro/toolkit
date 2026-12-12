@@ -21,6 +21,15 @@ export function initClient(cfg) {
   return client;
 }
 
+/**
+ * Usa un client già creato (Total Guitar passa quello condiviso della Toolbox, così in una pagina
+ * c'è un solo client e un solo rinnovo della sessione). TabShelf da solo non la usa.
+ */
+export function useClient(c) {
+  client = c;
+  return client;
+}
+
 /** Il client attivo (dopo initClient). */
 export function sb() {
   if (!client) throw new Error('Client Supabase non inizializzato.');

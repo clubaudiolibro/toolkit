@@ -55,12 +55,22 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
   {
+    id: "total-guitar",
+    title: "Total Guitar",
+    description: "Tutta la chitarra in un'app: libreria di tablature, esercizi interattivi e progressi. In arrivo la routine automatica.",
+    url: "./apps/total-guitar/index.html",
+    category: "chitarra",
+    version: "1.0",
+    tags: ["Libreria", "Esercizi", "Tablet"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
+  },
+  {
     id: "tabshelf",
     title: "TabShelf",
     description: "Libreria di tablature con tag e filtri: carichi dal PC, studi dal tablet.",
     url: "./apps/tabshelf/index.html",
     category: "chitarra",
-    version: "1.3",
+    version: "1.4",
     tags: ["Tag", "Immagini / PDF", "PC + tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="3" height="13" rx="1"/><rect x="8.5" y="7" width="3" height="11" rx="1"/><path d="M3 21h18"/><path d="M17 16V6l3 1"/><circle cx="15.5" cy="16" r="1.6"/></svg>'
   },
@@ -113,6 +123,9 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-12", app: "total-guitar", version: "1.0", text: "Prima versione (fase 1 di 4): un'unica app con la Libreria di TabShelf e gli esercizi, i progressi e le impostazioni di Guitar Trainer, con gli stessi dati. TabShelf e Guitar Trainer restano disponibili finché Total Guitar non è completa." },
+  { date: "2026-12-12", app: "tabshelf", version: "1.4", text: "Nessun cambiamento visibile: il collegamento a Supabase può essere condiviso con Total Guitar." },
+  { date: "2026-12-12", app: "toolbox", version: "3.5", text: "Nuovo strumento Total Guitar nella sezione Chitarra." },
   { date: "2026-12-05", app: "nextmeal", version: "1.0", text: "Prima versione: catalogo dei cibi (tabella di circa 200 cibi comuni, prodotti di marca da Open Food Facts con ricerca o codice a barre, cibi a mano), pasti tipo, registrazione dei pasti a porzioni (piccola, normale, abbondante) con olio automatico a pranzo e cena, piano dei prossimi 3 pasti secondo fabbisogno, obiettivo e frequenze settimanali, diario con vista settimanale, backup. Richiede supabase/nextmeal.sql." },
   { date: "2026-12-05", app: "toolbox", version: "3.4", text: "Nuovo strumento NextMeal nella sezione Benessere; il backup globale include anche NextMeal." },
   { date: "2026-12-05", app: "gymlog", version: "1.10", text: "Barra in basso: tolta «Oggi» (l'app si apre sul Diario, che mostra gli avvisi di backup e peso) e aggiunta «Statistiche» dopo «Esercizi». In Statistiche gli interruttori Allenamenti e Attività scelgono cosa contare (almeno uno sempre acceso, scelta ricordata). L'allenamento si avvia dal menu ⋯ della sua scheda («Inizia l'allenamento»)." },
