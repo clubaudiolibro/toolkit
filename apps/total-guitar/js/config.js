@@ -3,7 +3,7 @@
  */
 
 /** Versione dell'app: tenerla uguale a quella di "total-guitar" in assets/js/apps.js. */
-export const APP_VERSION = '1.1';
+export const APP_VERSION = '1.2';
 
 /** Versione del database (vedi supabase/total-guitar.sql, funzione totalguitar_schema_version). */
 export const SCHEMA_VERSION = 1;

@@ -4,7 +4,7 @@
  */
 import * as gtStore from '../../../guitar-trainer/js/store.js';
 import { VARIANTI, MISURE } from '../config.js';
-import { esercizi, sottobiettiviWith, loadLibrary, tagById } from '../data.js';
+import { esercizi, sottobiettiviWith, loadLibrary, tagById, progressNow, candidatesNow } from '../data.js';
 import { drillTitle, DRILLS } from '../presets.js';
 import { el, icon, ready, pageHead, exerciseSwitch } from '../tg-ui.js';
 
@@ -15,6 +15,8 @@ export async function render(ctx) {
   if (!(await ready(ctx))) return;
   await loadLibrary();
 
+  const index = progressNow();
+  const locked = new Set(candidatesNow(index).filter((c) => c.locked).map((c) => c.id));
   const list = esercizi().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   view.appendChild(pageHead(null,
     'Esercizi pronti da usare nella routine: interattivi (un esercizio con impostazioni fisse) o liberi (istruzioni, timer e metronomo).',
@@ -31,14 +33,14 @@ export async function render(ctx) {
     if (!items.length) continue;
     const sec = el('section', { class: 'group' }, el('h2', { class: 'group-title', text: label }));
     const box = el('div', { class: 'tg-list' });
-    for (const e of items) box.appendChild(row(ctx, e));
+    for (const e of items) box.appendChild(row(ctx, e, index.of('e:' + e.id), locked.has(e.id)));
     sec.appendChild(box);
     view.appendChild(sec);
   }
   view.appendChild(el('p', { class: 'sync-line', text: 'Le tablature della Libreria non vanno aggiunte qui: entrano nei sottobiettivi con i loro tag.' }));
 }
 
-function row(ctx, e) {
+function row(ctx, e, prog, isLocked) {
   const iconName = e.variante === 'interattivo' ? ((DRILLS.find((d) => d.id === e.drill) || {}).icon || 'target') : 'metronome';
   // per gli interattivi basta il nome del drill: le impostazioni sono nel titolo e nella scheda dell'esercizio
   const detail = e.variante === 'interattivo'
@@ -47,6 +49,8 @@ function row(ctx, e) {
   const subs = sottobiettiviWith(e.id);
   const tags = (e.tag_ids || []).map(tagById).filter(Boolean);
   const meta = el('span', { class: 'tg-meta' },
+    isLocked ? el('span', { class: 'tk-badge tk-badge--neutral', title: 'Bloccato da un prerequisito' }, lockIcon(), el('span', { text: 'Bloccato' })) : null,
+    el('span', { class: 'tk-badge', text: prog.done ? `Progresso ${Math.round(prog.progress * 100)}%` : 'Mai fatto' }),
     el('span', { class: 'tk-badge tk-badge--neutral', text: `${e.durata_min}–${e.durata_max} min` }),
     ...tags.map((t) => el('span', { class: 'tk-badge', text: t.name })),
     subs.length ? el('span', { class: 'tg-meta-text', text: 'In: ' + subs.map((s) => s.nome).join(', ') }) : el('span', { class: 'tg-meta-text', text: 'In nessun sottobiettivo' }));
@@ -64,3 +68,9 @@ function row(ctx, e) {
     actions);
 }
 
+
+function lockIcon() {
+  const s = icon('home', 'ico ico-xs');
+  s.innerHTML = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  return s;
+}
