@@ -1,0 +1,30 @@
+/* =====================================================================
+   Total Guitar — regole proprie della cornice (stile «Ciottolo», docs/IDENTITA-VISIVA.md).
+   Gli esercizi usano trainer.css, la Libreria libreria.css (entrambi generati da tools/build-css.mjs).
+   Solo variabili --tk-*.
+   ===================================================================== */
+
+/* ---------- Libreria: occupa tutta la larghezza (come TabShelf) ---------- */
+.view.view--lib { max-width: none; padding: 0; display: block; }
+.lib-head {
+  max-width: 1280px; margin: 0 auto; padding: 4px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+.lib-subnav { width: max-content; max-width: 100%; margin-left: 0; }
+/* nella Libreria la cornice si allarga come le pagine di TabShelf */
+body.sec-lib .top-inner { max-width: 1280px; }
+.lib-subnav .badge { margin-left: 2px; }
+.lib-subnav .nav-settings svg { width: 20px; height: 20px; }
+.lib-main { min-height: 40vh; }
+
+/* Gli avvisi della Libreria si vedono solo nella Libreria */
+body:not(.sec-lib) #banners { display: none; }
+#banners { max-width: 1280px; margin: 8px auto 0; }
+body.sec-lib #banners .banner { border-radius: var(--tk-radius); margin: 0 16px; }
+
+/* Due sistemi di avvisi brevi: nella Libreria resta solo il suo, sopra la barra in basso */
+body.sec-lib #toast { display: none; }
+body.sec-lib #toast-host { bottom: calc(var(--nav-h) + 36px + var(--safe-b)); }
+@media (min-width: 1000px) { body.sec-lib #toast-host { bottom: 32px; } }
+
+/* Visualizzazione a schermo intero di una tablatura: niente barre della cornice sopra */
+body.viewer-open .tabs-bottom { display: none; }

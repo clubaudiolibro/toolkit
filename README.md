@@ -88,6 +88,24 @@ In breve:
 3. Per richiedere l'accesso dalla home, nell'`<head>` aggiungi `<script src="../../assets/js/toolbox-guard.js"></script>`. Se lo strumento ha dati online: crea la tabella in `supabase/<nome>.sql` con RLS attiva, nessun permesso ad `anon` e una policy per `authenticated`; nel frontend usa `await Toolbox.getClient()` (`assets/js/toolbox-auth.js`).
 4. Stile comune: segui la checklist di [`docs/IDENTITA-VISIVA.md`](docs/IDENTITA-VISIVA.md) (categoria su `<html data-cat>`, file comuni nell'`<head>`, `.home-link` e pulsante tema nell'header, solo variabili `--tk-*` e componenti `.tk-*`, prova in chiaro e in scuro). Includi anche manifest e icone.
 
+## Total Guitar
+
+Un'unica app per la chitarra (`apps/total-guitar/`) che riunisce TabShelf, Guitar Trainer e, nelle prossime fasi,
+la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR.md`](docs/TOTAL-GUITAR.md).
+
+- **Fase 1 (versione 1.0):** schede Esercizi, Libreria, Progressi, Impostazioni. Le schermate sono quelle di
+  Guitar Trainer (`apps/guitar-trainer/js`) e di TabShelf (`apps/tabshelf/js`), importate così come sono:
+  stessi dati, stesse tabelle Supabase, nessuno script SQL nuovo. TabShelf e Guitar Trainer restano in home
+  finché Total Guitar non è completa (fase 4), poi il loro codice si sposta qui.
+- **Indirizzi:** quelli di Guitar Trainer (`#/`, `#/es/<esercizio>`, `#/progressi`, `#/impostazioni`…) e quelli
+  di TabShelf (`#/visualizza`, `#/carica`, `#/da-classificare`, `#/libreria`, `#/tag`, `#/cestino`);
+  `#/lib` apre la Libreria (Visualizza da tablet, Elenco da PC), `#/libreria-impostazioni` le sue impostazioni.
+- **Accesso:** quello unico della home; la Libreria usa il client Supabase condiviso (`Toolbox.getClient()`).
+- **Stili:** `trainer.css` e `libreria.css` sono **generati** da `tools/build-css.mjs` a partire dagli `styles.css`
+  delle due app (le classi con lo stesso nome valgono solo nella loro sezione, grazie a `@scope`).
+  **Dopo ogni modifica a `apps/guitar-trainer/styles.css` o `apps/tabshelf/styles.css` va rilanciato lo script**
+  (istruzioni in testa al file). Le regole proprie della cornice sono in `styles.css`.
+
 ## TabShelf
 
 Libreria di tablature (JPG, PNG, PDF) con tag organizzati in categorie.
