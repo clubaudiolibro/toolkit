@@ -6,17 +6,18 @@
  * (totalguitar_sessioni e totalguitar_esecuzioni).
  *
  * Forma: { id, startedAt, plannedMinutes, current, items: [Item], timer: { acc, since } }
- *   Item = { key, kind, id, title, variante, sottoId, minutes, status ('todo'|'done'|'skipped'), spentSec, startedAt }
+ *   Item = { key, id, title, kind, pathId, minutes, status ('todo'|'done'|'skipped'), spentSec, startedAt }
  *   timer.acc = secondi già contati per l'esercizio attuale; timer.since = ms dell'ultimo avvio (null = in pausa)
  */
 import { save } from './data.js';
 
-const KEY = 'totalguitar.sessione.v1';
+const KEY = 'totalguitar.sessione.v2';
 
 let active = read();
 
 function read() {
   try {
+    try { localStorage.removeItem('totalguitar.sessione.v1'); } catch (e) { /* versione precedente */ }
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     return s && Array.isArray(s.items) ? s : null;
   } catch (e) { return null; }
@@ -31,7 +32,7 @@ export const get = () => active;
 export const current = () => (active ? active.items[active.current] || null : null);
 
 const pick = (c) => ({
-  key: c.key, kind: c.kind, id: c.id, title: c.title, variante: c.variante, sottoId: c.sottoId,
+  key: c.key, id: c.id, title: c.title, kind: c.kind, pathId: c.pathId,
   minutes: c.minutes, status: 'todo', spentSec: 0, startedAt: null,
 });
 
@@ -84,7 +85,7 @@ export function pause() {
 
 /**
  * Chiude l'esercizio attuale (fatto o saltato) e passa al successivo.
- * extra = { valore, metriche, nota, trainerSessionId } (solo per «fatto»).
+ * extra = { progresso (0–100), metriche, nota, trainerSessionId } (solo per «fatto»).
  */
 export async function finishCurrent(status, extra = {}) {
   const it = current();
@@ -98,11 +99,9 @@ export async function finishCurrent(status, extra = {}) {
   await save('esecuzioni', {
     id: crypto.randomUUID(),
     sessione_id: active.id,
-    esercizio_id: it.kind === 'esercizio' ? it.id : null,
-    document_id: it.kind === 'tab' ? it.id : null,
-    sottobiettivo_id: it.sottoId || null,
+    esercizio_id: it.id,
     minuti: Math.round(sec / 6) / 10,
-    valore: extra.valore ?? null,
+    progresso: extra.progresso ?? null,
     metriche: extra.metriche || {},
     nota: extra.nota || '',
     saltato: status === 'skipped',
@@ -126,7 +125,7 @@ function saveSession(finished = false) {
   });
 }
 
-/** Chiude la sessione (gli esercizi non fatti restano non fatti) e la toglie da questo browser. */
+/** Chiude la sessione (gli esercizi non fatti restano da fare) e la toglie da questo browser. */
 export async function end() {
   if (!active) return null;
   pause();
@@ -134,6 +133,3 @@ export async function end() {
   try { await saveSession(true); } finally { active = null; persist(); }
   return summary;
 }
-
-/** Abbandona senza salvare la fine (es. sessione rimasta aperta giorni fa e già salvata passo passo). */
-export function discard() { active = null; persist(); }

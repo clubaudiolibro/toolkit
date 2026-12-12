@@ -2,14 +2,13 @@
  * engine.js — il motore della routine: quali esercizi proporre in una sessione e per quanti minuti
  * (nessun DOM, testabile). Regole in docs/TOTAL-GUITAR.md, sezione 6.
  *
- *   punteggio = peso × attesa × lacuna × caso
- *     peso    = peso del sottobiettivo (il più alto, se l'elemento è in più sottobiettivi)
- *     attesa  = giorni dall'ultima volta ÷ intervallo ideale (1 giorno a 0% … 7 giorni a 100%), max 3;
- *               mai fatto = 1,5
- *     lacuna  = 0,3 + 0,7 × (1 − progresso)
- *     caso    = 0,85 … 1,15
+ *   punteggio = priorità × attesa × lacuna × caso
+ *     priorità = priorità dell'esercizio (1–5)
+ *     attesa   = giorni dall'ultima volta ÷ intervallo ideale (1 giorno a 0% … 7 giorni a 100%), max 3;
+ *                mai fatto = 1,5
+ *     lacuna   = 0,3 + 0,7 × (1 − progresso)
+ *     caso     = 0,85 … 1,15
  */
-import { compileFilter } from './match.js';
 
 export const RULES = {
   idealMinDays: 1,
@@ -17,60 +16,42 @@ export const RULES = {
   maxWait: 3,
   newWait: 1.5,
   gapBase: 0.3,
-  sameSubgoalFactor: 0.6,
+  samePathFactor: 0.6,
   maxNewPerSession: 1,
   randomSpread: 0.15,
-  minMinutes: 3,
 };
 
 const DAY = 86400000;
 
+/** Tipo prevalente di un esercizio, per l'ordine nella sessione: tecnica → tablature → il resto. */
+export function kindOf(es) {
+  const l = Array.isArray(es.collegamenti) ? es.collegamenti : [];
+  if (l.some((x) => x && x.tipo === 'drill')) return 'interattivo';
+  if (l.some((x) => x && x.tipo === 'tab')) return 'tablatura';
+  return 'libero';
+}
+
 /**
- * Elementi candidati: esercizi e tablature dei sottobiettivi attivi di obiettivi attivi.
- *   items: { esercizi: [{ id, titolo, variante, durata_min, durata_max, tag_ids, prerequisiti, deleted_at }],
- *            tabs: [{ id, title, tagIds, durata: { min, max } }] }
- *   index: progressIndex (js/progress.js)
- * Ogni candidato: { key, kind ('esercizio'|'tab'), id, title, variante, sottoId, peso, progress, lastAt,
- *                   isNew, durMin, durMax, locked (prerequisito non raggiunto) }.
+ * Candidati: esercizi attivi (non completati) che stanno in almeno un Path attivo.
+ *   paths: righe di totalguitar_path; links: righe di totalguitar_path_esercizi; esercizi; index (js/progress.js)
+ * Ogni candidato: { key, id, title, kind, pathId (primo Path attivo, per la varietà), peso, progress, lastAt,
+ *                   isNew, durMin, durMax }.
  */
-export function buildCandidates({ obiettivi, sottobiettivi, esercizi, tabs, tagCat, index, durataTab }) {
-  const activeOb = new Set(obiettivi.filter((o) => o.attivo && !o.deleted_at).map((o) => o.id));
-  const subs = sottobiettivi.filter((s) => !s.deleted_at && s.stato !== 'raggiunto' && activeOb.has(s.obiettivo_id));
-  const esById = new Map(esercizi.filter((e) => !e.deleted_at).map((e) => [e.id, e]));
-  const out = new Map();
-
-  const add = (key, base, sotto) => {
-    const cur = out.get(key);
-    if (cur && cur.peso >= sotto.peso) return;
-    const p = index.of(key);
-    out.set(key, { ...base, key, sottoId: sotto.id, peso: sotto.peso, progress: p.progress, lastAt: p.lastAt, isNew: !p.done });
-  };
-
-  for (const s of subs) {
-    const test = compileFilter(s.filtro, tagCat);
-    const extra = Array.isArray(s.extra) ? s.extra : [];
-    const extraE = new Set(extra.filter((x) => x && x.tipo === 'esercizio').map((x) => x.id));
-    const extraT = new Set(extra.filter((x) => x && x.tipo === 'tab').map((x) => x.id));
-    for (const e of esById.values()) {
-      if (!extraE.has(e.id) && !test(e.tag_ids)) continue;
-      add('e:' + e.id, { kind: 'esercizio', id: e.id, title: e.titolo, variante: e.variante, durMin: e.durata_min, durMax: e.durata_max }, s);
-    }
-    for (const t of tabs) {
-      if (!extraT.has(t.id) && !test(t.tagIds)) continue;
-      const d = durataTab(t.id);
-      add('t:' + t.id, { kind: 'tab', id: t.id, title: t.title, variante: 'tablatura', durMin: d.min, durMax: d.max }, s);
-    }
+export function buildCandidates({ paths, links, esercizi, index }) {
+  const activePaths = new Map(paths.filter((p) => p.attivo && !p.deleted_at).map((p) => [p.id, p]));
+  const pathOf = new Map();
+  for (const l of links.slice().sort((a, b) => a.ordine - b.ordine)) {
+    if (activePaths.has(l.path_id) && !pathOf.has(l.esercizio_id)) pathOf.set(l.esercizio_id, l.path_id);
   }
-
-  for (const c of out.values()) {
-    c.locked = false;
-    if (c.kind !== 'esercizio') continue;
-    for (const pr of esById.get(c.id).prerequisiti || []) {
-      if (!pr || !esById.has(pr.id)) continue;               // prerequisito eliminato: non blocca
-      if (index.of('e:' + pr.id).progress < (Number(pr.pct) || 0) / 100) { c.locked = true; break; }
-    }
-  }
-  return [...out.values()];
+  return esercizi
+    .filter((e) => !e.deleted_at && e.stato !== 'completato' && pathOf.has(e.id))
+    .map((e) => {
+      const p = index.of(e.id);
+      return {
+        key: e.id, id: e.id, title: e.titolo, kind: kindOf(e), pathId: pathOf.get(e.id), peso: e.priorita || 3,
+        progress: p.progress, lastAt: p.lastAt, isNew: !p.done, durMin: e.durata_min, durMax: e.durata_max,
+      };
+    });
 }
 
 /** Punteggio di un candidato. rnd = funzione 0…1 (Math.random, o una fissa nei test). */
@@ -92,20 +73,19 @@ const ORDER = { interattivo: 0, tablatura: 1, libero: 2 };
 /**
  * Routine per `minutes` minuti: sceglie per punteggio dando a ogni esercizio la durata media (tra minima e
  * massima), poi riempie gli ultimi minuti con esercizi alla durata minima e ridistribuisce l'avanzo.
- *   exclude: Set di chiavi da non proporre (già fatte oggi, già in routine)
- * Restituisce [{ ...candidato, score, minutes }]: prima la tecnica (interattivi), poi tablature, poi esercizi liberi.
+ *   exclude: Set di chiavi da non proporre (già fatte oggi)
+ * Restituisce [{ ...candidato, score, minutes }]: prima gli esercizi con un drill, poi le tablature, poi il resto.
  */
 export function plan(cands, minutes, { exclude = new Set(), now = Date.now(), rnd = Math.random } = {}) {
   const R = RULES;
-  const pool = cands.filter((c) => !c.locked && !exclude.has(c.key)).map((c) => ({ ...c, score: score(c, now, rnd) }));
+  const pool = cands.filter((c) => !exclude.has(c.key)).map((c) => ({ ...c, score: score(c, now, rnd) }));
   const total = Math.max(1, Math.round(minutes));
   const chosen = [];
   let left = total;
-  const perSub = new Map();
-  const eff = (c) => c.score * Math.pow(R.sameSubgoalFactor, perSub.get(c.sottoId) || 0);
-
-  // durata «media» di un esercizio: così la routine ha pochi esercizi fatti bene invece di tanti spezzoni
+  const perPath = new Map();
+  const eff = (c) => c.score * Math.pow(R.samePathFactor, perPath.get(c.pathId) || 0);
   const target = (c) => Math.max(c.durMin, Math.min(c.durMax, Math.round((c.durMin + c.durMax) / 2)));
+
   const fill = (limitNew, size) => {
     for (;;) {
       const newCount = chosen.filter((c) => c.isNew).length;
@@ -119,7 +99,7 @@ export function plan(cands, minutes, { exclude = new Set(), now = Date.now(), rn
       chosen.push(best);
       best.minutes = size(best);
       left -= best.minutes;
-      perSub.set(best.sottoId, (perSub.get(best.sottoId) || 0) + 1);
+      perPath.set(best.pathId, (perPath.get(best.pathId) || 0) + 1);
     }
   };
   fill(true, target);                    // al massimo un esercizio nuovo, a durata media…
@@ -129,11 +109,11 @@ export function plan(cands, minutes, { exclude = new Set(), now = Date.now(), rn
   if (!chosen.length) {                  // tempo più corto di qualsiasi durata minima: il migliore, tutto il tempo
     const best = pool.slice().sort((a, b) => b.score - a.score)[0];
     if (!best) return [];
-    best.minutes = Math.max(Math.min(total, best.durMax), Math.min(R.minMinutes, total));
+    best.minutes = total;
     return [best];
   }
   distribute(chosen, left);
-  return chosen.sort((a, b) => (ORDER[a.variante] - ORDER[b.variante]) || (b.score - a.score));
+  return chosen.sort((a, b) => (ORDER[a.kind] - ORDER[b.kind]) || (b.score - a.score));
 }
 
 /** Distribuisce i minuti avanzati in proporzione al punteggio, senza superare la durata massima. */
@@ -155,7 +135,7 @@ export function distribute(list, left) {
 export function swap(routine, i, cands, { exclude = new Set(), now = Date.now(), rnd = Math.random } = {}) {
   const taken = new Set([...exclude, ...routine.map((c) => c.key)]);
   const old = routine[i];
-  const best = cands.filter((c) => !c.locked && !taken.has(c.key))
+  const best = cands.filter((c) => !taken.has(c.key))
     .map((c) => ({ ...c, score: score(c, now, rnd) }))
     .sort((a, b) => b.score - a.score)[0];
   if (!best) return null;

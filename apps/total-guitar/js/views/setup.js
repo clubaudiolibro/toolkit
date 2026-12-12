@@ -8,7 +8,7 @@ const SQL_URL = 'https://github.com/clubaudiolibro/toolkit/blob/main/supabase/to
 
 export async function render(ctx) {
   const view = ctx.view;
-  ctx.setBack('#/obiettivi');
+  ctx.setBack('#/percorsi');
   ctx.setTitle('Database');
   const steps = [
     ['Apri lo script', el('span', {}, el('span', { text: 'Dal PC apri ' }), el('a', { href: SQL_URL, target: '_blank', rel: 'noopener', text: 'supabase/total-guitar.sql' }), el('span', { text: ' su GitHub e copia tutto il testo (pulsante «Copy raw file» in alto a destra).' }))],
@@ -23,11 +23,11 @@ export async function render(ctx) {
     btn.disabled = true;
     try { await load(true); } catch (e) { /* mostrato sotto */ }
     btn.disabled = false;
-    if (data.loaded && !data.dbMissing) { toast('Database pronto'); ctx.go('#/obiettivi'); }
+    if (data.loaded && !data.dbMissing) { toast('Database pronto'); ctx.go('#/percorsi'); }
     else toast('Il database non è ancora pronto' + (data.found ? ` (versione ${data.found})` : ''), 4500);
   });
   view.appendChild(el('section', { class: 'tk-card block' },
     el('h2', { text: 'Preparare il database di Total Guitar' }),
-    el('p', { text: 'Si fa una volta sola. Lo script crea solo tabelle nuove (che iniziano con totalguitar_): tablature, tag e storico degli esercizi non vengono toccati. Si può rilanciare senza rischi.' }),
+    el('p', { text: 'Si fa una volta sola. Lo script crea le tabelle di Total Guitar (iniziano con totalguitar_): tablature, tag e storico di Guitar Trainer non vengono toccati. Se trova le tabelle della versione precedente (obiettivi e catalogo) le cancella, come deciso. Rilanciarlo dopo non cancella nulla.' }),
     ol, el('div', { class: 'tg-actions tg-actions--start' }, btn)));
 }

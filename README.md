@@ -93,28 +93,26 @@ In breve:
 Un'unica app per la chitarra (`apps/total-guitar/`) che riunisce TabShelf, Guitar Trainer e, nelle prossime fasi,
 la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR.md`](docs/TOTAL-GUITAR.md).
 
-- **Schede:** Oggi (si apre qui), Esercizi (interattivi + «Il mio catalogo»), Libreria, Obiettivi, Progressi, Impostazioni.
+- **Schede:** Oggi (si apre qui), Esercizi (interattivi + «I miei esercizi»), Libreria, Percorsi, Progressi, Impostazioni.
   Esercizi interattivi, Progressi e Impostazioni sono le schermate di Guitar Trainer (`apps/guitar-trainer/js`),
   la Libreria quelle di TabShelf (`apps/tabshelf/js`), importate così come sono: stessi dati e stesse tabelle.
   TabShelf e Guitar Trainer restano in home finché Total Guitar non è completa (fase 4), poi il loro codice si sposta qui.
-- **Database:** `supabase/total-guitar.sql` (da eseguire una volta; tabelle `totalguitar_*` per obiettivi,
-  sottobiettivi, catalogo, durate delle tablature, sessioni ed esecuzioni). Senza, la scheda Obiettivi spiega come prepararlo.
-- **Obiettivi (fase 2):** macrobiettivo → sottobiettivi con peso 1–5, filtro di tag della Libreria (regole di TabShelf,
-  ma senza tag inclusi non prende nulla), esercizi aggiunti a mano, soglia di raggiungimento e stato (raggiunto/riaperto).
-  Al primo avvio si può creare l'obiettivo «Improvvisare col sistema CAGED» (`js/presets.js`).
-- **Catalogo:** esercizi *interattivi* (un drill di Guitar Trainer con impostazioni fisse: si avvia scrivendole come
-  «ultime impostazioni» del drill e aprendolo) e *liberi* (istruzioni, metronomo, misura BPM/voto/livelli). Durante un
-  drill il segnalibro in alto salva le impostazioni attuali come esercizio.
-- **Oggi e sessione (fase 3):** `js/engine.js` sceglie gli esercizi (peso × attesa × lacuna × caso, durata media,
-  massimo un esercizio nuovo se c'è altro) e `js/progress.js` calcola progresso e «ultima volta» (sessioni di Guitar
-  Trainer con le stesse impostazioni, voto delle tablature, ultimo valore degli esercizi liberi). La sessione in corso
-  è in `js/session.js`: resta nel browser (localStorage `totalguitar.sessione.v1`) e ogni passo va su Supabase
-  (`totalguitar_sessioni`, `totalguitar_esecuzioni`). Nella sessione i drill di Guitar Trainer girano dentro la pagina
-  con le impostazioni del preset; le tablature si aprono nel visualizzatore di TabShelf.
+- **Database:** `supabase/total-guitar.sql` (schema versione 2; da eseguire una volta, poi si può rilanciare senza perdere
+  nulla). Tabelle `totalguitar_path`, `_esercizi`, `_path_esercizi`, `_task`, `_sessioni`, `_esecuzioni`. Se trova le
+  tabelle della versione 1 (obiettivi, sottobiettivi) le cancella. Senza, la scheda Percorsi spiega come prepararlo.
+- **Percorsi (versione 1.3):** Path → Esercizi → Task. Un esercizio può stare in più Path; ha priorità, durata, stato
+  (attivo/completato), progresso a mano, collegamenti (`collegamenti` jsonb: drill di Guitar Trainer con preset, tab
+  della Libreria, url) e metronomo; i task sono una checklist. Si definiscono ad albero (`js/views/percorsi.js`,
+  `path.js`, `esercizio.js`) o da testo (`js/outline.js`, `js/views/testo.js`: `#` Path, `##` esercizio, `-` task).
+- **Progresso** (`js/progress.js`): media di drill collegati, task fatti e voto delle tab collegate; senza fonti, quello a mano.
+- **Oggi e sessione:** `js/engine.js` sceglie gli esercizi dei Path attivi (priorità × attesa × lacuna × caso, durata
+  media, massimo un esercizio nuovo se c'è altro). La sessione in corso è in `js/session.js`: resta nel browser
+  (localStorage `totalguitar.sessione.v2`) e ogni passo va su Supabase. Nella sessione si vedono note, link, task
+  (si spuntano subito), tablature (visualizzatore di TabShelf), metronomo e drill di Guitar Trainer (girano nella pagina).
 - **Indirizzi:** quelli di Guitar Trainer (`#/`, `#/es/<esercizio>`, `#/progressi`, `#/impostazioni`…), quelli di TabShelf
   (`#/visualizza`, `#/carica`, `#/da-classificare`, `#/libreria`, `#/tag`, `#/cestino`; `#/lib` apre la Libreria,
-  `#/libreria-impostazioni` le sue impostazioni) e quelli propri (`#/oggi`, `#/sessione`, `#/catalogo…`, `#/obiettivi…`, `#/sotto/…`, `#/tg-database`).
-- **Codice proprio:** `app.js` (navigazione), `js/libreria.js`, `js/data.js` (dati su Supabase), `js/match.js` e
+  `#/libreria-impostazioni` le sue impostazioni) e quelli propri (`#/oggi`, `#/sessione`, `#/catalogo`, `#/percorsi`, `#/percorsi/testo`, `#/path/…`, `#/ex/…`, `#/tg-database`).
+- **Codice proprio:** `app.js` (navigazione), `js/libreria.js`, `js/data.js` (dati su Supabase), `js/outline.js`,
   `js/presets.js`, `js/engine.js`, `js/progress.js` (logica pura, con test in `test/`, es. `node apps/total-guitar/test/engine.test.mjs`),
   `js/session.js`, `js/views/`.
 - **Accesso:** quello unico della home (`Toolbox.getClient()`); backup globale: `assets/js/backup/adapters/total-guitar.js`
