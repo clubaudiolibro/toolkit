@@ -11,7 +11,7 @@
  *
  * Non importa codice di Guitar Trainer (solo le costanti di config.js).
  */
-import { APP_VERSION, SCHEMA_VERSION } from '../../../../apps/guitar-trainer/js/config.js';
+import { APP_VERSION, SCHEMA_VERSION } from '../../../../apps/total-guitar/js/trainer/config.js';
 import { fetchAll, headCount, schemaVersion, stripUser, readJson, plural, dbError, describeError } from '../util.js';
 
 const SESSIONS = 'guitartrainer_sessioni';

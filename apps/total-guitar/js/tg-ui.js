@@ -2,7 +2,7 @@
  * tg-ui.js — piccoli pezzi di interfaccia delle schermate proprie di Total Guitar (Catalogo, Obiettivi).
  * Gli elementi base (el, icon, chips, seg, ctl, toast) sono quelli di Guitar Trainer.
  */
-import { el, icon, toast } from '../../guitar-trainer/js/ui.js';
+import { el, icon, toast } from './trainer/ui.js';
 import { data, load } from './data.js';
 
 export { el, icon, toast };

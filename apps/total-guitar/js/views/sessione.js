@@ -11,23 +11,23 @@
  * «Fatto» chiede solo quello che serve (voto delle tablature, progresso se l'esercizio non ha una misura
  * automatica). Alla fine: riepilogo e «Hai ancora tempo?».
  */
-import * as gtStore from '../../../guitar-trainer/js/store.js';
-import { chips, seg } from '../../../guitar-trainer/js/ui.js';
-import { unlock, stopAll } from '../../../guitar-trainer/js/audio.js';
-import { createMetronome, clampBpm } from '../../../guitar-trainer/js/metronome.js';
-import * as trovaNota from '../../../guitar-trainer/js/views/trova-nota.js';
-import * as cheNota from '../../../guitar-trainer/js/views/che-nota.js';
-import * as scale from '../../../guitar-trainer/js/views/scale.js';
-import * as scaleMaggiori from '../../../guitar-trainer/js/views/scale-maggiori.js';
-import * as intervalli from '../../../guitar-trainer/js/views/intervalli.js';
-import * as accordiOrecchio from '../../../guitar-trainer/js/views/accordi-orecchio.js';
-import * as costruisci from '../../../guitar-trainer/js/views/costruisci.js';
-import * as gradi from '../../../guitar-trainer/js/views/gradi.js';
-import * as trovaGradi from '../../../guitar-trainer/js/views/trova-gradi.js';
-import { openViewer } from '../../../tabshelf/js/viewer.js';
-import { thumbUrl } from '../../../tabshelf/js/storage.js';
-import { updateDocument } from '../../../tabshelf/js/actions.js';
-import { docTitle } from '../../../tabshelf/js/filter.js';
+import * as gtStore from '../trainer/store.js';
+import { chips, seg } from '../trainer/ui.js';
+import { unlock, stopAll } from '../trainer/audio.js';
+import { createMetronome, clampBpm } from '../trainer/metronome.js';
+import * as trovaNota from '../trainer/views/trova-nota.js';
+import * as cheNota from '../trainer/views/che-nota.js';
+import * as scale from '../trainer/views/scale.js';
+import * as scaleMaggiori from '../trainer/views/scale-maggiori.js';
+import * as intervalli from '../trainer/views/intervalli.js';
+import * as accordiOrecchio from '../trainer/views/accordi-orecchio.js';
+import * as costruisci from '../trainer/views/costruisci.js';
+import * as gradi from '../trainer/views/gradi.js';
+import * as trovaGradi from '../trainer/views/trova-gradi.js';
+import { openViewer } from '../tabshelf/viewer.js';
+import { thumbUrl } from '../tabshelf/storage.js';
+import { updateDocument } from '../tabshelf/actions.js';
+import { docTitle } from '../tabshelf/filter.js';
 import { loadLibrary, esercizio, path, documentById, tasksOf, toggleTask, save, progressNow, candidatesNow } from '../data.js';
 import { hasAutoProgress, linksOf } from '../progress.js';
 import { plan } from '../engine.js';

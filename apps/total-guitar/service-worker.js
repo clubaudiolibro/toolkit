@@ -5,14 +5,14 @@
  * NON tocca mai i dati: le richieste a Supabase (altro dominio) passano sempre dalla rete.
  *
  * Strategia: prima la rete (ogni modifica pubblicata si vede subito), la copia in cache serve solo
- * se la rete non risponde. Total Guitar usa anche i file di apps/guitar-trainer e apps/tabshelf:
+ * se la rete non risponde. I file in js/trainer e js/tabshelf (codice di Guitar Trainer e TabShelf):
  * vengono messi in cache man mano che si usano (stessa strategia), senza un elenco da tenere aggiornato.
  *
  * CACHE_VERSION: incrementala (totalguitar-app-v1 → v2) quando aggiungi, rinomini o togli file di questa
  * cartella, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate le vecchie cache con prefisso
  * "totalguitar-app-".
  */
-const CACHE_VERSION = 'totalguitar-app-v6';
+const CACHE_VERSION = 'totalguitar-app-v7';
 const APP_CACHE_PREFIX = 'totalguitar-app-';
 
 const CORE = [

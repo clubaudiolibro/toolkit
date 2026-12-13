@@ -3,7 +3,7 @@
  * categoria). Toccando o passando sopra una barra o un giorno, il valore compare nella riga sotto il grafico;
  * ogni grafico ha anche la tabella dei valori. Le linee nel tempo usano lineChart di Guitar Trainer.
  */
-import { el } from '../../guitar-trainer/js/ui.js';
+import { el } from './trainer/ui.js';
 import { monthGrid, dayKey } from './stats.js';
 
 const NS = 'http://www.w3.org/2000/svg';

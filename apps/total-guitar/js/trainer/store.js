@@ -44,7 +44,7 @@ function localUserId() {
 
 function homeRedirect() {
   const home = window.Toolbox ? window.Toolbox.homeUrl() : '../../index.html';
-  location.replace(home + '?next=' + encodeURIComponent('apps/guitar-trainer/'));
+  location.replace(home + '?next=' + encodeURIComponent('apps/total-guitar/'));
 }
 
 /** Avvio: identifica l'utente (anche senza rete, dalla sessione salvata) e carica i dati del browser. */

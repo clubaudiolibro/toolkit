@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEGREE_SCALES, validDegrees, rootFor, zonePositions, targetsFor, playableDegrees, classifyHeard, classifyTap, configKey, bestRuns, posKey } from '../js/engine/degrees.js';
-import { createNoteTracker } from '../js/engine/pitch.js';
-import { pitchClass, scaleNotes } from '../js/engine/theory.js';
+import { DEGREE_SCALES, validDegrees, rootFor, zonePositions, targetsFor, playableDegrees, classifyHeard, classifyTap, configKey, bestRuns, posKey } from '../../js/trainer/engine/degrees.js';
+import { createNoteTracker } from '../../js/trainer/engine/pitch.js';
+import { pitchClass, scaleNotes } from '../../js/trainer/engine/theory.js';
 
 const ALL = [1, 2, 3, 4, 5, 6, 7];
 const EXPECTED = {

@@ -1,11 +1,11 @@
 // Esercizi: domande generate, risposte attese e controllo delle risposte.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as Q from '../js/engine/quiz.js';
-import * as L from '../js/engine/leitner.js';
-import * as W from '../js/engine/weak.js';
-import * as S from '../js/engine/stats.js';
-import { pitchClass, STRINGS, transpose, chordNotes, CHORDS, INTERVALS, trainInterval } from '../js/engine/theory.js';
+import * as Q from '../../js/trainer/engine/quiz.js';
+import * as L from '../../js/trainer/engine/leitner.js';
+import * as W from '../../js/trainer/engine/weak.js';
+import * as S from '../../js/trainer/engine/stats.js';
+import { pitchClass, STRINGS, transpose, chordNotes, CHORDS, INTERVALS, trainInterval } from '../../js/trainer/engine/theory.js';
 
 function rng(seed = 1) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
 

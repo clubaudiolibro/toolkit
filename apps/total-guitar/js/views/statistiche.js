@@ -3,7 +3,7 @@
  * minuti per settimana, tempo per Path, progresso dei Path e dei singoli esercizi, traguardi.
  * «Esercizi del tool» (#/progressi) sono i progressi di Guitar Trainer, con i loro record.
  */
-import { lineChart } from '../../../guitar-trainer/js/chart.js';
+import { lineChart } from '../trainer/chart.js';
 import { data, paths, membersOf, pathsOf, esercizi, loadLibrary, progressNow, pathProgressOf } from '../data.js';
 import { minutesByDay, weeklyMinutes, minutesSince, timePerPath, progressSeries, pathSeries, weekStart } from '../stats.js';
 import { barChart, calendar, hBars, fmtMin } from '../tg-charts.js';

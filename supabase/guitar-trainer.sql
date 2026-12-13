@@ -16,7 +16,7 @@
 --   * sicurezza a livello di riga (RLS): ognuno vede e scrive solo le proprie righe
 --   * nessun accesso al ruolo "anon" (chi non ha fatto login)
 --
--- Versione dello schema: 1 (vedi guitartrainer_schema_version e apps/guitar-trainer/js/config.js)
+-- Versione dello schema: 1 (vedi guitartrainer_schema_version e apps/total-guitar/js/trainer/config.js)
 -- =====================================================================
 
 

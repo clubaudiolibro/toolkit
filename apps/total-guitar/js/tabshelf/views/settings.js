@@ -172,7 +172,7 @@ async function runVerify(btn, out) {
       await storageSelfTest();
       add(true, 'Spazio file: caricamento, lettura ed eliminazione riusciti.');
     } catch (e) {
-      add(false, `Spazio file: ${errorMessage(e)} (controlla il bucket "tabshelf" e le regole create da setup.sql).`);
+      add(false, `Spazio file: ${errorMessage(e)} (controlla il bucket "tabshelf" e le regole create da supabase/tabshelf.sql).`);
     }
   } catch (e) {
     add(false, errorMessage(e));

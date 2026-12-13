@@ -5,9 +5,9 @@
  * Le impostazioni (preset) hanno la stessa forma di quelle che ogni drill salva come «ultime impostazioni»
  * (Guitar Trainer, stato "ultimo:<drill>"): per avviare un esercizio basta scriverle lì e aprire il drill.
  */
-import { EXERCISES } from '../../guitar-trainer/js/config.js';
-import { TRAIN_SCALES, positionLabel } from '../../guitar-trainer/js/engine/neck.js';
-import { NOTE_BUTTONS, TRAIN_INTERVALS } from '../../guitar-trainer/js/engine/theory.js';
+import { EXERCISES } from './trainer/config.js';
+import { TRAIN_SCALES, positionLabel } from './trainer/engine/neck.js';
+import { NOTE_BUTTONS, TRAIN_INTERVALS } from './trainer/engine/theory.js';
 
 /** Etichette copiate dalle schermate di Guitar Trainer (intervalli.js, accordi-orecchio.js…). */
 const INTERVAL_MODES = { name: 'per nome', fret: 'sul manico', ear: 'a orecchio' };

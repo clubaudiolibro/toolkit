@@ -13,7 +13,7 @@
  *   - se il ripristino si interrompe basta rifarlo: le tablature già aggiunte vengono saltate e si riparte dalle altre.
  * Prima di cominciare (prepare) si controlla che lo spazio nel piano gratuito di Supabase basti.
  */
-import { APP_VERSION, SCHEMA_VERSION, BUCKET, SPACE } from '../../../../apps/tabshelf/js/config.js';
+import { APP_VERSION, SCHEMA_VERSION, BUCKET, SPACE } from '../../../../apps/total-guitar/js/tabshelf/config.js';
 import { fetchAll, schemaVersion, readJson, insertRows, pool, plural, fmtBytes, dbError, describeError, lc } from '../util.js';
 
 const CONCURRENCY = 3;
@@ -66,7 +66,7 @@ export default {
     if (!ctx.client) return { ok: false, reason: 'Non sei collegato a Supabase.' };
     try {
       if ((await schemaVersion(ctx.client, 'tabshelf_schema_version')) == null) {
-        return { ok: false, reason: 'Database non ancora preparato (apps/tabshelf/supabase/setup.sql).' };
+        return { ok: false, reason: 'Database non ancora preparato (supabase/tabshelf.sql).' };
       }
       const docs = (await fetchAll(ctx.client, 'documents', 'id,file_size,thumb_size,deleted_at', 'created_at')).filter(x => !x.deleted_at);
       const bytes = docs.reduce((s, x) => s + (Number(x.file_size) || 0) + (Number(x.thumb_size) || 0), 0);

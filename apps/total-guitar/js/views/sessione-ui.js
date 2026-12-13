@@ -1,7 +1,7 @@
 /**
  * sessione-ui.js — piccoli pezzi condivisi da Percorsi, Oggi e Sessione.
  */
-import { el, icon } from '../../../guitar-trainer/js/ui.js';
+import { el, icon } from '../trainer/ui.js';
 import { esercizio } from '../data.js';
 import { DRILLS } from '../presets.js';
 import { kindOf } from '../engine.js';

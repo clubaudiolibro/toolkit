@@ -68,12 +68,12 @@ export async function checkSchema() {
   const { data, error } = await sb().rpc('tabshelf_schema_version');
   if (error) {
     return { ok: false, found: null, expected: SCHEMA_VERSION,
-      message: 'Il database non è ancora preparato: esegui supabase/setup.sql nel SQL Editor di Supabase.' };
+      message: 'Il database non è ancora preparato: esegui supabase/tabshelf.sql nel SQL Editor di Supabase.' };
   }
   const found = Number(data);
   if (found < SCHEMA_VERSION) {
     return { ok: false, found, expected: SCHEMA_VERSION,
-      message: `Il database è a una versione precedente (${found}): esegui di nuovo supabase/setup.sql aggiornato.` };
+      message: `Il database è a una versione precedente (${found}): esegui di nuovo supabase/tabshelf.sql aggiornato.` };
   }
   return { ok: true, found, expected: SCHEMA_VERSION, message: '' };
 }

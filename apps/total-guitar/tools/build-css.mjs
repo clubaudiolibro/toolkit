@@ -1,15 +1,16 @@
 /**
- * build-css.mjs — prepara i fogli di stile di Total Guitar a partire da quelli di Guitar Trainer e TabShelf.
+ * build-css.mjs — prepara i fogli di stile di Total Guitar a partire da quelli (sorgenti) di Guitar Trainer e TabShelf,
+ * che ora stanno in tools/sorgenti/ (trainer.css e tabshelf.css).
  *
  * Total Guitar mostra nella stessa pagina gli esercizi (codice di Guitar Trainer) e la Libreria (codice
  * di TabShelf). I due styles.css hanno alcune classi con lo stesso nome (.toast, .empty, .chips…), quindi:
- *   - trainer.css   = apps/guitar-trainer/styles.css; le regole con classi in comune valgono solo
+ *   - trainer.css   = tools/sorgenti/trainer.css; le regole con classi in comune valgono solo
  *                     fuori dalla Libreria (@scope (body:not(.sec-lib)))
- *   - libreria.css  = apps/tabshelf/styles.css; tutto vale solo nella Libreria (@scope (body.sec-lib)),
+ *   - libreria.css  = tools/sorgenti/tabshelf.css; tutto vale solo nella Libreria (@scope (body.sec-lib)),
  *                     :root e body diventano :scope, main diventa .lib-main, @keyframes rinominati lib-*.
  * @scope non aumenta la specificità: le regole restano forti come negli originali.
  *
- * QUANDO RILANCIARLO: dopo ogni modifica a apps/guitar-trainer/styles.css o apps/tabshelf/styles.css.
+ * QUANDO RILANCIARLO: dopo ogni modifica a tools/sorgenti/trainer.css o tools/sorgenti/tabshelf.css.
  * Come (serve Node 18+):
  *   cd /tmp && npm i postcss@8
  *   NODE_PATH=/tmp/node_modules node apps/total-guitar/tools/build-css.mjs     (dalla radice della repo)
@@ -23,10 +24,9 @@ const require = createRequire(import.meta.url);
 const postcss = require('postcss');
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..', '..', '..');
-const TRAINER_SRC = join(root, 'apps/guitar-trainer/styles.css');
-const LIB_SRC = join(root, 'apps/tabshelf/styles.css');
-const OUT = join(root, 'apps/total-guitar');
+const TRAINER_SRC = join(here, 'sorgenti/trainer.css');
+const LIB_SRC = join(here, 'sorgenti/tabshelf.css');
+const OUT = join(here, '..');
 
 const HEADER = (src) => `/* FILE GENERATO da apps/total-guitar/tools/build-css.mjs a partire da ${src}.
    Non modificarlo a mano: cambia l'originale e rilancia lo script. */\n`;
@@ -53,7 +53,7 @@ const hasShared = (sel) => shared.some((c) => new RegExp(`\\${c}(?![\\w-])`).tes
     rule.replaceWith(g);
     g.append(rule);
   });
-  writeFileSync(join(OUT, 'trainer.css'), HEADER('apps/guitar-trainer/styles.css') + ast.toString());
+  writeFileSync(join(OUT, 'trainer.css'), HEADER('apps/total-guitar/tools/sorgenti/trainer.css') + ast.toString());
 }
 
 /* ------------------------------------------------------------------ libreria.css */
@@ -86,7 +86,7 @@ const hasShared = (sel) => shared.some((c) => new RegExp(`\\${c}(?![\\w-])`).tes
   const out = postcss.root();
   out.append(frames);
   out.append(scope);
-  writeFileSync(join(OUT, 'libreria.css'), HEADER('apps/tabshelf/styles.css') + out.toString() + '\n');
+  writeFileSync(join(OUT, 'libreria.css'), HEADER('apps/total-guitar/tools/sorgenti/tabshelf.css') + out.toString() + '\n');
 }
 
 console.log('Classi in comune:', shared.join(' '));

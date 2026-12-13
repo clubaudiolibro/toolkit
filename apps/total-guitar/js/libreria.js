@@ -1,24 +1,24 @@
 /**
  * libreria.js — la Libreria di Total Guitar: le schermate di TabShelf dentro la cornice di Total Guitar.
  *
- * Usa il codice di apps/tabshelf/js così com'è (stesse tabelle Supabase, stessi file, stesse funzioni).
+ * Usa il codice di apps/total-guitar/js/tabshelf così com'è (stesse tabelle Supabase, stessi file, stesse funzioni).
  * Qui c'è solo quello che in TabShelf faceva app.js: avvio dei dati (una volta sola, alla prima visita),
  * barra delle sezioni con il numero dei documenti da classificare, avvisi di spazio e trascinamento dei file.
  * L'accesso è quello unico della Toolbox: il client Supabase è quello condiviso (window.Toolbox).
  */
-import { useClient, checkSchema, signOut } from '../../tabshelf/js/sb.js';
-import { clearConfig } from '../../tabshelf/js/connection.js';
-import { setStorageUser, clearLocalCache } from '../../tabshelf/js/storage.js';
-import { state, loadAll, onChange, unclassifiedDocuments, spaceUsage } from '../../tabshelf/js/store.js';
-import { setBanner, confirmDialog, toastError } from '../../tabshelf/js/ui.js';
-import { formatBytes, errorMessage } from '../../tabshelf/js/util.js';
-import { SPACE } from '../../tabshelf/js/config.js';
-import { renderSettings } from '../../tabshelf/js/views/settings.js';
-import { renderLibrary } from '../../tabshelf/js/views/library.js';
-import { renderVisualizza } from '../../tabshelf/js/views/visualizza.js';
-import { renderUpload, addFiles } from '../../tabshelf/js/views/upload.js';
-import { renderTags } from '../../tabshelf/js/views/tags.js';
-import { renderTrash } from '../../tabshelf/js/views/trash.js';
+import { useClient, checkSchema, signOut } from './tabshelf/sb.js';
+import { clearConfig } from './tabshelf/connection.js';
+import { setStorageUser, clearLocalCache } from './tabshelf/storage.js';
+import { state, loadAll, onChange, unclassifiedDocuments, spaceUsage } from './tabshelf/store.js';
+import { setBanner, confirmDialog, toastError } from './tabshelf/ui.js';
+import { formatBytes, errorMessage } from './tabshelf/util.js';
+import { SPACE } from './tabshelf/config.js';
+import { renderSettings } from './tabshelf/views/settings.js';
+import { renderLibrary } from './tabshelf/views/library.js';
+import { renderVisualizza } from './tabshelf/views/visualizza.js';
+import { renderUpload, addFiles } from './tabshelf/views/upload.js';
+import { renderTags } from './tabshelf/views/tags.js';
+import { renderTrash } from './tabshelf/views/trash.js';
 
 /** Stato condiviso con la schermata Impostazioni di TabShelf (stessa forma di session in TabShelf). */
 const session = { user: null, config: null };
@@ -167,7 +167,7 @@ function updateBadges() {
   updateSpaceBanner();
 }
 
-/** Avviso quando il cestino o lo spazio totale superano le soglie (apps/tabshelf/js/config.js). */
+/** Avviso quando il cestino o lo spazio totale superano le soglie (apps/total-guitar/js/tabshelf/config.js). */
 function updateSpaceBanner() {
   if (!state.loaded) return;
   const sp = spaceUsage();

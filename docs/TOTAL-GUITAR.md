@@ -2,14 +2,14 @@
 
 App unica per la chitarra dentro il toolkit. Unisce TabShelf (libreria di tablature), Guitar Trainer (esercizi interattivi) e un nuovo motore che a ogni sessione decide cosa esercitare e per quanto tempo.
 
-Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3. Sessione senza timer a scalare: versione 1.4. Fase 4 (Progressi; TabShelf e Guitar Trainer tolti dalla home): versione 1.5.
+Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3. Sessione senza timer a scalare: versione 1.4. Fase 4 (Progressi; TabShelf e Guitar Trainer tolti dalla home): versione 1.5. Selezione multipla in «I miei esercizi» e codice di TabShelf e Guitar Trainer spostato dentro Total Guitar: versione 1.6.
 
 ---
 
 ## 1. Decisioni prese
 
 - **Nome:** Total Guitar. È un'app del toolkit nella categoria «chitarra», in `apps/total-guitar/`.
-- **Sostituisce TabShelf e Guitar Trainer.** Dalla 1.5 non sono più in home (`hidden: true` in `assets/js/apps.js`); i loro `index.html` portano a Total Guitar con la stessa schermata e i loro service worker si disattivano. Il loro codice in `js/` resta: lo usa Total Guitar (spostarlo dentro `apps/total-guitar` è un riordino possibile più avanti).
+- **Sostituisce TabShelf e Guitar Trainer.** Dalla 1.5 non sono più in home (`hidden: true` in `assets/js/apps.js`); i loro `index.html` portano a Total Guitar con la stessa schermata e i loro service worker si disattivano. Dalla 1.6 il loro codice sta dentro Total Guitar: `apps/total-guitar/js/tabshelf/` e `js/trainer/` (test in `test/trainer/`, stili sorgente in `tools/sorgenti/`, database di TabShelf in `supabase/tabshelf.sql`); nelle vecchie cartelle restano solo reindirizzamento e service worker.
 - **Dati esistenti tenuti tutti:** tab, file, tag, raccolte e storico del Trainer. Total Guitar usa lo stesso Supabase e legge le tabelle che ci sono già, quindi non c'è nessun trasloco.
 - **Tecnologia e stile:** stessa tecnologia del toolkit (niente build, login unico, prima tablet poi Supabase). Stile «Ciottolo» con tema chiaro e scuro.
 - **Uso:** soprattutto da tablet. Va bene che sia sempre online.

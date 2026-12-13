@@ -10,9 +10,9 @@ import { progressIndex, pathProgress } from './progress.js';
 import { buildCandidates } from './engine.js';
 import { keyOf } from './outline.js';
 import { ensureLibrary } from './libreria.js';
-import { activeDocuments } from '../../tabshelf/js/store.js';
-import { docTitle } from '../../tabshelf/js/filter.js';
-import * as gtStore from '../../guitar-trainer/js/store.js';
+import { activeDocuments } from './tabshelf/store.js';
+import { docTitle } from './tabshelf/filter.js';
+import * as gtStore from './trainer/store.js';
 
 export const data = {
   loaded: false, dbMissing: false, found: null,

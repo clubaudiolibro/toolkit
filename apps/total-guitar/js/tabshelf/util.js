@@ -77,7 +77,7 @@ export function errorMessage(err) {
   if (/JWT expired|invalid JWT|refresh_token/i.test(msg)) return 'La sessione è scaduta: accedi di nuovo.';
   if (/Invalid API key|No API key/i.test(msg)) return 'La chiave pubblica non è valida per questo progetto.';
   if (/duplicate key|unique/i.test(msg)) return 'Esiste già un elemento con lo stesso nome.';
-  if (/row-level security|permission denied/i.test(msg)) return 'Operazione non permessa dalle regole di sicurezza del database (hai eseguito setup.sql?).';
+  if (/row-level security|permission denied/i.test(msg)) return 'Operazione non permessa dalle regole di sicurezza del database (hai eseguito supabase/tabshelf.sql?).';
   if (/Payload too large|exceeded the maximum allowed size/i.test(msg)) return 'File troppo grande per lo spazio di archiviazione.';
   return msg;
 }
