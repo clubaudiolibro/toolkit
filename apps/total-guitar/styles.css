@@ -272,3 +272,11 @@ body.viewer-open .tabs-bottom { display: none; }
   .tg-quick .tk-input { flex-basis: 100%; }
   .tg-quick .tk-btn { width: 100%; justify-content: center; }
 }
+
+/* Sessione senza timer: tempi trascorsi in piccolo, solo informativi */
+.tg-focus-top { flex-wrap: wrap; }
+.tg-focus-top .tg-row-text { flex: 1 1 220px; }
+.tg-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: var(--tk-muted); font-size: .9rem; }
+.tg-stat-val { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tk-text); }
+.tg-stat-pause { margin-left: auto; border: 0; background: none; padding: 6px 4px; color: var(--tk-muted); font: 700 .85rem/1 var(--tk-font); text-decoration: underline; cursor: pointer; }
+.tg-focus.is-paused .tg-stat-val { opacity: .55; }

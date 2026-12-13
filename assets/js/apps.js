@@ -60,7 +60,7 @@ const APPS = [
     description: "Tutta la chitarra in un'app: ogni giorno una routine di esercizi pensata per i tuoi obiettivi, con libreria di tablature, esercizi interattivi e progressi.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.3",
+    version: "1.4",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
@@ -123,6 +123,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-13", app: "total-guitar", version: "1.4", text: "Sessione senza timer: la durata degli esercizi serve solo a comporre la routine. Su ogni esercizio resti quanto vuoi e passi al successivo con «Fatto» o «Salta»; in piccolo vedi il tempo trascorso sull'esercizio e nella sessione, solo come informazione. Niente più segnale a tempo scaduto." },
   { date: "2026-12-12", app: "toolbox", version: "3.7", text: "Backup globale aggiornato alla nuova struttura di Total Guitar (Path, esercizi, task)." },
   { date: "2026-12-12", app: "total-guitar", version: "1.3", text: "Nuova struttura dei percorsi: Path → Esercizi → Task, al posto di obiettivi e sottobiettivi. Un esercizio può stare in più Path e ha priorità, durata, collegamenti (esercizi del tool, tablature, link a YouTube e altri siti), metronomo, task e progresso (automatico da esercizi del tool, task e tablature, oppure a mano). Nuova scheda Percorsi con aggiunta veloce e «Da testo» per creare tutto da uno schema scritto (e copiarlo). La sessione mostra link e task da spuntare. Richiede di rilanciare supabase/total-guitar.sql: cancella obiettivi e catalogo della versione precedente." },
   { date: "2026-12-12", app: "total-guitar", version: "1.2", text: "Fase 3 di 4: nuova scheda Oggi (l'app si apre qui): scegli i minuti e ricevi la routine, calcolata da peso dei sottobiettivi, giorni dall'ultima volta e progresso, con «Cambia», «Togli» e «Rimescola». Sessione a un esercizio alla volta con timer già avviato (segnale a tempo scaduto, pausa, salta): esercizi interattivi dentro la sessione, tablature a schermo intero, esercizi liberi con metronomo; a «Fatto» una sola domanda (voto, BPM o livello). Riepilogo finale e «Hai ancora tempo?». Progresso e soglia nei sottobiettivi, progresso e prerequisiti nel catalogo." },
