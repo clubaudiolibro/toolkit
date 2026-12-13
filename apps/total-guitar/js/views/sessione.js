@@ -1,5 +1,9 @@
 /**
- * sessione.js — la sessione in corso (#/sessione): un esercizio alla volta, con il timer già avviato.
+ * sessione.js — la sessione in corso (#/sessione): un esercizio alla volta.
+ *
+ * Nessun timer a scalare: la durata serve solo a comporre la routine. Si resta su un esercizio quanto si vuole
+ * e si passa al successivo solo con «Fatto» o «Salta». In piccolo si vedono il tempo trascorso sull'esercizio e
+ * nella sessione (informazione per le statistiche).
  *
  * Per ogni esercizio si vede tutto quello che ha: note, esercizio del tool (gira dentro questa pagina con le
  * impostazioni salvate; se sono più d'uno si sceglie quale), tablature (visualizzatore di TabShelf a schermo
@@ -9,7 +13,7 @@
  */
 import * as gtStore from '../../../guitar-trainer/js/store.js';
 import { chips, seg } from '../../../guitar-trainer/js/ui.js';
-import { audioContext, output, unlock, stopAll } from '../../../guitar-trainer/js/audio.js';
+import { unlock, stopAll } from '../../../guitar-trainer/js/audio.js';
 import { createMetronome, clampBpm } from '../../../guitar-trainer/js/metronome.js';
 import * as trovaNota from '../../../guitar-trainer/js/views/trova-nota.js';
 import * as cheNota from '../../../guitar-trainer/js/views/che-nota.js';
@@ -64,10 +68,10 @@ function renderItem(ctx, it, onLeave) {
   const p = path(it.pathId);
   ctx.setTitle(`Esercizio ${s.current + 1} di ${s.items.length}`);
 
-  /* ---------- testata con timer e comandi ---------- */
-  const time = el('strong', { class: 'tg-clock', 'aria-live': 'off' });
-  const timeLabel = el('span', { class: 'tg-clock-label' });
-  const pauseBtn = el('button', { type: 'button', class: 'tk-btn' });
+  /* ---------- testata con comandi e tempi (solo informativi) ---------- */
+  const exTime = el('span', { class: 'tg-stat-val' });
+  const sesTime = el('span', { class: 'tg-stat-val' });
+  const pauseBtn = el('button', { type: 'button', class: 'tg-stat-pause' });
   const doneBtn = el('button', { type: 'button', class: 'tk-btn tk-btn--primary' }, icon('check'), el('span', { text: 'Fatto' }));
   const skipBtn = el('button', { type: 'button', class: 'tk-btn', text: 'Salta' });
   const head = el('section', { class: 'tk-card block tg-focus' },
@@ -75,32 +79,28 @@ function renderItem(ctx, it, onLeave) {
       el('span', { class: 'tk-icon-disc' }, kindIcon(es || it)),
       el('span', { class: 'tg-row-text' },
         el('strong', { class: 'tg-focus-title', text: es ? es.titolo : it.title }),
-        el('span', { class: 'tg-row-sub', text: [p ? p.nome : null, it.minutes + ' min'].filter(Boolean).join(' · ') }))),
-    el('div', { class: 'tg-focus-timer' }, el('div', { class: 'tg-clock-box' }, time, timeLabel),
-      el('div', { class: 'tg-focus-btns' }, pauseBtn, skipBtn, doneBtn)),
+        p ? el('span', { class: 'tg-row-sub', text: p.nome }) : null),
+      el('div', { class: 'tg-focus-btns' }, skipBtn, doneBtn)),
+    el('div', { class: 'tg-stats', 'aria-label': 'Tempo trascorso' },
+      el('span', {}, el('span', { text: 'Esercizio ' }), exTime),
+      el('span', {}, el('span', { text: 'Sessione ' }), sesTime),
+      pauseBtn),
     el('div', { class: 'tg-steps-bar', 'aria-hidden': 'true' }, ...s.items.map((x, i) =>
       el('span', { class: 'tg-step' + (i === s.current ? ' is-now' : x.status === 'done' ? ' is-done' : x.status === 'skipped' ? ' is-skip' : '') }))));
   const body = el('div', { class: 'tg-focus-body' });
   view.append(head, body);
 
-  /* ---------- timer ---------- */
-  const total = it.minutes * 60;
-  let beeped = session.elapsedSec() >= total;
+  /* ---------- tempi trascorsi: solo per le statistiche, nessun limite ---------- */
   const paintTime = () => {
-    const left = total - session.elapsedSec();
-    time.textContent = clock(left);
-    head.classList.toggle('is-over', left < 0);
-    timeLabel.textContent = !session.running() ? 'In pausa' : left < 0 ? 'Tempo finito: continua o tocca Fatto' : 'Rimanenti';
-    if (left < 0 && !beeped) { beeped = true; signal(); }
+    exTime.textContent = clock(session.elapsedSec());
+    sesTime.textContent = clock(session.minutesSoFar() * 60);
+    head.classList.toggle('is-paused', !session.running());
   };
-  const paintPause = () => {
-    pauseBtn.textContent = '';
-    pauseBtn.append(icon(session.running() ? 'stop' : 'play'), el('span', { text: session.running() ? 'Pausa' : 'Riprendi' }));
-  };
+  const paintPause = () => { pauseBtn.textContent = session.running() ? 'Pausa' : 'In pausa · riprendi'; };
   pauseBtn.addEventListener('click', () => { if (session.running()) session.pause(); else session.resume(); paintPause(); paintTime(); });
   session.resume();
   paintPause(); paintTime();
-  const tick = setInterval(paintTime, 250);
+  const tick = setInterval(paintTime, 1000);
   onLeave(() => clearInterval(tick));
 
   /* ---------- contenuto ---------- */
@@ -135,25 +135,6 @@ function renderItem(ctx, it, onLeave) {
   document.querySelector('.top-actions')?.replaceChildren(
     el('button', { type: 'button', class: 'round-btn', title: 'Termina la sessione', 'aria-label': 'Termina la sessione', on: { click: () => endSession(ctx) } }, icon('close')));
   onLeave(() => document.querySelector('.top-actions')?.replaceChildren());
-}
-
-/** Segnale leggero a tempo scaduto (due bip brevi e una vibrazione, se il telefono può). */
-function signal() {
-  try {
-    const c = audioContext();
-    if (c) {
-      for (const at of [0, 0.22]) {
-        const osc = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
-        osc.frequency.value = 880;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-        osc.connect(g).connect(output());
-        osc.start(t); osc.stop(t + 0.2);
-      }
-    }
-  } catch (e) { /* senza audio va bene lo stesso */ }
-  try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) { /* niente */ }
 }
 
 /** Task da spuntare (si salvano subito). */

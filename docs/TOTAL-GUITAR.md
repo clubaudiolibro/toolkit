@@ -2,7 +2,7 @@
 
 App unica per la chitarra dentro il toolkit. Unisce TabShelf (libreria di tablature), Guitar Trainer (esercizi interattivi) e un nuovo motore che a ogni sessione decide cosa esercitare e per quanto tempo.
 
-Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3.
+Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3. Sessione senza timer a scalare: versione 1.4.
 
 ---
 
@@ -130,11 +130,11 @@ Indichi i minuti in più. Il motore rifà il calcolo escludendo gli esercizi gi�
 ## 7. La sessione (modalità concentrazione)
 
 - Schermo intero, sempre acceso. Un esercizio alla volta, con il Path scritto sotto.
-- **Timer a scalare** già avviato. Allo scadere suona un segnale leggero ma non interrompe: decidi tu quando passare oltre.
+- **Nessun timer a scalare** (dalla versione 1.4): la durata serve solo al motore per comporre la routine. Su un esercizio si resta quanto si vuole e si passa al successivo solo con «Fatto» o «Salta». In piccolo si vedono il tempo trascorso sull'esercizio e nella sessione, solo come informazione (finiscono nelle statistiche).
 - Per ogni esercizio si vede tutto quello che ha, **dentro** la sessione: note, link esterni (si aprono in una nuova scheda), task da spuntare, tablature (visualizzatore di TabShelf a schermo intero), metronomo ed esercizi del tool (girano nella pagina con le impostazioni salvate; se sono più d'uno si sceglie quale).
 - **«Fatto»** chiede solo quello che serve: il voto delle tablature collegate e, se l'esercizio non ha una misura automatica, a che punto sei (0–100%). Gli esercizi del tool misurano da soli.
 - Si può anche **«Salta»**: niente penalità, l'esercizio torna candidato la volta dopo.
-- Ci sono pausa e «Termina sessione».
+- Una piccola «Pausa» ferma il conteggio dei tempi (succede da sola uscendo dalla sessione); la ✕ in alto termina la sessione.
 - **Fine sessione:** riepilogo (minuti, esercizi fatti, progressi cambiati), poi «Hai ancora tempo?».
 
 ---
