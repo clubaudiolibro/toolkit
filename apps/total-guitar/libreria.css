@@ -1,4 +1,4 @@
-/* FILE GENERATO da apps/total-guitar/tools/build-css.mjs a partire da apps/tabshelf/styles.css.
+/* FILE GENERATO da apps/total-guitar/tools/build-css.mjs a partire da apps/total-guitar/tools/sorgenti/tabshelf.css.
    Non modificarlo a mano: cambia l'originale e rilancia lo script. */
 
 @keyframes lib-spin { to { transform: rotate(360deg); } }

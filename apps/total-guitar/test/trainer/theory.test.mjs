@@ -1,7 +1,7 @@
-// Test del motore di teoria: node --test apps/guitar-trainer/test/
+// Test del motore di teoria: node --test apps/total-guitar/test/trainer/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as T from '../js/engine/theory.js';
+import * as T from '../../js/trainer/engine/theory.js';
 
 const notes = (root, scale) => T.scaleNotes(root, scale).map(x => x.note);
 const chord = (root, q) => T.chordNotes(root, q).map(x => x.note);

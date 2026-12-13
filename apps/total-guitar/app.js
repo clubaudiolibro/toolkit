@@ -2,32 +2,32 @@
  * app.js — avvio di Total Guitar e navigazione tra le schermate (indirizzi con #/...).
  *
  * Total Guitar riunisce in un'unica app:
- *   - Esercizi, Progressi, Impostazioni: le schermate di Guitar Trainer (apps/guitar-trainer/js),
+ *   - Esercizi, Progressi, Impostazioni: le schermate di Guitar Trainer (apps/total-guitar/js/trainer),
  *     con gli stessi indirizzi (#/, #/es/<esercizio>, #/progressi, #/impostazioni, #/microfono, #/database);
- *   - Libreria: le schermate di TabShelf (apps/tabshelf/js), vedi js/libreria.js;
+ *   - Libreria: le schermate di TabShelf (apps/total-guitar/js/tabshelf), vedi js/libreria.js;
  *   - Oggi e la sessione (#/oggi, #/sessione), Percorsi (#/percorsi, #/path/…, #/ex/…), I miei esercizi (#/catalogo): js/views,
  *     dati in js/data.js, motore della routine in js/engine.js e js/progress.js.
  * Il codice delle due app è usato così com'è: stessi dati, stesse funzioni.
  * Progetto completo e fasi successive (Oggi, Obiettivi): docs/TOTAL-GUITAR.md.
  */
-import { el, icon } from '../guitar-trainer/js/ui.js';
-import * as store from '../guitar-trainer/js/store.js';
-import { setVolume, stopAll } from '../guitar-trainer/js/audio.js';
-import * as wakelock from '../guitar-trainer/js/wakelock.js';
+import { el, icon } from './js/trainer/ui.js';
+import * as store from './js/trainer/store.js';
+import { setVolume, stopAll } from './js/trainer/audio.js';
+import * as wakelock from './js/trainer/wakelock.js';
 import * as progressiTool from './js/views/progressi-tool.js';
 import * as statistiche from './js/views/statistiche.js';
-import * as impostazioni from '../guitar-trainer/js/views/impostazioni.js';
-import * as microfono from '../guitar-trainer/js/views/microfono.js';
-import * as database from '../guitar-trainer/js/views/database.js';
-import * as trovaNota from '../guitar-trainer/js/views/trova-nota.js';
-import * as cheNota from '../guitar-trainer/js/views/che-nota.js';
-import * as scale from '../guitar-trainer/js/views/scale.js';
-import * as scaleMaggiori from '../guitar-trainer/js/views/scale-maggiori.js';
-import * as intervalli from '../guitar-trainer/js/views/intervalli.js';
-import * as accordiOrecchio from '../guitar-trainer/js/views/accordi-orecchio.js';
-import * as costruisci from '../guitar-trainer/js/views/costruisci.js';
-import * as gradi from '../guitar-trainer/js/views/gradi.js';
-import * as trovaGradi from '../guitar-trainer/js/views/trova-gradi.js';
+import * as impostazioni from './js/trainer/views/impostazioni.js';
+import * as microfono from './js/trainer/views/microfono.js';
+import * as database from './js/trainer/views/database.js';
+import * as trovaNota from './js/trainer/views/trova-nota.js';
+import * as cheNota from './js/trainer/views/che-nota.js';
+import * as scale from './js/trainer/views/scale.js';
+import * as scaleMaggiori from './js/trainer/views/scale-maggiori.js';
+import * as intervalli from './js/trainer/views/intervalli.js';
+import * as accordiOrecchio from './js/trainer/views/accordi-orecchio.js';
+import * as costruisci from './js/trainer/views/costruisci.js';
+import * as gradi from './js/trainer/views/gradi.js';
+import * as trovaGradi from './js/trainer/views/trova-gradi.js';
 import * as libreria from './js/libreria.js';
 import * as eserciziHome from './js/views/esercizi-home.js';
 import * as catalogo from './js/views/catalogo.js';

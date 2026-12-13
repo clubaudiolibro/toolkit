@@ -1,0 +1,32 @@
+# Total Guitar — test automatici: motore della routine, progresso, statistiche, schema da testo,
+# e (codice di Guitar Trainer) motore di teoria e rilevamento della nota.
+# Controlla note, scale, posizioni sul manico, intervalli, accordi, gradi, flashcard, record
+# e il rilevamento della nota con segnali sintetici a frequenze note.
+name: Total Guitar — test
+
+on:
+  pull_request:
+    paths:
+      - 'apps/total-guitar/**'
+      - '.github/workflows/total-guitar.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/total-guitar/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test
+        env:
+          TZ: Europe/Rome
+        run: node --test apps/total-guitar/test/*.test.mjs apps/total-guitar/test/trainer/*.test.mjs

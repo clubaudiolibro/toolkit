@@ -5,11 +5,10 @@ Web app statica (PWA installabile) che raccoglie:
 - **Diario degli Audiolibri** — `apps/audiolibri/`
 - **Citazioni in Immagine** — `apps/citazioni/` (accetta CSV e Excel .xlsx; template in `apps/citazioni/template-citazioni.xlsx`)
 - **Postcard audiolibri** — `apps/postcard-audiolibri/`
-- **TabShelf** — `apps/tabshelf/` (libreria di tablature con tag e filtri: si carica dal PC, si studia dal tablet; dati e file su Supabase. Guida completa più sotto)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
 - **NextMeal** — `apps/nextmeal/` (cosa mangiare al prossimo pasto: catalogo dei cibi, pasti registrati a porzioni, piano dei prossimi 3 pasti; dati su Supabase. Vedi «NextMeal» più sotto)
 - **FilmShelf** — `apps/filmshelf/` (film visti e watchlist con ricerca su TMDB, pensato per il telefono; dati su Supabase. Vedi «FilmShelf» più sotto)
-- **Guitar Trainer** — `apps/guitar-trainer/` (palestra di esercizi brevi per la chitarra: manico, scale con metronomo, orecchio e teoria, con record personali; dati su Supabase. Vedi «Guitar Trainer» più sotto). Il vecchio indirizzo `apps/music-theory/` porta qui.
+- **Total Guitar** — `apps/total-guitar/` (tutta la chitarra in un'app: routine di esercizi, percorsi, libreria di tablature ex TabShelf, esercizi interattivi ex Guitar Trainer, progressi; dati su Supabase. Vedi «Total Guitar» più sotto). I vecchi indirizzi `apps/tabshelf/`, `apps/guitar-trainer/` e `apps/music-theory/` portano qui.
 - `apps/tablature/` — contiene solo il reindirizzamento a TabShelf della vecchia *Guitar Tab Library* (vedi «Vecchia Guitar Tab Library»)
 
 Nessun build step e nessun framework: HTML, CSS e JavaScript (moduli ES) con percorsi relativi.
@@ -69,7 +68,7 @@ Codice: `assets/js/backup/` (`core.js`, `util.js`, `home-backup.js`, un adattato
   `assets/js/apps.js` (data, id dello strumento, versione, descrizione brevissima). Le modifiche alla homepage
   stessa usano l'id `toolbox`.
 - In fondo alla homepage, «Registro delle versioni» mostra questo storico.
-- TabShelf ha la sua versione anche in `apps/tabshelf/js/config.js` (`APP_VERSION`, visibile nelle Impostazioni
+- TabShelf ha la sua versione anche in `apps/total-guitar/js/tabshelf/config.js` (`APP_VERSION`, visibile nelle Impostazioni
   e nei backup): va tenuta uguale a quella di `apps.js`.
 
 ## Identità visiva (regole comuni a tutti gli strumenti)
@@ -94,11 +93,12 @@ Un'unica app per la chitarra (`apps/total-guitar/`) che riunisce TabShelf, Guita
 la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR.md`](docs/TOTAL-GUITAR.md).
 
 - **Schede:** Oggi (si apre qui), Esercizi (interattivi + «I miei esercizi»), Libreria, Percorsi, Progressi, Impostazioni.
-  Esercizi interattivi, Progressi e Impostazioni sono le schermate di Guitar Trainer (`apps/guitar-trainer/js`),
-  la Libreria quelle di TabShelf (`apps/tabshelf/js`), importate così come sono: stessi dati e stesse tabelle.
+  Esercizi interattivi, Progressi e Impostazioni sono le schermate di Guitar Trainer (`apps/total-guitar/js/trainer`),
+  la Libreria quelle di TabShelf (`apps/total-guitar/js/tabshelf`), importate così come sono: stessi dati e stesse tabelle.
   Dalla 1.5 TabShelf e Guitar Trainer non sono più in home (`hidden: true` in `apps.js`, nascosti da `home.js`): i loro
-  `index.html` reindirizzano a Total Guitar (stesso `#/…`) e i loro service worker si disattivano. **Non cancellare
-  `apps/tabshelf/js` né `apps/guitar-trainer/js`**: Total Guitar usa quel codice.
+  `index.html` reindirizzano a Total Guitar (stesso `#/…`) e i loro service worker si disattivano. Dalla 1.6 il loro
+  codice sta qui: `js/tabshelf/` e `js/trainer/` (usati così come sono), test in `test/trainer/`, stili sorgente in
+  `tools/sorgenti/`.
 - **Progressi (1.5):** «Riepilogo» (`js/stats.js` con test, `js/tg-charts.js`, `js/views/statistiche.js`, `#/statistiche`)
   ed «Esercizi del tool» (i progressi di Guitar Trainer, `#/progressi`).
 - **Database:** `supabase/total-guitar.sql` (schema versione 2; da eseguire una volta, poi si può rilanciare senza perdere
@@ -123,10 +123,16 @@ la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR
   (unisce, non cancella).
 - **Stili:** `trainer.css` e `libreria.css` sono **generati** da `tools/build-css.mjs` a partire dagli `styles.css`
   delle due app (le classi con lo stesso nome valgono solo nella loro sezione, grazie a `@scope`).
-  **Dopo ogni modifica a `apps/guitar-trainer/styles.css` o `apps/tabshelf/styles.css` va rilanciato lo script**
+  **Dopo ogni modifica a `apps/total-guitar/tools/sorgenti/trainer.css` o `apps/total-guitar/tools/sorgenti/tabshelf.css` va rilanciato lo script**
   (istruzioni in testa al file). Le regole proprie sono in `styles.css`.
 
 ## TabShelf
+
+> **Dalla versione 1.6 di Total Guitar** TabShelf non è più un'app a parte: le sue schermate sono la **Libreria** di
+> Total Guitar e il suo codice è in `apps/total-guitar/js/tabshelf/` (stili sorgente in
+> `apps/total-guitar/tools/sorgenti/tabshelf.css`, database in `supabase/tabshelf.sql`). In `apps/tabshelf/` restano solo
+> il reindirizzamento (`index.html`) e il service worker che si disattiva. Le note qui sotto descrivono funzioni, dati e
+> regole, che non sono cambiati; i dispositivi nuovi si collegano dalla home della Toolbox (login unico).
 
 Libreria di tablature (JPG, PNG, PDF) con tag organizzati in categorie.
 
@@ -161,7 +167,7 @@ Libreria di tablature (JPG, PNG, PDF) con tag organizzati in categorie.
    *Automatically expose new tables* può restare disattivato (i permessi li dà `setup.sql`).
 2. **Authentication → Sign In / Providers**: disattivare *Allow new users to sign up* e salvare.
    **Authentication → Users → Add user → Create new user**: email e password, con *Auto Confirm User* attivo.
-3. **SQL Editor**: incollare tutto `apps/tabshelf/supabase/setup.sql` ed eseguirlo (*Run*). È rilanciabile
+3. **SQL Editor**: incollare tutto `supabase/tabshelf.sql` ed eseguirlo (*Run*). È rilanciabile
    senza errori e senza perdere dati. Alla fine deve comparire la riga `tabshelf | false | 52428800`
    (bucket privato).
 4. Copiare il **Project URL** (Project Settings → Data API; se mostra `…/rest/v1/` l'app lo toglie da sola)
@@ -169,7 +175,7 @@ Libreria di tablature (JPG, PNG, PDF) con tag organizzati in categorie.
    Supabase possono cambiare nel tempo.
 
 **Aggiornamenti dello schema:** quando `setup.sql` cambia (la versione è in `tabshelf_schema_version()` e in
-`SCHEMA_VERSION` di `apps/tabshelf/js/config.js`), l'app mostra «Database da preparare»: basta rieseguire
+`SCHEMA_VERSION` di `apps/total-guitar/js/tabshelf/config.js`), l'app mostra «Database da preparare»: basta rieseguire
 il file nel SQL Editor.
 
 ### Collegare un dispositivo
@@ -186,11 +192,11 @@ il file nel SQL Editor.
 
 ### File e cache
 
-- `apps/tabshelf/js/config.js`: tutte le impostazioni (soglie di spazio, dimensioni delle immagini,
+- `apps/total-guitar/js/tabshelf/config.js`: tutte le impostazioni (soglie di spazio, dimensioni delle immagini,
   versioni delle librerie). Le librerie arrivano da jsDelivr con versione bloccata: supabase-js 2.119.0,
   PDF.js 6.5.438, jszip 3.10.2, qrcode-generator 2.0.4 (supabase-js anche in `index.html`).
-- `apps/tabshelf/js/storage.js`: unico punto di accesso ai file (URL firmati, cache delle miniature).
-- **Service worker** (`apps/tabshelf/service-worker.js`): gestisce solo i file dell'app e le librerie
+- `apps/total-guitar/js/tabshelf/storage.js`: unico punto di accesso ai file (URL firmati, cache delle miniature).
+- **Service worker** (oggi quello di Total Guitar, `apps/total-guitar/service-worker.js`; la descrizione che segue è quella del vecchio service worker di TabShelf): gestiva solo i file dell'app e le librerie
   jsDelivr, mai i dati o i file di Supabase. I file dell'app vengono presi prima dalla rete (gli
   aggiornamenti si vedono subito), la cache serve solo senza connessione. Le cache hanno prefisso
   `tabshelf-app-`. **`CACHE_VERSION`**: incrementarla (es. `tabshelf-app-v5` → `tabshelf-app-v6`) quando si
@@ -432,6 +438,12 @@ Stile comune della Toolbox (vedi «Stile e tema»), accento della categoria Film
 
 ## Guitar Trainer
 
+> **Dalla versione 1.6 di Total Guitar** Guitar Trainer non è più un'app a parte: i suoi esercizi sono la scheda
+> **Esercizi** di Total Guitar, i suoi progressi sono in Progressi → «Esercizi del tool». Il codice è in
+> `apps/total-guitar/js/trainer/`, i test in `apps/total-guitar/test/trainer/`, gli stili sorgente in
+> `apps/total-guitar/tools/sorgenti/trainer.css`. In `apps/guitar-trainer/` restano solo il reindirizzamento e il
+> service worker che si disattiva. Le note qui sotto descrivono funzioni e dati, che non sono cambiati.
+
 Palestra di esercizi brevi (2–5 minuti) per la chitarra, pensata per tablet Android e telefono (sezione Chitarra). Ha sostituito Music Theory (lezioni e percorsi): il vecchio indirizzo `apps/music-theory/` è solo un reindirizzamento, che toglie anche la vecchia app installata.
 
 - **Esercizi** (home dell'app, raggruppati; ogni card mostra il record):
@@ -444,10 +456,10 @@ Palestra di esercizi brevi (2–5 minuti) per la chitarra, pensata per tablet An
 - **Progressi:** per ogni esercizio record, grafico dello storico e dettagli (mappa del manico, precisione per intervallo e per tipo di accordo, confusioni, livelli delle flashcard). Nessun contatore di giorni consecutivi.
 - **Impostazioni:** notazione (C D E di default, oppure Do Re Mi), volume, tasti (0–12, fino a 15), orientamento del manico sul telefono, sensibilità del microfono, prova del microfono (accordatore).
 - **Motore separato dall'interfaccia:** `js/engine/` (nessun DOM) — `theory.js` (note, intervalli, scale, accordi, tonalità, gradi, spelling enarmonico: F# maggiore contiene E#, A7 = A C# E G), `neck.js` (box e posizioni CAGED), `pitch.js` (rilevamento della nota con l'algoritmo YIN; nota accettata se ferma ~150 ms entro ±50 cent), `quiz.js` (domande e controllo delle risposte), `leitner.js`, `weak.js` (punti deboli), `stats.js` (record e storico, ricalcolati sempre dalle sessioni).
-- **Test:** `node --test apps/guitar-trainer/test/*.test.mjs` (teoria, posizioni sul manico, domande, flashcard, record e rilevamento della nota con segnali sintetici). Girano anche su GitHub (`.github/workflows/guitar-trainer.yml`).
+- **Test:** `node --test apps/total-guitar/test/trainer/*.test.mjs` (teoria, posizioni sul manico, domande, flashcard, record e rilevamento della nota con segnali sintetici). Girano anche su GitHub (`.github/workflows/guitar-trainer.yml`).
 - **Audio:** tutto sintetizzato nel browser (corda pizzicata Karplus-Strong in `js/audio.js`; clic del metronomo in `js/metronome.js`, programmato con l'orologio di Web Audio e lookahead). **Microfono:** `js/mic.js`; se il permesso è negato l'esercizio prosegue a tocco con un messaggio.
 - **Database:** `supabase/guitar-trainer.sql` (una volta sola nel SQL Editor; rilanciabile). Tabelle `guitartrainer_sessioni` (una riga per sessione: esercizio, impostazioni, metriche, dettagli) e `guitartrainer_stato` (impostazioni, ultime impostazioni degli esercizi, flashcard) con RLS: ognuno vede e scrive solo le proprie righe, nessun accesso per `anon`. Versione dello schema in `guitartrainer_schema_version()` e in `SCHEMA_VERSION` di `js/config.js` (attuale: 1). Le vecchie tabelle `musictheory_*` si cancellano con `supabase/music-theory-rimozione.sql`.
 - **Sincronizzazione** (`js/store.js`): ogni modifica va prima nel browser (`localStorage`, chiave `guitartrainer.v1.<id utente>`) e poi su Supabase (subito, al ritorno della rete, quando l'app torna in primo piano e ogni minuto). Le sessioni si sommano tra dispositivi; per lo stato vince la modifica più recente.
 - **Backup globale:** incluso nel backup della home (`assets/js/backup/adapters/guitar-trainer.js`). **Se si aggiunge una tabella va aggiunta anche nell'adattatore.**
 - **Installazione (PWA):** `manifest.json` + `service-worker.js` (cache `guitartrainer-app-*`, prima la rete; non tocca mai Supabase). **`CACHE_VERSION`** va incrementata quando si aggiungono, rinominano o tolgono file del codice.
-- `APP_VERSION` in `apps/guitar-trainer/js/config.js` va tenuta uguale alla versione di `guitar-trainer` in `assets/js/apps.js`.
+- `APP_VERSION` in `apps/total-guitar/js/trainer/config.js` va tenuta uguale alla versione di `guitar-trainer` in `assets/js/apps.js`.

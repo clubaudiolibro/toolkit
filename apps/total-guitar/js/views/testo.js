@@ -3,7 +3,7 @@
  * oppure copia come testo quelli che ci sono (per modificarli o farli rivedere a Claude).
  * Formato: js/outline.js.
  */
-import { seg } from '../../../guitar-trainer/js/ui.js';
+import { seg } from '../trainer/ui.js';
 import { paths, membersOf, loose, tasksOf, importPlan, importOutline, loadLibrary } from '../data.js';
 import { parseOutline, toOutline, ESEMPIO } from '../outline.js';
 import { el, icon, toast, ready, attempt, textArea } from '../tg-ui.js';

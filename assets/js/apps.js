@@ -60,7 +60,7 @@ const APPS = [
     description: "Tutta la chitarra in un'app: ogni giorno una routine di esercizi pensata per i tuoi obiettivi, con libreria di tablature, esercizi interattivi e progressi.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.5",
+    version: "1.6",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
@@ -125,6 +125,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-13", app: "total-guitar", version: "1.6", text: "In «I miei esercizi» c'è «Seleziona»: scegli più esercizi (anche tutti) ed eliminali insieme, senza aprirli uno a uno. Nessun cambiamento visibile per il resto: il codice di TabShelf e Guitar Trainer ora sta tutto dentro Total Guitar." },
   { date: "2026-12-13", app: "total-guitar", version: "1.5", text: "Fase 4: nuova scheda Progressi con riepilogo (minuti della settimana e degli ultimi 30 giorni, sessioni, esercizi completati), calendario dei minuti suonati, minuti per settimana, tempo per Path, progresso di ogni Path e di ogni esercizio nel tempo. I record degli esercizi del tool restano in «Esercizi del tool»." },
   { date: "2026-12-13", app: "toolbox", version: "3.8", text: "TabShelf e Guitar Trainer non sono più in home: sono dentro Total Guitar (i vecchi indirizzi e le icone salvate portano lì; dati e backup non cambiano)." },
   { date: "2026-12-13", app: "total-guitar", version: "1.4", text: "Sessione senza timer: la durata degli esercizi serve solo a comporre la routine. Su ogni esercizio resti quanto vuoi e passi al successivo con «Fatto» o «Salta»; in piccolo vedi il tempo trascorso sull'esercizio e nella sessione, solo come informazione. Niente più segnale a tempo scaduto." },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scalePosition, scaleOnNeck, upDown, positionLabel, TRAIN_SCALES } from '../js/engine/neck.js';
-import { scaleNotes, pitchClass, STRINGS } from '../js/engine/theory.js';
+import { scalePosition, scaleOnNeck, upDown, positionLabel, TRAIN_SCALES } from '../../js/trainer/engine/neck.js';
+import { scaleNotes, pitchClass, STRINGS } from '../../js/trainer/engine/theory.js';
 
 const shape = list => {
   const by = {};

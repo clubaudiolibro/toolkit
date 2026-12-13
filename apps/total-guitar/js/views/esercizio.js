@@ -6,13 +6,13 @@
  *   #/ex/nuovo/p-<pathId>   nuovo, già dentro quel Path
  * Le modifiche (anche ai task) si salvano tutte insieme con «Salva».
  */
-import * as gtStore from '../../../guitar-trainer/js/store.js';
-import { seg, ctl } from '../../../guitar-trainer/js/ui.js';
+import * as gtStore from '../trainer/store.js';
+import { seg, ctl } from '../trainer/ui.js';
 import { BPM_OBIETTIVO_DEFAULT } from '../config.js';
 import { esercizio, paths, pathsOf, tasksOf, save, trash, setPaths, removeTask, newExercise, loadLibrary, libraryTabs, documentById, progressNow } from '../data.js';
 import { hasAutoProgress } from '../progress.js';
 import { DRILLS, describePreset, drillTitle } from '../presets.js';
-import { docTitle } from '../../../tabshelf/js/filter.js';
+import { docTitle } from '../tabshelf/filter.js';
 import { el, icon, toast, ready, attempt, field, textInput, textArea, numberInput, select, toggle, confirmBox } from '../tg-ui.js';
 import { svgIcon, hostOf, pctText } from './sessione-ui.js';
 

@@ -1,7 +1,7 @@
 // Rilevamento della nota con segnali sintetici a frequenze note.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectPitch, centsOff, freqToMidi, createStability } from '../js/engine/pitch.js';
+import { detectPitch, centsOff, freqToMidi, createStability } from '../../js/trainer/engine/pitch.js';
 
 const SR = 48000, N = 2048;
 const midiFreq = m => 440 * Math.pow(2, (m - 69) / 12);

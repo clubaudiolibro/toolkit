@@ -1,7 +1,7 @@
 /**
  * oggi.js — scheda Oggi: quanto tempo hai → routine proposta (con «Cambia» e «Togli») → «Inizia».
  */
-import { chips } from '../../../guitar-trainer/js/ui.js';
+import { chips } from '../trainer/ui.js';
 import { loadLibrary, progressNow, candidatesNow, path, paths, esercizi } from '../data.js';
 import { plan, swap, remove, totalMinutes } from '../engine.js';
 import * as session from '../session.js';
