@@ -14,7 +14,8 @@ import { el, icon } from '../guitar-trainer/js/ui.js';
 import * as store from '../guitar-trainer/js/store.js';
 import { setVolume, stopAll } from '../guitar-trainer/js/audio.js';
 import * as wakelock from '../guitar-trainer/js/wakelock.js';
-import * as progressi from '../guitar-trainer/js/views/progressi.js';
+import * as progressiTool from './js/views/progressi-tool.js';
+import * as statistiche from './js/views/statistiche.js';
 import * as impostazioni from '../guitar-trainer/js/views/impostazioni.js';
 import * as microfono from '../guitar-trainer/js/views/microfono.js';
 import * as database from '../guitar-trainer/js/views/database.js';
@@ -69,7 +70,7 @@ const TABS = [
   { id: 'esercizi', href: '#/', label: 'Esercizi', icon: () => icon('neck') },
   { id: 'libreria', href: '#/lib', label: 'Libreria', icon: libIcon },
   { id: 'percorsi', href: '#/percorsi', label: 'Percorsi', icon: goalIcon },
-  { id: 'progressi', href: '#/progressi', label: 'Progressi', icon: () => icon('progress') },
+  { id: 'progressi', href: '#/statistiche', label: 'Progressi', icon: () => icon('progress') },
   { id: 'impostazioni', href: '#/impostazioni', label: 'Impostazioni', icon: () => icon('settings') },
 ];
 
@@ -93,7 +94,8 @@ const ROUTES = [
   [new RegExp('^ex\\/(' + UUID + ')$'), () => esercizio, 'percorsi'],
   [/^tg-database$/, () => setup, 'percorsi'],
   [/^es\/([a-z-]+)$/, p => EX_VIEWS[p[0]], 'esercizi'],
-  [/^progressi(?:\/([a-z-]+))?$/, () => progressi, 'progressi'],
+  [/^statistiche$/, () => statistiche, 'progressi'],
+  [/^progressi(?:\/([a-z-]+))?$/, () => progressiTool, 'progressi'],
   [/^impostazioni$/, () => impostazioni, 'impostazioni'],
   [/^microfono(?:\/(.+))?$/, () => microfono, 'impostazioni'],
   [/^database$/, () => database, 'impostazioni'],
@@ -225,7 +227,7 @@ async function route(force = false) {
 }
 
 /** Le schermate che si aggiornano da sole quando arrivano dati da un altro dispositivo. */
-const LIVE = new Set([eserciziHome, progressi, impostazioni]);
+const LIVE = new Set([eserciziHome, progressiTool, impostazioni]);
 
 function paintSync() {
   const s = store.sync;

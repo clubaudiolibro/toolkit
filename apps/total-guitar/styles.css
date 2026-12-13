@@ -280,3 +280,60 @@ body.viewer-open .tabs-bottom { display: none; }
 .tg-stat-val { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--tk-text); }
 .tg-stat-pause { margin-left: auto; border: 0; background: none; padding: 6px 4px; color: var(--tk-muted); font: 700 .85rem/1 var(--tk-font); text-decoration: underline; cursor: pointer; }
 .tg-focus.is-paused .tg-stat-val { opacity: .55; }
+
+/* =====================================================================
+   Progressi (fase 4): numeri, calendario, barre, piccoli multipli
+   ===================================================================== */
+.tg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .tg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tg-tile { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.tg-tile-v { font: 800 1.6rem/1.1 var(--tk-font); font-variant-numeric: tabular-nums; }
+.tg-tile-v--sm { font-size: 1.2rem; }
+.tg-tile-l { color: var(--tk-muted); font-size: .88rem; font-weight: 700; }
+.tg-stat-sec { display: flex; flex-direction: column; gap: 10px; }
+.tg-stat-sec .tg-q { margin: 0; }
+.tg-readout { margin: 4px 0 0; min-height: 1.4em; color: var(--tk-muted); font-size: .92rem; }
+.tg-details summary { cursor: pointer; color: var(--tk-muted); font-weight: 700; font-size: .9rem; padding: 6px 0; }
+.tg-table { border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+.tg-table th, .tg-table td { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--tk-line); font-variant-numeric: tabular-nums; }
+
+/* Barre verticali */
+.tg-bar-fill { fill: var(--tk-accent-fill); }
+.tg-bar { cursor: pointer; outline: none; }
+.tg-bar.is-on .tg-bar-fill, .tg-bar:focus-visible .tg-bar-fill { fill: var(--tk-accent-strong); }
+.tg-bar:focus-visible rect { stroke: var(--tk-text); stroke-width: 2; }
+.tg-bar-val { font-weight: 800; fill: var(--tk-text); }
+
+/* Calendario */
+.tg-cal-box { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.tg-cal-nav { display: flex; align-items: center; gap: 10px; }
+.tg-cal-title { flex: 1; text-align: center; text-transform: capitalize; }
+.tg-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.tg-cal-h { text-align: center; color: var(--tk-muted); font-size: .8rem; font-weight: 700; }
+.tg-cal-c { aspect-ratio: 1; min-height: 38px; border: 0; border-radius: 8px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; font: inherit; color: var(--tk-text); cursor: pointer; }
+.tg-cal-c.is-empty { background: none; cursor: default; }
+.tg-cal-d { font-size: .82rem; font-weight: 700; line-height: 1; }
+.tg-cal-m { font-size: .72rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lv0 { background: var(--tk-surface-2); }
+.lv1 { background: color-mix(in srgb, var(--tk-accent-fill) 22%, var(--tk-surface)); }
+.lv2 { background: color-mix(in srgb, var(--tk-accent-fill) 45%, var(--tk-surface)); }
+.lv3 { background: color-mix(in srgb, var(--tk-accent-fill) 72%, var(--tk-surface)); color: var(--tk-on-accent); }
+.lv4 { background: var(--tk-accent-fill); color: var(--tk-on-accent); }
+.tg-cal-c.is-today { box-shadow: inset 0 0 0 2px var(--tk-text); }
+.tg-cal-legend { display: flex; align-items: center; gap: 4px; color: var(--tk-muted); font-size: .8rem; }
+.tg-cal-sw { width: 14px; height: 14px; border-radius: 4px; }
+
+/* Barre orizzontali */
+.tg-hbars { display: flex; flex-direction: column; gap: 8px; }
+.tg-hbar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; align-items: center; gap: 10px; }
+.tg-hbar-label { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-hbar-track { height: 12px; }
+.tg-hbar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--tk-accent-fill); }
+.tg-hbar-val { font-weight: 800; font-variant-numeric: tabular-nums; font-size: .92rem; }
+
+/* Piccoli multipli: un grafico per Path */
+.tg-multiples { display: grid; grid-template-columns: 1fr; gap: 12px; }   /* uno per riga: le scritte del grafico restano leggibili */
+.tg-multiple { padding: 12px; border-radius: var(--tk-radius); background: var(--tk-surface-2); min-width: 0; }
+.tg-multiple-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tg-multiple .chart { margin: 6px 0 0; }
+.tg-multiple .chart-svg { width: 100%; height: auto; }
