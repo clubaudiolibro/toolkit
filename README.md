@@ -96,7 +96,11 @@ la routine di esercizi automatica. Progetto completo e fasi: [`docs/TOTAL-GUITAR
 - **Schede:** Oggi (si apre qui), Esercizi (interattivi + «I miei esercizi»), Libreria, Percorsi, Progressi, Impostazioni.
   Esercizi interattivi, Progressi e Impostazioni sono le schermate di Guitar Trainer (`apps/guitar-trainer/js`),
   la Libreria quelle di TabShelf (`apps/tabshelf/js`), importate così come sono: stessi dati e stesse tabelle.
-  TabShelf e Guitar Trainer restano in home finché Total Guitar non è completa (fase 4), poi il loro codice si sposta qui.
+  Dalla 1.5 TabShelf e Guitar Trainer non sono più in home (`hidden: true` in `apps.js`, nascosti da `home.js`): i loro
+  `index.html` reindirizzano a Total Guitar (stesso `#/…`) e i loro service worker si disattivano. **Non cancellare
+  `apps/tabshelf/js` né `apps/guitar-trainer/js`**: Total Guitar usa quel codice.
+- **Progressi (1.5):** «Riepilogo» (`js/stats.js` con test, `js/tg-charts.js`, `js/views/statistiche.js`, `#/statistiche`)
+  ed «Esercizi del tool» (i progressi di Guitar Trainer, `#/progressi`).
 - **Database:** `supabase/total-guitar.sql` (schema versione 2; da eseguire una volta, poi si può rilanciare senza perdere
   nulla). Tabelle `totalguitar_path`, `_esercizi`, `_path_esercizi`, `_task`, `_sessioni`, `_esecuzioni`. Se trova le
   tabelle della versione 1 (obiettivi, sottobiettivi) le cancella. Senza, la scheda Percorsi spiega come prepararlo.

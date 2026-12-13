@@ -60,12 +60,13 @@ const APPS = [
     description: "Tutta la chitarra in un'app: ogni giorno una routine di esercizi pensata per i tuoi obiettivi, con libreria di tablature, esercizi interattivi e progressi.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.4",
+    version: "1.5",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
   {
     id: "tabshelf",
+    hidden: true,             // ritirato: è dentro Total Guitar (il vecchio indirizzo porta lì)
     title: "TabShelf",
     description: "Libreria di tablature con tag e filtri: carichi dal PC, studi dal tablet.",
     url: "./apps/tabshelf/index.html",
@@ -76,6 +77,7 @@ const APPS = [
   },
   {
     id: "guitar-trainer",
+    hidden: true,             // ritirato: è dentro Total Guitar (il vecchio indirizzo porta lì)
     title: "Guitar Trainer",
     description: "Palestra di esercizi brevi: note sul manico, scale con metronomo, orecchio e teoria, con record personali.",
     url: "./apps/guitar-trainer/index.html",
@@ -123,6 +125,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-13", app: "total-guitar", version: "1.5", text: "Fase 4: nuova scheda Progressi con riepilogo (minuti della settimana e degli ultimi 30 giorni, sessioni, esercizi completati), calendario dei minuti suonati, minuti per settimana, tempo per Path, progresso di ogni Path e di ogni esercizio nel tempo. I record degli esercizi del tool restano in «Esercizi del tool»." },
+  { date: "2026-12-13", app: "toolbox", version: "3.8", text: "TabShelf e Guitar Trainer non sono più in home: sono dentro Total Guitar (i vecchi indirizzi e le icone salvate portano lì; dati e backup non cambiano)." },
   { date: "2026-12-13", app: "total-guitar", version: "1.4", text: "Sessione senza timer: la durata degli esercizi serve solo a comporre la routine. Su ogni esercizio resti quanto vuoi e passi al successivo con «Fatto» o «Salta»; in piccolo vedi il tempo trascorso sull'esercizio e nella sessione, solo come informazione. Niente più segnale a tempo scaduto." },
   { date: "2026-12-12", app: "toolbox", version: "3.7", text: "Backup globale aggiornato alla nuova struttura di Total Guitar (Path, esercizi, task)." },
   { date: "2026-12-12", app: "total-guitar", version: "1.3", text: "Nuova struttura dei percorsi: Path → Esercizi → Task, al posto di obiettivi e sottobiettivi. Un esercizio può stare in più Path e ha priorità, durata, collegamenti (esercizi del tool, tablature, link a YouTube e altri siti), metronomo, task e progresso (automatico da esercizi del tool, task e tablature, oppure a mano). Nuova scheda Percorsi con aggiunta veloce e «Da testo» per creare tutto da uno schema scritto (e copiarlo). La sessione mostra link e task da spuntare. Richiede di rilanciare supabase/total-guitar.sql: cancella obiettivi e catalogo della versione precedente." },

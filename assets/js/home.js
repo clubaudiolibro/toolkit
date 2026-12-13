@@ -4,7 +4,8 @@
   const FILTER_KEY = "toolbox.filter";
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
   const CATS = (typeof CATEGORIES !== "undefined") ? CATEGORIES : {};
-  const LIST = (typeof APPS !== "undefined" && Array.isArray(APPS)) ? APPS : [];
+  const ALL = (typeof APPS !== "undefined" && Array.isArray(APPS)) ? APPS : [];
+  const LIST = ALL.filter(a => !a.hidden);     // hidden: true = strumento ritirato (resta nel registro delle versioni)
 
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -60,7 +61,7 @@
     if (!list) return;
     if (!log.length) { list.closest("details").hidden = true; return; }
     const names = {};
-    LIST.forEach(a => { names[a.id] = a.title; });
+    ALL.forEach(a => { names[a.id] = a.title; });
     names.toolbox = "Toolbox";
     list.textContent = "";
     const VISIBLE = 3;
