@@ -1134,6 +1134,7 @@ function makeZip(files) {
 }
 $('dlOne').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
+  if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
   const c = document.createElement('canvas'); await renderCard(c, items[current], S);
   saveBlob(await toBlob(c), fileName(current));
   markDownloaded([current]);
@@ -1144,6 +1145,7 @@ $('copy').addEventListener('click', async () => {
     const c = document.createElement('canvas'); await renderCard(c, items[current], S);
     const blob = await toBlob(c, 'image/png');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
     $('status').textContent = 'Immagine copiata negli appunti.'; $('status').className = 'hint';
     markDownloaded([current]);
   } catch (e) { $('status').textContent = 'Il browser non consente di copiare immagini: usa “Scarica”.'; $('status').className = 'hint warn'; }
@@ -1151,6 +1153,7 @@ $('copy').addEventListener('click', async () => {
 $('dlZip').addEventListener('click', async () => {
   const sel = Array.from(checked).filter(i => i < items.length && isVisible(items[i])).sort((a, b) => a - b);
   if (!sel.length) { $('status').textContent = 'Seleziona almeno una citazione.'; return; }
+  if (window.CitCloud) CitCloud.assignNumbers(sel.map(i => items[i]));
   const btn = $('dlZip'); btn.disabled = true; const files = []; const c = document.createElement('canvas'); let over = 0;
   for (let k = 0; k < sel.length; k++) {
     btn.textContent = 'Creo immagine ' + (k + 1) + ' di ' + sel.length + '…';

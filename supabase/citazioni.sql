@@ -54,6 +54,18 @@ create trigger citazioni_touch before update on public.citazioni
   for each row execute function public.citazioni_touch();
 
 
+-- Numero nel nome dei file (ordine di creazione). Lo assegna l'app alla prima creazione:
+-- ultimo numero usato + 1, mai meno di 105. Vuoto = citazione creata prima di questa regola.
+alter table public.citazioni add column if not exists num_file integer;
+
+-- Regola del 14/12/2026: «La gente si contorce per il terrore…» (Un mondo altrove) è la numero 104.
+update public.citazioni
+   set num_file = 104, creata = true, creata_il = coalesce(creata_il, now())
+ where num_file is null
+   and titolo ilike '%mondo altrove%'
+   and testo ilike 'la gente si contorce per il terrore%';
+
+
 -- ---------------------------------------------------------------------
 -- 2. PERMESSI E RLS: niente per "anon"; per "authenticated" solo le proprie righe
 -- ---------------------------------------------------------------------
@@ -67,8 +79,11 @@ create policy citazioni_own on public.citazioni for all to authenticated
 
 
 -- ---------------------------------------------------------------------
--- 3. CONTROLLO FINALE: deve mostrare 1 riga con rowsecurity = true
+-- 3. CONTROLLO FINALE: 1 riga con rowsecurity = true, poi la citazione 104
 -- ---------------------------------------------------------------------
 
 select tablename, rowsecurity from pg_tables
 where schemaname = 'public' and tablename = 'citazioni';
+
+-- deve mostrare la citazione numero 104
+select num_file, titolo, left(testo, 60) as inizio from public.citazioni where num_file = 104;
