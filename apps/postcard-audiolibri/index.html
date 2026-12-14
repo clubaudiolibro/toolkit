@@ -174,14 +174,32 @@
           <select id="size">
             <option value="1080x1350">1080 × 1350 · Verticale 4:5</option>
             <option value="1080x1920">1080 × 1920 · Story 9:16</option>
+            <option value="card63x88">Carta 63×88 mm · stampa (300 dpi)</option>
           </select>
         </label>
+        <div id="cardOpts" class="hidden">
+          <label class="check"><input type="checkbox" id="bleed"> Abbondanza 3 mm</label>
+          <label class="check"><input type="checkbox" id="guides"> Mostra guide di taglio</label>
+          <p class="hint">Taglio 744 × 1039 px; con l’abbondanza il file è 815 × 1110 px. Guide (solo a schermo, mai nel file): linea rosa = taglio, linea azzurra = zona di sicurezza a 3 mm. L’esportazione è sempre in PNG.</p>
+        </div>
         <label class="f">File
           <select id="fmt"><option value="png">PNG (qualità massima)</option><option value="jpeg">JPG (più leggero)</option></select>
         </label>
         <label class="f" id="jqWrap"><span class="lbl">Qualità JPG <span class="v" id="jqV"></span></span>
           <input type="range" id="jq" min="60" max="100" step="1">
         </label>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>Stampa</summary>
+      <div class="sec-body">
+        <div class="btns">
+          <button class="btn sm" id="dl10x15" type="button">Foto 10×15 (2 carte)</button>
+          <button class="btn sm" id="dlA4" type="button">A4 3×3 (9 carte)</button>
+        </div>
+        <p class="hint">Usano le cartoline selezionate in elenco, sempre nel formato carta 63×88 mm. A4: ZIP con i PNG e un PDF a dimensione reale.</p>
+        <p class="hint">10×15: ordina con opzione 'adatta/senza ritaglio'. A4: stampa al 100%, senza 'adatta alla pagina'.</p>
       </div>
     </details>
 
@@ -360,11 +378,12 @@ async function ensureFonts(list) {
 }
 
 /* ================= stato ================= */
+const SIZES = ['1080x1350', '1080x1920', 'card63x88'];
 const DEFAULTS = {
   size: '1080x1350', fmt: 'png', jq: 92,
   font: 'Poppins', titleUpper: true, genreMode: 'first', dateFmt: 'num',
   blur: 5.5, veil: 30, autoPal: true, accent: '#8a2a18', coverOn: true,
-  extra: '', extraPos: 'br'
+  extra: '', extraPos: 'br', bleed: true, guides: false
 };
 const $ = id => document.getElementById(id);
 const LS_KEY = 'postcard-settings-v3', TPL_KEY = 'postcard-templates-v3';
@@ -372,7 +391,7 @@ let S = Object.assign({}, DEFAULTS);
 try {
   const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
   if (saved) S = Object.assign(S, saved);
-  if (!['1080x1350', '1080x1920'].includes(S.size)) S.size = '1080x1350';
+  if (!SIZES.includes(S.size)) S.size = '1080x1350';
 } catch (e) {}
 let items = DATA.slice();
 let checked = new Set(items.map((_, i) => i));
@@ -410,7 +429,14 @@ function hslToHex(h, s, l) {
     return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
   return '#' + f(0) + f(8) + f(4);
 }
+/* Carta collezionabile 63×88 mm a 300 dpi. Il disegno usa uno spazio logico largo CARD.dw (900) unità:
+   una unità = CARD.k pixel (0,827), così i margini e i testi restano proporzionati al formato più stretto. */
+const CARD = { id: 'card63x88', tw: 744, th: 1039, bleedOff: 35, bleedTot: 71, dw: 900 };   // 3 mm ≈ 35 px; 744+71 = 815, 1039+71 = 1110
+CARD.k = CARD.tw / CARD.dw; CARD.dh = CARD.th / CARD.k;
+const isCard = s => s.size === CARD.id;
+const cardBleed = s => (isCard(s) && s.bleed) ? CARD.bleedOff : 0;    // bordo a sinistra/in alto (a destra/in basso: 36)
 function sizeOf(s) {
+  if (isCard(s)) { const t = cardBleed(s) ? CARD.bleedTot : 0; return [CARD.tw + t, CARD.th + t]; }
   return ['1080x1350','1080x1920'].includes(s.size) ? s.size.split('x').map(Number) : [1080,1350];
 }
 /* ================= copertine ================= */
@@ -682,11 +708,16 @@ function typoFix(t) { return String(t).replace(/\.\.\./g, '…').replace(/'/g, '
 
 /* ================= disegno della cartolina ================= */
 async function renderCard(canvas, item, s, scale = 1) {
-  const [w, h] = sizeOf(s), W = Math.round(w * scale), H = Math.round(h * scale), u = W / 1080, DW = 1080, DH = h;
+  const card = isCard(s), bo = cardBleed(s);
+  const [w, h] = sizeOf(s), W = Math.round(w * scale), H = Math.round(h * scale);
+  /* spazio di disegno: formati social = 1080 × altezza; carta = 900 × (1039 / 0,827), con l'abbondanza che esce dal bordo */
+  const u = card ? CARD.k * scale : W / 1080, DW = card ? CARD.dw : 1080, DH = card ? CARD.dh : h;
+  const bl = bo / CARD.k, FX = -bl, FY = -bl, FW = DW + (bo ? CARD.bleedTot / CARD.k : 0), FH = DH + (bo ? CARD.bleedTot / CARD.k : 0);   // area dello sfondo (con abbondanza)
+  const M = card ? 60 : 70;               // margine laterale del testo (carta: 60 u = 50 px, oltre i 35 px di sicurezza)
   const ff = fam(s.font);
   await ensureFonts(['400 30px ' + ff, '700 30px ' + ff, 'italic 700 30px ' + ff]);
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d'); ctx.setTransform(u, 0, 0, u, 0, 0);
+  const ctx = canvas.getContext('2d'); ctx.setTransform(u, 0, 0, u, bo * scale, bo * scale);
   const key = bookKey(item.t), cover = s.coverOn ? covers.get(key) : null;
   const [hue, sat] = (cover && s.autoPal) ? coverHS(key, cover) : hsFromHex(s.accent);
   const P = makePalette(hue, sat);
@@ -694,18 +725,19 @@ async function renderCard(canvas, item, s, scale = 1) {
   const mf = (wt, sz, it) => (it ? 'italic ' : '') + wt + ' ' + sz + 'px ' + ff;
 
   /* sfondo: copertina sfocata + velatura + dissolvenze nere in alto e in basso */
-  ctx.fillStyle = P.bg; ctx.fillRect(0, 0, DW, DH);
-  if (cover) drawBlurBg(ctx, cover, DW, DH, 8 + 4 * s.blur);
+  ctx.fillStyle = P.bg; ctx.fillRect(FX, FY, FW, FH);
+  if (cover) { ctx.save(); ctx.translate(FX, FY); drawBlurBg(ctx, cover, FW, FH, 8 + 4 * s.blur); ctx.restore(); }
   else {
     const g = ctx.createRadialGradient(DW * .5, DH * .35, 0, DW * .5, DH * .5, DH * .8);
     g.addColorStop(0, hslToHex(hue, Math.min(.5, sat * .6), .22)); g.addColorStop(1, hslToHex(hue, Math.min(.4, sat * .5), .07));
-    ctx.fillStyle = g; ctx.fillRect(0, 0, DW, DH);
+    ctx.fillStyle = g; ctx.fillRect(FX, FY, FW, FH);
   }
-  ctx.fillStyle = 'rgba(0,0,0,' + (s.veil / 100) + ')'; ctx.fillRect(0, 0, DW, DH);
-  let g = ctx.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, DW, 280);
-  g = ctx.createLinearGradient(0, DH - 420, 0, DH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.95)');
-  ctx.fillStyle = g; ctx.fillRect(0, DH - 420, DW, 420);
+  ctx.fillStyle = 'rgba(0,0,0,' + (s.veil / 100) + ')'; ctx.fillRect(FX, FY, FW, FH);
+  const fadeT = card ? 280 * DH / 1350 : 280, fadeB = card ? 420 * DH / 1350 : 420;   // dissolvenze proporzionali all'altezza
+  let g = ctx.createLinearGradient(0, 0, 0, fadeT); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(FX, FY, FW, fadeT - FY);
+  g = ctx.createLinearGradient(0, DH - fadeB, 0, DH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.95)');
+  ctx.fillStyle = g; ctx.fillRect(FX, DH - fadeB, FW, FY + FH - (DH - fadeB));
 
   /* dati */
   const num = String(item.num ?? '').trim(), numOK = /^\d{1,3}$/.test(num);
@@ -713,7 +745,7 @@ async function renderCard(canvas, item, s, scale = 1) {
   const d1 = parseDate(item.i), d2 = parseDate(item.f);
   const raw1 = cleanVal(item.i), raw2 = cleanVal(item.f);
   const showDates = !!(raw1 || raw2);
-  const maxTW = DW - 140;
+  const maxTW = DW - 2 * M;
   const segsW = segs => segs.reduce((a, sg) => { ctx.font = sg.f; return a + ctx.measureText(sg.t).width; }, 0);
   const fitSize = (mk, from, to) => { let z = from; while (z > to && segsW(mk(z)) > maxTW) z--; return z; };
 
@@ -749,14 +781,19 @@ async function renderCard(canvas, item, s, scale = 1) {
   const dSz = hasDur ? fitSize(durSegs, 36, 22) : 0, dH = dSz * 1.25;
 
   /* riga della serie */
-  const labFont = mf(400, 24), serTitleFont = z => mf(700, z);
+  const labFont = mf(400, card ? 27 : 24), serTitleFont = z => mf(700, z);
   const labW = t => { ctx.font = labFont; return spacedWidth(ctx, t, 4); };
   const volW = () => { if (!vol) return 0; const l = labW('VOLUME'); ctx.font = mf(700, 46); return 26 + 24 + 14 + l + 20 + ctx.measureText(vol).width + 30; };
-  const serW = z => { const l = labW('SERIE'); ctx.font = serTitleFont(z); return 26 + 38 + 16 + l + 22 + ctx.measureText(typoFix(serie)).width + 30; };
-  let sz = 38; if (serie) while (sz > 20 && serW(sz) + (vol ? 27 + volW() : 0) > DW - 100) sz--;
+  let serieTxt = typoFix(serie);
+  const serW = z => { const l = labW('SERIE'); ctx.font = serTitleFont(z); return 26 + 38 + 16 + l + 22 + ctx.measureText(serieTxt).width + 30; };
+  const serMax = DW - (card ? 2 * M : 100);
+  let sz = 38; if (serie) while (sz > 20 && serW(sz) + (vol ? 27 + volW() : 0) > serMax) sz--;
+  const serTot = () => serW(sz) + (vol ? 27 + volW() : 0);
+  let serOver = false;                    // carta: se la serie non entra nemmeno al corpo minimo si accorcia con «…» (e si avvisa)
+  if (card && serie && serTot() > serMax) { const full = serieTxt; let n = full.length; serOver = true; while (n > 3 && serTot() > serMax) { n--; serieTxt = full.slice(0, n).trimEnd() + '…'; } }
 
   /* composizione verticale: i blocchi assenti spariscono e lo spazio si redistribuisce */
-  const baseCw = Math.round(DW * (DH > 1500 ? 0.6 : 0.4417));
+  const baseCw = Math.round(DW * (card ? 0.5 : DH > 1500 ? 0.6 : 0.4417));
   const build = cw => {
     const L = []; if (numOK) L.push({ k: 'badge', h: 94, gap: 0, wt: 0 });
     L.push({ k: 'cover', h: cw, gap: numOK ? 13 : 0, wt: 0.5 });
@@ -768,7 +805,8 @@ async function renderCard(canvas, item, s, scale = 1) {
     if (showDates) { L.push({ k: 'phead', h: 36, gap: 32, wt: 1.5 }); L.push({ k: 'dates', h: 115, gap: 20, wt: 0.3 }); }
     return L;
   };
-  const y0 = numOK ? 25 : 44, end = DH - 72;
+  const sigBottom = !!(s.extra.trim() && s.extraPos[0] === 'b');
+  const y0 = card ? (numOK ? 52 : 58) : (numOK ? 25 : 44), end = DH - (card ? (sigBottom ? 96 : 60) : 72);   // carta: sempre oltre i 42 u (35 px) di sicurezza
   const nat = (L, gs) => L.reduce((a, b) => a + (b.wt ? b.gap * gs : b.gap) + b.h, y0);
   let cw = baseCw, L = build(cw), gs = 1, overflow = false;
   for (let i = 0; i < 60; i++) {
@@ -781,6 +819,7 @@ async function renderCard(canvas, item, s, scale = 1) {
   let y = y0; L.forEach(b => { b.gp = (b.wt ? b.gap * gs : b.gap) + (totW ? slack * b.wt / totW : 0); y += b.gp; b.y = y; y += b.h; });
 
   /* disegno blocchi */
+  const RL = card ? 64 : 72;              // inizio delle linee decorative
   const shadowOn = () => { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 2 * u; };
   const shadowOff = () => { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; };
   const drawSegs = (segs, cx, cy) => {
@@ -824,7 +863,7 @@ async function renderCard(canvas, item, s, scale = 1) {
     if (b.k === 'voto') {
       ctx.font = mf(700, 66); const tw = ctx.measureText('VOTO:').width, R = 33, pitch = 67, starsW = 4 * pitch + 2 * R;
       const pw = 38 + tw + 28 + starsW + 36, px = (DW - pw) / 2, cy = b.y + 55;
-      ruleLine(72, px - 24, cy, true); ruleLine(px + pw + 24, DW - 72, cy, false);
+      ruleLine(RL, px - 24, cy, true); ruleLine(px + pw + 24, DW - RL, cy, false);
       roundRectPath(ctx, px, b.y, pw, 110, 22); ctx.fillStyle = P.pill; ctx.fill();
       ctx.fillStyle = FG; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('VOTO:', px + 38, cy + 3);
       const sx0 = px + 38 + tw + 28 + R;
@@ -836,7 +875,7 @@ async function renderCard(canvas, item, s, scale = 1) {
       roundRectPath(ctx, x, b.y, sw, 85, 22); ctx.fillStyle = P.pill; ctx.fill();
       iconBooks(ctx, x + 26, cy - 19, 38, FG);
       ctx.font = labFont; ctx.fillStyle = FG75; ctx.textBaseline = 'middle'; drawSpaced(ctx, 'SERIE', x + 26 + 38 + 16, cy + 1, 4, 'left');
-      const tx = x + 26 + 38 + 16 + labW('SERIE') + 22; ctx.font = serTitleFont(sz); ctx.fillStyle = FG; ctx.textAlign = 'left'; ctx.fillText(typoFix(serie), tx, cy + 2);
+      const tx = x + 26 + 38 + 16 + labW('SERIE') + 22; ctx.font = serTitleFont(sz); ctx.fillStyle = FG; ctx.textAlign = 'left'; ctx.fillText(serieTxt, tx, cy + 2);
       if (vol) {
         x += sw + 27; roundRectPath(ctx, x, b.y, vw, 85, 22); ctx.fillStyle = P.pill; ctx.fill();
         iconBookmark(ctx, x + 26, cy - 17, 24, 34, FG);
@@ -849,20 +888,22 @@ async function renderCard(canvas, item, s, scale = 1) {
       const total = 36 + 18 + lw, x = (DW - total) / 2;
       iconCalendar(ctx, x, cy - 18, 36, FG);
       shadowOn(); ctx.fillStyle = FG85; ctx.textBaseline = 'middle'; drawSpaced(ctx, label, x + 36 + 18, cy + 1, 7, 'left'); shadowOff();
-      ruleLine(66, x - 26, cy, true); ruleLine(x + total + 26, DW - 66, cy, false);
+      ruleLine(RL - 6, x - 26, cy, true); ruleLine(x + total + 26, DW - (RL - 6), cy, false);
     }
     if (b.k === 'dates') {
       const t1 = d1 ? fmtDate(d1, s.dateFmt) : (raw1 || '—');
       const t2 = d2 ? fmtDate(d2, s.dateFmt) : (raw2 || (raw1 ? 'In corso' : '—'));
-      ctx.font = mf(700, 44); const bw = Math.max(330, Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 64), gp = 30;
+      let dfs = 44; const gp = 30;
+      const dateBW = () => { ctx.font = mf(700, dfs); return Math.max(card ? 300 : 330, Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width) + 64); };
+      let bw = dateBW(); if (card) while (2 * bw + gp > maxTW && dfs > 28) { dfs--; bw = dateBW(); }
       const x1 = (DW - (2 * bw + gp)) / 2, top = b.y + 17;
       [[x1, 'INIZIO', t1], [x1 + bw + gp, 'FINE', t2]].forEach(([bx, lab, txt]) => {
         roundRectPath(ctx, bx, top, bw, 98, 24); ctx.fillStyle = rgba(P.box, 0.92); ctx.fill();
         ctx.lineWidth = 3.5; ctx.strokeStyle = P.pill; roundRectPath(ctx, bx + 1.75, top + 1.75, bw - 3.5, 98 - 3.5, 23); ctx.stroke();
-        ctx.fillStyle = FG; ctx.font = mf(700, 44); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = FG; ctx.font = mf(700, dfs); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         const tm = ctx.measureText(txt); const asc = tm.actualBoundingBoxAscent, desc = tm.actualBoundingBoxDescent;
         ctx.fillText(txt, bx + bw / 2, top + 49 + (asc - desc) / 2);
-        ctx.font = mf(700, 20); const tw = spacedWidth(ctx, lab, 3.5) + 40;
+        ctx.font = mf(700, card ? 24 : 20); const tw = spacedWidth(ctx, lab, 3.5) + 40;
         roundRectPath(ctx, bx + bw / 2 - tw / 2, top - 17, tw, 34, 17); ctx.fillStyle = P.pill; ctx.fill();
         ctx.fillStyle = FG; ctx.textBaseline = 'middle'; drawSpaced(ctx, lab, bx + bw / 2, top + 1, 3.5, 'center');
       });
@@ -872,12 +913,12 @@ async function renderCard(canvas, item, s, scale = 1) {
 
   /* firma facoltativa */
   if (s.extra.trim()) {
-    const p = s.extraPos, ex = p[1] === 'r' ? DW - 44 : p[1] === 'l' ? 44 : DW / 2;
+    const p = s.extraPos, sm = card ? M : 44, ex = p[1] === 'r' ? DW - sm : p[1] === 'l' ? sm : DW / 2;
     ctx.textAlign = p[1] === 'r' ? 'right' : p[1] === 'l' ? 'left' : 'center'; ctx.textBaseline = 'middle';
-    let fs = 22; ctx.font = mf(400, fs); while (ctx.measureText(s.extra).width > DW - 88 && fs > 10) { fs--; ctx.font = mf(400, fs); }
-    ctx.fillStyle = rgba(P.fg, 0.6); ctx.fillText(s.extra, ex, p[0] === 't' ? 24 : DH - 26);
+    let fs = card ? 26 : 22; ctx.font = mf(400, fs); while (ctx.measureText(s.extra).width > DW - 2 * sm && fs > 10) { fs--; ctx.font = mf(400, fs); }
+    ctx.fillStyle = rgba(P.fg, 0.6); ctx.fillText(s.extra, ex, card ? (p[0] === 't' ? 64 : DH - 64) : (p[0] === 't' ? 24 : DH - 26));
   }
-  return { overflow, W, H };
+  return { overflow: overflow || serOver, W, H };
 }
 
 /* ================= anteprima ================= */
@@ -900,11 +941,21 @@ async function drawPreview() {
   const r = await renderCard(off, item, S, scale);
   if (token !== renderToken) return;
   const cv = $('preview'); cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
-  $('counter').textContent = (current + 1) + ' di ' + items.length + ' · ' + W + ' × ' + H + ' px';
+  if (isCard(S) && S.guides) drawGuides(cv.getContext('2d'), cardBleed(S) * scale, scale);
+  $('counter').textContent = (current + 1) + ' di ' + items.length + ' · ' + W + ' × ' + H + ' px' + (isCard(S) ? (cardBleed(S) ? ' · taglio ' + CARD.tw + ' × ' + CARD.th : ' · a filo') : '');
   const st = $('status');
   if (r.overflow) { st.textContent = 'Testi molto lunghi: controlla l’anteprima.'; st.className = 'hint warn'; lastOverflow = true; }
   else if (lastOverflow) { st.textContent = ''; st.className = 'hint'; lastOverflow = false; }
   updateCoverUI();
+}
+
+/* guide solo a schermo: sono disegnate sul canvas dell'anteprima, mai in quelli usati per scaricare */
+function drawGuides(ctx, b, scale) {
+  const line = (inset, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([10, 6]);
+    ctx.strokeRect(b + inset * scale + 1, b + inset * scale + 1, (CARD.tw - 2 * inset) * scale - 2, (CARD.th - 2 * inset) * scale - 2);
+  };
+  ctx.save(); line(0, '#ff2d95'); line(CARD.bleedOff, '#00b4e6'); ctx.restore();
 }
 
 /* ================= lista ================= */
@@ -976,7 +1027,8 @@ $('exportCsv').addEventListener('click', () => {
 });
 
 /* ================= download ================= */
-function ext() { return S.fmt === 'jpeg' ? 'jpg' : 'png'; }
+const effFmt = () => isCard(S) ? 'png' : S.fmt;     // la carta si esporta sempre in PNG (niente artefatti in stampa)
+function ext() { return effFmt() === 'jpeg' ? 'jpg' : 'png'; }
 function cleanFilePart(t) { return String(t || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function fileName(i) {
   const it = items[i], n = numberLabel(it.num) || String(i + 1).padStart(3, '0');
@@ -987,7 +1039,7 @@ function saveBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-function toBlob(canvas, type, q) { return new Promise(res => canvas.toBlob(res, type || (S.fmt === 'jpeg' ? 'image/jpeg' : 'image/png'), q || S.jq / 100)); }
+function toBlob(canvas, type, q) { return new Promise(res => canvas.toBlob(res, type || (effFmt() === 'jpeg' ? 'image/jpeg' : 'image/png'), q || S.jq / 100)); }
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 function makeZip(files) {
@@ -1017,7 +1069,7 @@ function makeZip(files) {
 $('dlOne').addEventListener('click', async () => {
   if (!items.length) return;
   const c = document.createElement('canvas'); await renderCard(c, items[current], S);
-  saveBlob(await toBlob(c), fileName(current));
+  saveBlob(await exportBlob(c), fileName(current));
 });
 $('copy').addEventListener('click', async () => {
   if (!items.length) return;
@@ -1036,7 +1088,7 @@ $('dlZip').addEventListener('click', async () => {
   for (let k = 0; k < sel.length; k++) {
     btn.textContent = 'Creo immagine ' + (k + 1) + ' di ' + sel.length + '…';
     const r = await renderCard(c, items[sel[k]], S); if (r.overflow) over++;
-    const blob = await toBlob(c);
+    const blob = await exportBlob(c);
     files.push({ name: fileName(sel[k]), data: new Uint8Array(await blob.arrayBuffer()) });
   }
   const [W, H] = sizeOf(S);
@@ -1046,6 +1098,149 @@ $('dlZip').addEventListener('click', async () => {
   $('status').className = over ? 'hint warn' : 'hint';
   } catch(e) { $('status').textContent='Esportazione non riuscita: '+e.message; } finally { btn.disabled=false;updateZipLabel(); }
 });
+
+/* ================= stampa: fogli impaginati ================= */
+const MM = 300 / 25.4;                                   // pixel per millimetro a 300 dpi
+const MARK = { len: Math.round(4 * MM), w: 3, off: Math.round(MM), color: '#333333' };   // segni: 4 mm, ~0,25 mm, a 1 mm dalla carta
+const dpiBytes = async blob => {                         // scrive 300 dpi (11811 px/m) nel PNG, così il laboratorio lo stampa a misura
+  const b = new Uint8Array(await blob.arrayBuffer());
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); dv.setUint32(8, 11811); dv.setUint32(12, 11811); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(b.length + 21); out.set(b.subarray(0, 33)); out.set(chunk, 33); out.set(b.subarray(33), 54);
+  return out;
+};
+async function exportBlob(canvas) {
+  const blob = await toBlob(canvas);
+  return isCard(S) && blob.type === 'image/png' ? new Blob([await dpiBytes(blob)], { type: 'image/png' }) : blob;
+}
+function drawMarks(ctx, xs, ys, x0, y0, x1, y1) {          // segni nel margine esterno, uno per ogni linea di taglio
+  ctx.fillStyle = MARK.color; const a = MARK.off, L = MARK.len, t = MARK.w;
+  xs.forEach(x => { ctx.fillRect(x - 1, y0 - a - L, t, L); ctx.fillRect(x - 1, y1 + a, t, L); });
+  ys.forEach(y => { ctx.fillRect(x0 - a - L, y - 1, L, t); ctx.fillRect(x1 + a, y - 1, L, t); });
+}
+/* Foto 10×15 (1800×1200): 2 carte affiancate e centrate, 2 mm di spazio. L'abbondanza si usa solo se fuori dalle carte
+   restano 3 mm di abbondanza + 4 mm di segno; tra le due carte la parte di abbondanza è tagliata a metà dello spazio. */
+function layout10x15(W, H, wantBleed) {
+  const gap = Math.round(2 * MM), cw = CARD.tw, ch = CARD.th;
+  const x0 = Math.floor((W - (2 * cw + gap)) / 2), y0 = Math.floor((H - ch) / 2);
+  const need = CARD.bleedOff + MARK.len;                 // margine minimo: abbondanza + segno
+  const bleed = !!wantBleed && Math.min(x0, y0, W - x0 - 2 * cw - gap, H - y0 - ch) >= need;
+  return { gap, x0, y0, bleed, slots: [x0, x0 + cw + gap] };
+}
+async function sheet10x15(W, H, cvs, L) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const b = L.bleed ? CARD.bleedOff : 0, half = Math.floor(L.gap / 2);
+  cvs.forEach((cv, i) => {
+    const x = L.slots[i], last = i === 1;
+    ctx.save();
+    if (b) { const l = i === 0 ? x - b : x - half, r = last ? x + CARD.tw + b : x + CARD.tw + half; ctx.beginPath(); ctx.rect(l, L.y0 - b, r - l, CARD.th + 2 * b); ctx.clip(); }
+    ctx.drawImage(cv, x - b, L.y0 - b); ctx.restore();
+  });
+  const n = cvs.length, xs = [L.slots[0], L.slots[0] + CARD.tw]; if (n > 1) xs.push(L.slots[1], L.slots[1] + CARD.tw);
+  drawMarks(ctx, xs, [L.y0, L.y0 + CARD.th], L.slots[0], L.y0, L.slots[1] + CARD.tw, L.y0 + CARD.th);
+  return c;
+}
+/* A4 verticale (2480×3508): griglia 3×3 centrata, carte a contatto, senza abbondanza */
+const A4 = { W: 2480, H: 3508, cols: 3, rows: 3 };
+function layoutA4() { return { x0: Math.floor((A4.W - A4.cols * CARD.tw) / 2), y0: Math.floor((A4.H - A4.rows * CARD.th) / 2) }; }
+function sheetA4(cvs, L) {
+  const c = document.createElement('canvas'); c.width = A4.W; c.height = A4.H; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4.W, A4.H);
+  cvs.forEach((cv, i) => ctx.drawImage(cv, L.x0 + (i % A4.cols) * CARD.tw, L.y0 + Math.floor(i / A4.cols) * CARD.th));
+  const cols = Math.min(A4.cols, cvs.length), rows = Math.ceil(cvs.length / A4.cols);
+  const xs = [], ys = []; for (let i = 0; i <= cols; i++) xs.push(L.x0 + i * CARD.tw); for (let j = 0; j <= rows; j++) ys.push(L.y0 + j * CARD.th);
+  drawMarks(ctx, xs, ys, L.x0, L.y0, L.x0 + A4.cols * CARD.tw, L.y0 + A4.rows * CARD.th);
+  return c;
+}
+/* PDF minimo senza librerie: una pagina A4 (595,276 × 841,89 pt = 210 × 297 mm) per foglio, immagine a pagina intera
+   (2480 px a 300 dpi = 210 mm, quindi scala 100%). I pixel sono compressi senza perdite (Flate con predittore «Up»). */
+async function deflate(u8) {
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+}
+async function pdfPage(canvas) {
+  const w = canvas.width, h = canvas.height, px = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+  const rl = 1 + w * 3, raw = new Uint8Array(rl * h);
+  for (let y = 0; y < h; y++) {
+    const o = y * rl; raw[o] = 2;
+    for (let x = 0, i = y * w * 4, q = o + 1, up = i - w * 4; x < w; x++, i += 4, up += 4, q += 3) {
+      if (y) { raw[q] = px[i] - px[up]; raw[q + 1] = px[i + 1] - px[up + 1]; raw[q + 2] = px[i + 2] - px[up + 2]; }
+      else { raw[q] = px[i]; raw[q + 1] = px[i + 1]; raw[q + 2] = px[i + 2]; }
+    }
+  }
+  return { w, h, data: await deflate(raw) };
+}
+function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = p => { const u = typeof p === 'string' ? enc.encode(p) : p; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; add(n + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); };
+  const PW = '595.276', PH = '841.89', N = pages.length;
+  add('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, ['<< /Type /Pages /Count ' + N + ' /Kids [' + pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>']);
+  pages.forEach((pg, i) => {
+    const a = 3 + i * 3, content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+    obj(a, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (a + 2) + ' 0 R >> >> /Contents ' + (a + 1) + ' 0 R >>']);
+    obj(a + 1, ['<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream']);
+    obj(a + 2, ['<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ' + pg.w + ' >> /Length ' + pg.data.length + ' >>\nstream\n', pg.data, '\nendstream']);
+  });
+  const xref = len, total = 3 + N * 3; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+  for (let n = 1; n < total; n++) add(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+function printSelection() {
+  const sel = Array.from(checked).filter(i => i < items.length).sort((a, b) => a - b);
+  if (!sel.length) { $('status').textContent = 'Seleziona almeno una cartolina.'; $('status').className = 'hint warn'; }
+  return sel;
+}
+async function runPrint(btn, job) {
+  const sel = printSelection(); if (!sel.length) return;
+  const label = btn.textContent, all = [$('dl10x15'), $('dlA4')]; all.forEach(b => b.disabled = true);
+  try { await job(sel, t => { btn.textContent = t; }); }
+  catch (e) { $('status').textContent = 'Esportazione non riuscita: ' + e.message; $('status').className = 'hint warn'; }
+  finally { all.forEach(b => b.disabled = false); btn.textContent = label; }
+}
+/* le carte per la stampa usano sempre il formato carta, qualunque sia la dimensione scelta nel pannello */
+const cardCanvas = async (item, bleed) => {
+  const c = document.createElement('canvas'), r = await renderCard(c, item, Object.assign({}, S, { size: CARD.id, bleed }));
+  return { c, over: r.overflow };
+};
+const pngDpi = async c => dpiBytes(await new Promise(res => c.toBlob(res, 'image/png')));
+const sheetName = (tag, n) => 'foglio_' + tag + '_' + String(n).padStart(3, '0') + '.png';
+
+$('dl10x15').addEventListener('click', () => runPrint($('dl10x15'), async (sel, say) => {
+  const W = 1800, H = 1200, L = layout10x15(W, H, S.bleed), files = []; let over = 0;
+  for (let k = 0, sh = 1; k < sel.length; k += 2, sh++) {
+    say('Foglio ' + sh + ' di ' + Math.ceil(sel.length / 2) + '…');
+    const cvs = [];
+    for (const i of sel.slice(k, k + 2)) { const r = await cardCanvas(items[i], L.bleed); if (r.over) over++; const cp = document.createElement('canvas'); cp.width = r.c.width; cp.height = r.c.height; cp.getContext('2d').drawImage(r.c, 0, 0); cvs.push(cp); }
+    files.push({ name: sheetName('10x15', sh), data: await pngDpi(await sheet10x15(W, H, cvs, L)) });
+  }
+  saveBlob(makeZip(files), 'postcard-fogli-10x15.zip');
+  $('status').textContent = 'ZIP scaricato: ' + files.length + ' fogli 10×15 (' + W + ' × ' + H + ' px), ' + (L.bleed ? 'con' : 'senza') + ' abbondanza'
+    + (S.bleed && !L.bleed ? ' (non c’è posto per l’abbondanza insieme ai segni di taglio)' : '') + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.');
+  $('status').className = over ? 'hint warn' : 'hint';
+}));
+$('dlA4').addEventListener('click', () => runPrint($('dlA4'), async (sel, say) => {
+  const L = layoutA4(), files = [], pdfPages = [], per = A4.cols * A4.rows, nSheets = Math.ceil(sel.length / per), canPdf = typeof CompressionStream === 'function'; let over = 0;
+  for (let k = 0, sh = 1; k < sel.length; k += per, sh++) {
+    const cvs = [];
+    for (const i of sel.slice(k, k + per)) {
+      say('Foglio ' + sh + ' di ' + nSheets + ' · carta ' + (cvs.length + 1) + '…');
+      const r = await cardCanvas(items[i], false); if (r.over) over++; const cp = document.createElement('canvas'); cp.width = r.c.width; cp.height = r.c.height; cp.getContext('2d').drawImage(r.c, 0, 0); cvs.push(cp);
+    }
+    const sc = sheetA4(cvs, L);
+    files.push({ name: sheetName('A4', sh), data: await pngDpi(sc) });
+    if (canPdf) { say('PDF: pagina ' + sh + ' di ' + nSheets + '…'); pdfPages.push(await pdfPage(sc)); }
+  }
+  if (canPdf) files.push({ name: 'fogli_A4.pdf', data: new Uint8Array(await makePdf(pdfPages).arrayBuffer()) });
+  saveBlob(makeZip(files), 'postcard-fogli-A4.zip');
+  $('status').textContent = 'ZIP scaricato: ' + nSheets + ' fogli A4 (' + A4.W + ' × ' + A4.H + ' px)' + (canPdf ? ' più il PDF a dimensione reale' : ' (il PDF non è disponibile in questo browser)') + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.');
+  $('status').className = over ? 'hint warn' : 'hint';
+}));
 
 /* ================= CSV ================= */
 function parseCSV(text) {
@@ -1235,11 +1430,11 @@ function fillFontSelect(sel) {
 }
 fillFontSelect($('font'));
 const FIELDS = ['size', 'fmt', 'font', 'genreMode', 'dateFmt', 'accent', 'extra', 'extraPos'];
-const CHECKS = ['titleUpper', 'autoPal', 'coverOn'];
+const CHECKS = ['titleUpper', 'autoPal', 'coverOn', 'bleed', 'guides'];
 const RANGES = ['jq', 'veil', 'blur'];
 const FMT = { jq: v => v + '%', veil: v => v + '%', blur: v => v };
 function syncInputs() {
-  if (!['1080x1350', '1080x1920'].includes(S.size)) S.size = '1080x1350';
+  if (!SIZES.includes(S.size)) S.size = '1080x1350';
   FIELDS.forEach(k => { $(k).value = S[k]; });
   CHECKS.forEach(k => { $(k).checked = !!S[k]; });
   RANGES.forEach(k => { $(k).value = S[k]; });
@@ -1247,11 +1442,14 @@ function syncInputs() {
 }
 function refreshUI() {
   RANGES.forEach(k => { const el = $(k + 'V'); if (el) el.textContent = FMT[k](S[k]); });
-  $('jqWrap').classList.toggle('hidden', S.fmt !== 'jpeg');
+  const cardOn = isCard(S);
+  $('cardOpts').classList.toggle('hidden', !cardOn);
+  $('fmt').disabled = cardOn; $('fmt').value = cardOn ? 'png' : S.fmt;     // formato carta: sempre PNG
+  $('jqWrap').classList.toggle('hidden', S.fmt !== 'jpeg' || cardOn);
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
 function onChange() {
-  FIELDS.forEach(k => { S[k] = $(k).value; });
+  FIELDS.forEach(k => { if (k === 'fmt' && $(k).disabled) return; S[k] = $(k).value; });
   CHECKS.forEach(k => { S[k] = $(k).checked; });
   RANGES.forEach(k => { S[k] = parseFloat($(k).value); });
   save(); refreshUI(); schedulePreview();
