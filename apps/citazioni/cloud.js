@@ -11,6 +11,9 @@
   const TABLE = "citazioni";
   const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/";
   const RELOGIN_KEY = "citazioni.relogin";
+  /* Numero nel nome dei file = ordine di creazione. Regola fissata il 14/12/2026: l'ultima creata
+     («La gente si contorce per il terrore…», Un mondo altrove) è la 104, quindi le nuove partono da 105. */
+  const FIRST_NEW_NUMBER = 105;
   const $ = id => document.getElementById(id);
   let client = null, userId = null;
 
@@ -69,7 +72,7 @@
     const out = [];
     ordered.forEach(b => {
       b.rows.sort((x, y) => (x.ordine - y.ordine) || (x.numero - y.numero));
-      b.rows.forEach(r => out.push({ id: r.id, n: r.numero, k: r.chiave, t: r.titolo, a: r.autore, q: r.testo, c: !!r.creata }));
+      b.rows.forEach(r => out.push({ id: r.id, n: r.num_file != null ? r.num_file : r.numero, nf: r.num_file, k: r.chiave, t: r.titolo, a: r.autore, q: r.testo, c: !!r.creata }));
     });
     return out;
   }
@@ -285,6 +288,17 @@
   const API = {
     active: false,        // true quando l'elenco viene dall'archivio online
     available: undefined,
+    /* Alla prima creazione la citazione prende il numero successivo all'ultimo usato (minimo 105) e lo tiene per sempre */
+    assignNumbers(list) {
+      if (!this.active) return;
+      const all = getItems();
+      let next = Math.max(FIRST_NEW_NUMBER, all.reduce((m, it) => (it.nf != null && it.nf > m ? it.nf : m), 0) + 1);
+      list.forEach(it => {
+        if (!it || !it.id || it.nf != null) return;
+        it.nf = it.n = next++;
+        update(it.id, { num_file: it.nf });
+      });
+    },
     setCreated(list, value) {
       if (!this.active) return;
       const ids = list.filter(it => it && it.id).map(it => it.id);
