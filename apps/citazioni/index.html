@@ -109,6 +109,7 @@
   .empty-state strong { color: var(--ink); font-size: 15px; }
   .empty-state svg { width: 40px; height: 40px; color: var(--accent); }
   .hidden { display: none !important; }
+  #koboMsg:empty { display: none; }
 
   /* ---------- Stile comune della Toolbox («Ciottolo»): superfici morbide, angoli ampi, colore come velatura.
      Regole complete in docs/IDENTITA-VISIVA.md ---------- */
@@ -149,7 +150,7 @@
   <div class="ttl">
     <a class="home-link" href="../../index.html" title="Torna alla Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="home-label">Toolbox</span></a>
     <h1>Citazioni in Immagine</h1>
-    <p class="sub">Carica il CSV, scegli formato, font, colori e copertina, poi scarica le immagini.</p>
+    <p class="sub">Collega il Kobo e importa le evidenziazioni (oppure carica un CSV), scegli formato, font, colori e copertina, poi scarica le immagini.</p>
   </div>
   <button class="tk-theme-btn" type="button" data-tk-theme></button>
 </header>
@@ -160,11 +161,20 @@
     <details class="sec" open>
       <summary>Dati</summary>
       <div class="sec-body">
+        <div class="btns">
+          <button class="btn primary" id="koboBtn" type="button">Importa dal Kobo</button>
+          <button class="btn sm" id="cloudReload" type="button">Ricarica archivio</button>
+        </div>
+        <div class="msg" id="koboMsg"></div>
+        <div class="msg" id="cloudMsg"></div>
+        <p class="hint">Collega il Kobo al PC con il cavo e premi «Importa dal Kobo»: entrano nell'archivio online solo le citazioni nuove. La prima volta scegli il Kobo (o la sua cartella .kobo); poi Chrome ed Edge se lo ricordano. Scaricare o copiare un'immagine segna la citazione come creata.</p>
+        <hr style="border:0;border-top:1px solid var(--tk-line);margin:12px 0">
         <label class="f file">File CSV o Excel (Titolo, Autore, Citazione, Creato)
           <input type="file" id="csvFile" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
         </label>
         <div class="msg" id="csvMsg">Puoi anche trascinare il file sull'anteprima.</div>
         <div class="btns">
+          <button class="btn sm hidden" id="cloudSave" type="button">Salva questo file nell'archivio online</button>
           <a class="btn sm" href="template-citazioni.xlsx" download="template-citazioni.xlsx" style="text-decoration:none">Scarica template Excel</a>
         </div>
         <p class="hint">Compila il template e caricalo così com'è (.xlsx) oppure esportato come «CSV UTF-8». Colonna «Creato»: SI = immagine già creata, NO (o vuoto) = ancora da creare.</p>
@@ -429,6 +439,7 @@
           <label class="f">Autore <input type="text" id="eA"></label>
           <label class="f full">Citazione <span class="kbd">(tre spazi consecutivi o una riga vuota = nuovo paragrafo)</span>
             <textarea id="eQ"></textarea></label>
+          <label class="check full"><input type="checkbox" id="eC"> Immagine già creata</label>
           <div class="btns full">
             <button class="btn sm" id="addItem" type="button">+ Nuova citazione</button>
             <button class="btn sm" id="delItem" type="button">Elimina citazione</button>
@@ -976,7 +987,7 @@ async function drawPreview() {
   if (!pl.length) {
     const allDone = items.length > 0;
     $('emptyTitle').textContent = allDone ? 'Tutte le citazioni risultano già create' : 'Nessuna citazione caricata';
-    $('emptyText').innerHTML = allDone ? 'Attiva «Mostra anche citazioni già create» per vederle.' : 'Carica un file CSV o Excel dal pannello «Dati», oppure trascinalo qui.<br>Puoi partire dal template Excel già impostato.';
+    $('emptyText').innerHTML = allDone ? 'Attiva «Mostra anche citazioni già create» per vederle.' : 'Collega il Kobo e premi «Importa dal Kobo» nel pannello «Dati», oppure carica un file CSV o Excel (anche trascinandolo qui).';
     $('counter').textContent = allDone ? 'Nessuna citazione da creare' : 'Nessuna citazione';
     $('preview').classList.add('hidden'); $('emptyState').classList.remove('hidden');
     $('status').textContent = ''; $('status').className = 'hint'; lastOverflow = false;
@@ -1038,14 +1049,27 @@ function updateZipLabel() { $('dlZip').textContent = 'Scarica selezionate (' + c
 function syncEditor() {
   const it = items[current] || { t: '', a: '', q: '' };
   $('eT').value = it.t; $('eA').value = it.a; $('eQ').value = it.q.replace(/\s{3,}/g, '\n\n');
+  $('eC').checked = !!it.c; $('eC').disabled = !items[current];
 }
+/* Segna come create (dopo download o copia) oppure di nuovo da creare; nell'archivio online resta salvato */
+function setCreated(idx, value) {
+  const list = idx.map(i => items[i]).filter(Boolean);
+  list.forEach(it => { it.c = value; });
+  if (window.CitCloud) CitCloud.setCreated(list, value);
+  if (value && !showCreated) idx.forEach(i => checked.delete(i));
+  if (!value) idx.forEach(i => checked.add(i));
+  fixCurrent(); renderList(); syncEditor(); drawPreview();
+}
+function markDownloaded(idx) { if (window.CitCloud && CitCloud.active) setCreated(idx, true); }
+$('eC').addEventListener('change', e => { if (items[current]) setCreated([current], e.target.checked); });
 ['eT', 'eA', 'eQ'].forEach(id => $(id).addEventListener('input', () => {
   if (!items[current]) return;
   const it = items[current];
   it.t = $('eT').value; it.a = $('eA').value; it.q = $('eQ').value.replace(/\n\s*\n/g, '    ').replace(/\n/g, ' ');
+  if (window.CitCloud) CitCloud.saveEdit(it);
   renderList(); schedulePreview();
 }));
-$('addItem').addEventListener('click', () => {
+$('addItem').addEventListener('click', async () => {
   const base = items[current] || { t: '', a: '' };
   if (!items.length) { items.push({ t: base.t, a: base.a, q: 'Nuova citazione', c: false }); current = 0; checked = new Set([0]); }
   else {
@@ -1053,9 +1077,11 @@ $('addItem').addEventListener('click', () => {
     checked = new Set(Array.from(checked).map(i => i > current ? i + 1 : i)); current++; checked.add(current);
   }
   renderList(); syncEditor(); drawPreview(); $('eQ').focus(); $('eQ').select();
+  if (window.CitCloud) { await CitCloud.add(items[current]); renderList(); }
 });
 $('delItem').addEventListener('click', () => {
-  if (!items.length || !confirm('Eliminare la citazione corrente?')) return;
+  if (!items.length || !confirm('Eliminare la citazione corrente?' + (window.CitCloud && CitCloud.active ? ' Verrà tolta anche dall\'archivio online.' : ''))) return;
+  if (window.CitCloud) CitCloud.remove(items[current]);
   items.splice(current, 1);
   checked = new Set(Array.from(checked).filter(i => i !== current).map(i => i > current ? i - 1 : i));
   current = Math.max(0, Math.min(current, items.length - 1)); fixCurrent(); renderList(); syncEditor(); drawPreview();
@@ -1110,6 +1136,7 @@ $('dlOne').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
   const c = document.createElement('canvas'); await renderCard(c, items[current], S);
   saveBlob(await toBlob(c), fileName(current));
+  markDownloaded([current]);
 });
 $('copy').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
@@ -1118,6 +1145,7 @@ $('copy').addEventListener('click', async () => {
     const blob = await toBlob(c, 'image/png');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     $('status').textContent = 'Immagine copiata negli appunti.'; $('status').className = 'hint';
+    markDownloaded([current]);
   } catch (e) { $('status').textContent = 'Il browser non consente di copiare immagini: usa “Scarica”.'; $('status').className = 'hint warn'; }
 });
 $('dlZip').addEventListener('click', async () => {
@@ -1135,6 +1163,7 @@ $('dlZip').addEventListener('click', async () => {
   btn.disabled = false; updateZipLabel();
   $('status').textContent = 'ZIP scaricato: ' + sel.length + ' immagini' + (over ? ' (' + over + ' con testo al limite: controllale)' : '') + '.';
   $('status').className = over ? 'hint warn' : 'hint';
+  markDownloaded(sel);
 });
 
 /* ================= CSV ================= */
@@ -1245,13 +1274,19 @@ function loadRows(rows, fileName) {
   const isDone = v => /^(si|sì|s|yes|y|true|vero|1|x)$/i.test(String(v || '').trim());
   const out = rows.slice(1).map((r, k) => ({ n: k + 1, t: (r[ti] || '').trim(), a: (r[ai] || '').trim(), q: (r[qi] || '').trim(), c: ci >= 0 && isDone(r[ci]) })).filter(x => x.q);
   if (!out.length) { $('csvMsg').textContent = 'Non ho trovato la colonna Citazione.'; return; }
-  items = out; checked = new Set(); items.forEach((it, i) => { if (!it.c) checked.add(i); }); current = 0; fixCurrent(); filter = ''; $('search').value = '';
+  setItems(out, true); if (window.CitCloud) CitCloud.csvLoaded();
   const books = new Set(items.map(i => bookKey(i.t)));
   const withCover = Array.from(books).filter(k => covers.has(k)).length;
   const nDone = out.filter(x => x.c).length;
   $('csvMsg').textContent = 'Caricate ' + out.length + ' citazioni (' + books.size + ' libri, ' + withCover + ' con copertina) da ' + fileName + ': ' + (out.length - nDone) + ' da creare, ' + nDone + ' già create' + (nDone && !showCreated ? ' (nascoste)' : '') + '.';
   renderList(); syncEditor(); drawPreview();
 }
+/* Elenco nuovo (da file, dal Kobo o dall'archivio online): da creare selezionate, già create escluse */
+function setItems(out, quiet) {
+  items = out; checked = new Set(); items.forEach((it, i) => { if (!it.c) checked.add(i); }); current = 0; fixCurrent(); filter = ''; $('search').value = '';
+  if (!quiet) { renderList(); syncEditor(); drawPreview(); }
+}
+function getItems() { return items; }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });
 
 /* ================= copertine: UI ================= */
@@ -1437,5 +1472,7 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
   fontsReady.then(() => schedulePreview());
 })();
 </script>
+<script src="../../assets/js/toolbox-auth.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>
