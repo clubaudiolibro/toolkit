@@ -50,7 +50,7 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.4",
+    version: "1.5",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -125,6 +125,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-14", app: "postcard-audiolibri", version: "1.5", text: "Nuovo formato «Carta 63×88 mm» per la stampa (300 dpi, abbondanza 3 mm, guide di taglio) e sezione «Stampa»: fogli foto 10×15 con 2 carte e fogli A4 3×3 con segni di taglio, in ZIP (A4 anche in PDF a dimensione reale). I formati 4:5 e Story non cambiano." },
   { date: "2026-12-14", app: "citazioni", version: "2.1", text: "Il numero nel nome dei file segue l'ordine di creazione: l'ultima creata è la 104, le nuove prendono 105, 106… alla prima creazione e lo tengono anche se ricreate." },
   { date: "2026-12-14", app: "citazioni", version: "2.0", text: "«Importa dal Kobo»: con il Kobo collegato al PC legge le evidenziazioni da solo, senza sito, txt e LLM. Le citazioni stanno in un archivio online: entrano solo le nuove, scaricare o copiare un'immagine la segna come creata e le già create restano consultabili e ricreabili. Il CSV funziona ancora e si può salvare nell'archivio." },
   { date: "2026-12-14", app: "postcard-audiolibri", version: "1.4", text: "I dati si caricano da soli da Notion (copia delle 03:00, come il Diario) e si apre già sull'ultimo ascolto: basta associare la copertina e scaricare. Il CSV manuale resta possibile." },
