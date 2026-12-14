@@ -4,7 +4,7 @@ Web app statica (PWA installabile) che raccoglie:
 
 - **Diario degli Audiolibri** — `apps/audiolibri/`
 - **Citazioni in Immagine** — `apps/citazioni/` (accetta CSV e Excel .xlsx; template in `apps/citazioni/template-citazioni.xlsx`)
-- **Postcard audiolibri** — `apps/postcard-audiolibri/`
+- **Postcard audiolibri** — `apps/postcard-audiolibri/` (all'apertura legge da Supabase l'archivio audiolibri copiato da Notion e mostra l'ultimo ascolto; il CSV manuale resta possibile)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
 - **NextMeal** — `apps/nextmeal/` (cosa mangiare al prossimo pasto: catalogo dei cibi, pasti registrati a porzioni, piano dei prossimi 3 pasti; dati su Supabase. Vedi «NextMeal» più sotto)
 - **FilmShelf** — `apps/filmshelf/` (film visti e watchlist con ricerca su TMDB, pensato per il telefono; dati su Supabase. Vedi «FilmShelf» più sotto)
@@ -22,7 +22,7 @@ Gli strumenti elaborano i file nel browser. I dati online (TabShelf e archivio a
 - Il login protegge la navigazione; la protezione vera dei dati è RLS su Supabase (nessun dato sta in questa repo pubblica).
 
 ## Archivio audiolibri nel cloud
-Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. Il Diario degli Audiolibri la legge all'apertura (`apps/audiolibri/cloud.js`) e usa la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
+Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. Il Diario degli Audiolibri (`apps/audiolibri/cloud.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura e usa la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
 Preparazione del database: `supabase/audiolibri.sql` (una volta sola, nel SQL Editor di Supabase).
 
 ## Pubblicazione su GitHub Pages

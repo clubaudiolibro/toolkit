@@ -147,7 +147,7 @@
   <div class="ttl">
     <a class="home-link" href="../../index.html" title="Torna alla Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="home-label">Toolbox</span></a>
     <h1>Postcard audiolibri</h1>
-    <p class="sub">Il tuo ultimo ascolto, in una cartolina. Importa il CSV e aggiungi la copertina: sfondo e colori si adattano da soli.</p>
+    <p class="sub">Il tuo ultimo ascolto, in una cartolina. I dati arrivano da Notion in automatico: aggiungi la copertina e scarica. Sfondo e colori si adattano da soli.</p>
   </div>
   <button class="tk-theme-btn" type="button" data-tk-theme></button>
 </header>
@@ -162,6 +162,7 @@
           <input type="file" id="csvFile" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
         </label>
         <div class="msg" id="csvMsg">Puoi anche trascinare il file sull'anteprima.</div>
+        <p class="hint">All'apertura i dati si caricano da soli dal database Notion (copiato ogni notte alle 03:00). Il file serve solo se vuoi usarne uno tuo.</p>
         <p class="hint">Colonne lette: Titolo, Autore, Narratore, Durata, N°, Genere, Voto, Serie, Volume, Inizio Ascolto, Fine Ascolto. I dati restano nel browser.</p>
       </div>
     </details>
@@ -273,7 +274,7 @@
         <div class="empty-state" id="emptyState">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
           <strong>Nessun audiolibro caricato</strong>
-          <span>Carica un file CSV o Excel dal pannello «Dati», oppure trascinalo qui.<br>Il CSV del diario viene riconosciuto automaticamente.</span>
+          <span>I dati di Notion si caricano da soli dopo l’accesso. In alternativa carica un file CSV o Excel dal pannello «Dati», oppure trascinalo qui.<br>Il CSV del diario viene riconosciuto automaticamente.</span>
         </div>
         <canvas id="preview" class="hidden" width="1080" height="1350"></canvas>
       </div>
@@ -1166,6 +1167,17 @@ function loadRows(rows,fileName) {
 }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });
 
+/* Porta in primo piano l'ultimo ascolto (N° più alto): usata dopo il caricamento automatico da Notion */
+function showLatest() {
+  let best = -1, bestN = -1;
+  items.forEach((it, i) => { const n = numberLabel(it.num) ? parseInt(it.num, 10) : -1; if (n > bestN) { bestN = n; best = i; } });
+  if (best < 0) return;
+  current = best; renderList(); syncEditor(); drawPreview();
+  const it = items[best], has = coverURLs.has(bookKey(it.t));
+  $('csvMsg').textContent += ' Ultimo ascolto: «' + it.t + '» (#' + numberLabel(it.num) + ')' +
+    (has ? ', copertina già associata: puoi scaricare.' : ': associa la copertina e scarica.');
+}
+
 /* ================= copertine: UI ================= */
 function updateCoverUI() {
   const it = items[current]; const box = $('coverThumb');
@@ -1301,5 +1313,7 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
   fontsReady.then(() => schedulePreview());
 })();
 </script>
+<script src="../../assets/js/toolbox-auth.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

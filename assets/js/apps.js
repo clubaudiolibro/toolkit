@@ -50,8 +50,8 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.3",
-    tags: ["CSV / Excel", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
+    version: "1.4",
+    tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
   {
@@ -125,6 +125,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-14", app: "postcard-audiolibri", version: "1.4", text: "I dati si caricano da soli da Notion (copia delle 03:00, come il Diario) e si apre già sull'ultimo ascolto: basta associare la copertina e scaricare. Il CSV manuale resta possibile." },
   { date: "2026-12-13", app: "total-guitar", version: "1.6", text: "In «I miei esercizi» c'è «Seleziona»: scegli più esercizi (anche tutti) ed eliminali insieme, senza aprirli uno a uno. Nessun cambiamento visibile per il resto: il codice di TabShelf e Guitar Trainer ora sta tutto dentro Total Guitar." },
   { date: "2026-12-13", app: "total-guitar", version: "1.5", text: "Fase 4: nuova scheda Progressi con riepilogo (minuti della settimana e degli ultimi 30 giorni, sessioni, esercizi completati), calendario dei minuti suonati, minuti per settimana, tempo per Path, progresso di ogni Path e di ogni esercizio nel tempo. I record degli esercizi del tool restano in «Esercizi del tool»." },
   { date: "2026-12-13", app: "toolbox", version: "3.8", text: "TabShelf e Guitar Trainer non sono più in home: sono dentro Total Guitar (i vecchi indirizzi e le icone salvate portano lì; dati e backup non cambiano)." },
