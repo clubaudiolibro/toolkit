@@ -3,7 +3,7 @@
 Web app statica (PWA installabile) che raccoglie:
 
 - **Diario degli Audiolibri** — `apps/audiolibri/`
-- **Citazioni in Immagine** — `apps/citazioni/` (accetta CSV e Excel .xlsx; template in `apps/citazioni/template-citazioni.xlsx`)
+- **Citazioni in Immagine** — `apps/citazioni/` (importa le evidenziazioni dal Kobo collegato al PC e le tiene nell'archivio online `citazioni` su Supabase; accetta ancora CSV e Excel .xlsx, template in `apps/citazioni/template-citazioni.xlsx`. Vedi «Citazioni: Kobo e archivio»)
 - **Postcard audiolibri** — `apps/postcard-audiolibri/` (all'apertura legge da Supabase l'archivio audiolibri copiato da Notion e mostra l'ultimo ascolto; il CSV manuale resta possibile)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
 - **NextMeal** — `apps/nextmeal/` (cosa mangiare al prossimo pasto: catalogo dei cibi, pasti registrati a porzioni, piano dei prossimi 3 pasti; dati su Supabase. Vedi «NextMeal» più sotto)
@@ -34,7 +34,15 @@ Tutti i percorsi sono relativi: il sito funziona sia nella root del dominio sia 
 
 ## Memoria dei dati
 - Diario: l'ultimo CSV caricato viene ricordato in questo browser (opzione «Memorizza il CSV in questo browser», attiva di default, disattivabile dalle Impostazioni del Diario). Un nuovo CSV sostituisce il precedente.
-- Citazioni: ricorda impostazioni, template e copertine; le citazioni si caricano a ogni sessione.
+- Citazioni: ricorda nel browser impostazioni, template e copertine; le citazioni stanno nell'archivio online (tabella `citazioni`), oppure si caricano da file a ogni sessione.
+
+## Citazioni: Kobo e archivio
+- Preparazione (una volta sola): eseguire `supabase/citazioni.sql` nel SQL Editor di Supabase.
+- «Importa dal Kobo» legge nel browser il file `.kobo/KoboReader.sqlite` del Kobo collegato via cavo (libreria sql.js da jsDelivr). Prende le evidenziazioni con testo, esclude note e segnalibri, toglie solo spazi iniziali e finali, scarta i doppioni dello stesso libro (testo uguale o contenuto in uno più lungo) e aggiunge all'archivio solo quelle nuove (`chiave` = libro + testo originale).
+- Con Chrome ed Edge la cartella del Kobo viene ricordata; negli altri browser si sceglie a mano il file `KoboReader.sqlite`.
+- Scaricare o copiare un'immagine segna la citazione come creata; la casella «Immagine già creata» nell'editor la rimette da creare. Le modifiche al testo, le citazioni aggiunte e quelle eliminate si salvano nell'archivio.
+- Il numero nel nome dei file è il `numero` fisso della citazione nell'archivio.
+- Un CSV caricato a mano resta solo nel browser finché non si preme «Salva questo file nell'archivio online».
 
 ## Backup e ripristino globale
 Nella home, sezione «Backup e ripristino»: **Esporta tutto** crea un unico file `toolbox-backup-AAAA-MM-GG.zip`, **Ripristina…** lo rilegge.

@@ -40,8 +40,8 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in immagini personalizzate pronte da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "1.4",
-    tags: ["CSV / Excel", "PNG / JPG", "ZIP"],
+    version: "2.0",
+    tags: ["Kobo · cloud", "PNG / JPG", "ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
   {
@@ -125,6 +125,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-14", app: "citazioni", version: "2.0", text: "«Importa dal Kobo»: con il Kobo collegato al PC legge le evidenziazioni da solo, senza sito, txt e LLM. Le citazioni stanno in un archivio online: entrano solo le nuove, scaricare o copiare un'immagine la segna come creata e le già create restano consultabili e ricreabili. Il CSV funziona ancora e si può salvare nell'archivio." },
   { date: "2026-12-14", app: "postcard-audiolibri", version: "1.4", text: "I dati si caricano da soli da Notion (copia delle 03:00, come il Diario) e si apre già sull'ultimo ascolto: basta associare la copertina e scaricare. Il CSV manuale resta possibile." },
   { date: "2026-12-13", app: "total-guitar", version: "1.6", text: "In «I miei esercizi» c'è «Seleziona»: scegli più esercizi (anche tutti) ed eliminali insieme, senza aprirli uno a uno. Nessun cambiamento visibile per il resto: il codice di TabShelf e Guitar Trainer ora sta tutto dentro Total Guitar." },
   { date: "2026-12-13", app: "total-guitar", version: "1.5", text: "Fase 4: nuova scheda Progressi con riepilogo (minuti della settimana e degli ultimi 30 giorni, sessioni, esercizi completati), calendario dei minuti suonati, minuti per settimana, tempo per Path, progresso di ogni Path e di ogni esercizio nel tempo. I record degli esercizi del tool restano in «Esercizi del tool»." },
