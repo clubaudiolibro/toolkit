@@ -3,6 +3,7 @@
 Web app statica (PWA installabile) che raccoglie:
 
 - **Diario degli Audiolibri** — `apps/audiolibri/`
+- **Libreria** — `apps/libreria/` (tutti gli audiolibri di Notion da sfogliare per copertina, pensata per il telefono; dati e copertine da Supabase. Vedi «Libreria» più sotto)
 - **Citazioni in Immagine** — `apps/citazioni/` (importa le evidenziazioni dal Kobo collegato al PC e le tiene nell'archivio online `citazioni` su Supabase; accetta ancora CSV e Excel .xlsx, template in `apps/citazioni/template-citazioni.xlsx`. Vedi «Citazioni: Kobo e archivio»)
 - **Postcard audiolibri** — `apps/postcard-audiolibri/` (all'apertura legge da Supabase l'archivio audiolibri copiato da Notion e mostra l'ultimo ascolto; il CSV manuale resta possibile)
 - **GymLog** — `apps/gymlog/` (registro degli allenamenti in palestra, pensato per il telefono; dati su Supabase. Vedi «GymLog» più sotto)
@@ -22,7 +23,7 @@ Gli strumenti elaborano i file nel browser. I dati online (TabShelf e archivio a
 - Il login protegge la navigazione; la protezione vera dei dati è RLS su Supabase (nessun dato sta in questa repo pubblica).
 
 ## Archivio audiolibri nel cloud
-Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. Il Diario degli Audiolibri (`apps/audiolibri/cloud.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura e usa la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
+Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. La Libreria (`apps/libreria/dati.js`), il Diario degli Audiolibri (`apps/audiolibri/cloud.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura e usa la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
 Preparazione del database: `supabase/audiolibri.sql` (una volta sola, nel SQL Editor di Supabase).
 
 ## Pubblicazione su GitHub Pages
@@ -88,6 +89,26 @@ In breve:
 - **Tema:** chiaro di base; lo scuro si attiva con il pulsante luna/sole presente in home e in ogni strumento. La scelta vale per tutta la Toolbox in quel browser (chiave `toolbox.theme`).
 - **File comuni:** `assets/css/toolkit.css` (variabili `--tk-*`, colori per categoria, componenti `.tk-*`), `assets/css/app-nav.css` (link «Toolbox») e `assets/js/toolkit-theme.js` (applica il tema subito, gestisce ogni `<button data-tk-theme>`, avvisa le app con l'evento `toolkit:theme`).
 - **Colori delle categorie:** quelli di `assets/js/apps.js` (`color`, `text`, `dark`) devono coincidere con quelli di `toolkit.css` e della guida.
+
+## Libreria
+
+Sfoglia tutto il database Notion degli audiolibri (non solo gli ascoltati). Sola lettura: non modifica mai né Supabase né Notion.
+
+- **Preparazione (una volta sola):** eseguire `supabase/libreria.sql` nel SQL Editor di Supabase. Crea la tabella `audiolibri_copertine`
+  e lo spazio file privato `copertine-audiolibri` (leggibili solo dopo il login); non tocca la tabella `audiolibri`.
+- **Copertine:** i link ai file di Notion scadono dopo un'ora e gli originali sono grandi. Perciò `sync_covers.py` della repo privata
+  `dashboard-audiolibri-automation`, dopo la copia dei dati, salva due versioni WebP (`mini/` 240 px, `media/` 720 px) delle sole copertine
+  nuove o cambiate e ne calcola il colore principale. Il nome del file contiene l'impronta dell'originale: copertina nuova = file nuovo.
+- **Viste:** Sfoglia (carosello), Griglia, Elenco, Scaffali (per serie, anno o genere). Ultima vista, raggruppamento e ordine ricordati in
+  `localStorage` (`libreria.*`).
+- **Filtri:** solo i 18 campi del database Notion, elencati in `CAMPI` di `app.js`. Dentro un campo vale uno qualsiasi dei valori scelti;
+  tra campi diversi devono valere tutti. «Vuoto» = campo vuoto in Notion (o «/»). Toccando autore, narratore, genere ecc. nella scheda si filtra per quel valore.
+- **Velocità:** `dati.js` tiene sul telefono (IndexedDB `libreria`) l'ultima copia dei libri e le copertine: l'app si apre da lì, anche senza
+  rete, e intanto con due richieste minuscole controlla se c'è qualcosa di nuovo. Nel carosello esistono solo le copertine vicine a quella
+  centrale e l'inclinazione è un'animazione CSS legata allo scorrimento (`animation-timeline`); dove manca si usa lo stesso calcolo in JavaScript.
+- **PWA:** `service-worker.js` mostra prima la copia dei file e scarica la nuova versione per l'apertura successiva. **`CACHE_VERSION` va
+  incrementata a ogni modifica dell'app**; se cambiano i file va aggiornato anche l'elenco `CORE`.
+- **Backup:** non è nel backup globale perché non ha dati propri (tutto si ricrea da Notion).
 
 ## Aggiungere un nuovo strumento
 1. Crea `apps/<id>/index.html`.
