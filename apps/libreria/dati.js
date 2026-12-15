@@ -3,7 +3,7 @@
      e dallo spazio file privato `copertine-audiolibri` (vedi supabase/libreria.sql).
    - Tutto resta anche sul telefono (IndexedDB «libreria»): l'app si apre subito con l'ultima copia,
      anche senza rete, e intanto controlla se online c'è qualcosa di nuovo.
-   - I preferiti (set di filtri con un nome) stanno in localStorage e, se esiste la tabella
+   - I preferiti (filtri e ordine con un nome) stanno in localStorage e, se esiste la tabella
      `libreria_preferiti` (supabase/libreria-preferiti.sql), anche su Supabase per gli altri dispositivi.
    Libri e copertine sono in sola lettura: qui si scrivono solo i preferiti. */
 "use strict";
@@ -165,7 +165,7 @@ window.Dati = (function () {
   }
 
   /* ---------- preferiti ----------
-     Ogni voce: { id, nome, filtri, m } con m = ora dell'ultima modifica; { id, m, via: true } = eliminata.
+     Ogni voce: { id, nome, filtri, ordine, m } con m = ora dell'ultima modifica; { id, m, via: true } = eliminata.
      Due dispositivi si uniscono voce per voce: vince la modifica più recente, quindi non si perde niente anche senza rete. */
   const preferiti = (function () {
     const CHIAVE = "libreria.preferiti", TABELLA = "libreria_preferiti";
@@ -204,7 +204,7 @@ window.Dati = (function () {
     return {
       allinea, soloQui: () => cloud === false,
       elenco: () => voci.filter(p => !p.via),
-      salva({ id, nome, filtri }) { id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 6); metti({ id, nome, filtri, m: adesso(id) }); return id; },
+      salva({ id, nome, filtri, ordine }) { id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 6); metti({ id, nome, filtri, ordine, m: adesso(id) }); return id; },
       elimina(id) { metti({ id, m: adesso(id), via: true }); }
     };
   })();

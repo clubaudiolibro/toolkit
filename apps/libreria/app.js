@@ -1,7 +1,7 @@
 /* Libreria — interfaccia.
    Quattro viste (Sfoglia, Griglia, Elenco, Scaffali) sullo stesso elenco L, ottenuto da D (tutti i libri)
    con i filtri F e l'ordine ORD. I filtri sono SOLO i campi del database Notion: vedi CAMPI.
-   PREF = i preferiti: set di filtri salvati con un nome, richiamabili dalla riga in alto.
+   PREF = i preferiti: filtri e ordine salvati con un nome, richiamabili dalla riga in alto.
    Regola per la fluidità: nel carosello esistono solo le poche copertine vicine a quella centrale; mentre si
    scorre cambiano solo titolo e autore, la scheda e lo sfondo si aggiornano quando ci si ferma. */
 "use strict";
@@ -69,8 +69,11 @@
   const cognome = b => b.a.length ? b.a[0].split(" ").pop() : "";
   const CHIAVE = { num: b => b.num, t: b => senzaArticolo(b.t), a: cognome, d: b => b.d, n: b => b.n[0] || "", s: b => b.s, v: b => b.v, i: b => b.i, f: b => b.f };
   const GIU = { num: 1, v: 1, i: 1, f: 1 };   // verso di partenza: dal più alto
+  const ordineValido = o => o && Object.hasOwn(CHIAVE, o.k) ? { k: o.k, giu: !!o.giu } : null;
   let ORD = { k: "num", giu: true };
-  try { const o = JSON.parse(ricorda.leggi("ordine", "null")); if (o && CHIAVE[o.k]) ORD = { k: o.k, giu: !!o.giu }; } catch (e) {}
+  try { ORD = ordineValido(JSON.parse(ricorda.leggi("ordine", "null"))) || ORD; } catch (e) {}
+  let abituale = ORD;   // ordine scelto fuori dai preferiti: ricordato sul dispositivo, torna quando si lascia un preferito
+  function abitua(o) { abituale = o; ricorda.scrivi("ordine", JSON.stringify(o)); }
   function confronta(a, b) {
     const x = CHIAVE[ORD.k](a), y = CHIAVE[ORD.k](b), vx = x == null || x === "", vy = y == null || y === "";
     if (vx !== vy) return vx ? 1 : -1;   // i campi vuoti sempre in fondo
@@ -219,7 +222,7 @@
   }
   $("scheda").addEventListener("click", e => {
     const t = e.target.closest("[data-k]"), m = e.target.closest("[data-id]");
-    if (t) { F = { [t.dataset.k]: [t.dataset.v] }; partenza = null; chiudiRicerca(); scrollTo({ top: 0, behavior: dolce }); applica(); }
+    if (t) { lascia(); F = { [t.dataset.k]: [t.dataset.v] }; chiudiRicerca(); scrollTo({ top: 0, behavior: dolce }); applica(); }
     if (m) apri(D.find(b => b.id === m.dataset.id));
   });
   /** Porta un libro al centro del carosello; se i filtri lo nascondono, li toglie. */
@@ -293,18 +296,19 @@
   function etichetta(k) { const r = riassunto(k); return daSolo(k) ? r : `${CAMPO[k].t}: ${r}`; }
 
   /* ---------- preferiti ---------- */
-  let PREF = [], partenza = null;   // partenza = id dell'ultimo preferito richiamato: se poi si cambiano i filtri si può aggiornarlo
+  let PREF = [], partenza = null;   // partenza = id dell'ultimo preferito richiamato: se poi si cambiano filtri o ordine si può aggiornarlo
   const copia = o => JSON.parse(JSON.stringify(o));
-  /** Due set di filtri sono uguali se lo sono i valori, in qualunque ordine siano stati scelti. */
-  const impronta = f => JSON.stringify(Object.keys(f).sort().map(k => [k, Array.isArray(f[k]) ? [...f[k]].sort() : typeof f[k] === "string" ? f[k].trim() : [f[k].da, f[k].a]]));
+  /** Due preferiti sono uguali se hanno lo stesso ordinamento e gli stessi valori, in qualunque sequenza siano stati scelti. */
+  const impronta = (f, o) => JSON.stringify([[o.k, o.giu], ...Object.keys(f).sort().map(k => [k, Array.isArray(f[k]) ? [...f[k]].sort() : typeof f[k] === "string" ? f[k].trim() : [f[k].da, f[k].a]])]);
   const valido = (k, f) => CAMPO[k] && (CAMPO[k].tipo === "lista" ? Array.isArray(f) && f.length : CAMPO[k].tipo === "testo" ? typeof f === "string" : f && "da" in f && "a" in f);
-  function leggiPreferiti(elenco) {   // scarta i campi che non esistono più
-    PREF = elenco.map(p => ({ id: p.id, nome: p.nome, filtri: Object.fromEntries(Object.entries(p.filtri).filter(([k, f]) => valido(k, f))) })).filter(p => Object.keys(p.filtri).length);
+  function leggiPreferiti(elenco) {   // scarta i campi che non esistono più; quelli salvati con la 1.1 non hanno l'ordine: vale quello abituale
+    PREF = elenco.map(p => ({ id: p.id, nome: p.nome, ordine: ordineValido(p.ordine) || abituale, filtri: Object.fromEntries(Object.entries(p.filtri).filter(([k, f]) => valido(k, f))) })).filter(p => Object.keys(p.filtri).length);
   }
-  const attivo = () => { if (!Object.keys(F).length) return null; const x = impronta(F); return PREF.find(p => impronta(p.filtri) === x) || null; };
+  const attivo = () => { if (!Object.keys(F).length) return null; const x = impronta(F, ORD); return PREF.find(p => impronta(p.filtri, p.ordine) === x) || null; };
+  /** Fuori dai preferiti: torna l'ordine abituale. */
+  function lascia() { partenza = null; ORD = abituale; }
 
   function barra() {
-    if (!Object.keys(F).length) partenza = null;
     const scelto = attivo(), attivi = scelto ? [] : Object.keys(F);   // con un preferito attivo basta il suo nome
     $("barra").innerHTML = `<button class="chip" type="button" data-o="1" aria-label="Apri i filtri">${ic("filtri")}Filtri</button>` +
       attivi.map(k => `<button class="chip" type="button" aria-pressed="true" data-x="${k}" aria-label="Togli il filtro ${esc(etichetta(k))}"><span>${esc(etichetta(k))}</span>${ic("x")}</button>`).join("") +
@@ -314,11 +318,14 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.o) return pannello.apri();
+    const ordine = JSON.stringify(ORD);
     if (b.dataset.x) delete F[b.dataset.x];
     else {   // preferito: un tocco lo richiama, un altro lo toglie
       const p = PREF.find(p => p.id === b.dataset.p), via = p === attivo();
-      F = via ? {} : copia(p.filtri); partenza = via ? null : p.id;
+      if (via) F = {}; else { F = copia(p.filtri); partenza = p.id; ORD = p.ordine; }
     }
+    if (!Object.keys(F).length) lascia();
+    if (JSON.stringify(ORD) !== ordine) cur = null;   // ordine diverso: si riparte dal primo titolo
     const x = $("barra").scrollLeft;
     applica();
     $("barra").scrollLeft = b.dataset.x ? 0 : x;
@@ -326,6 +333,7 @@
 
   /** Ricalcola l'elenco e ridisegna la vista, restando sul libro corrente se c'è ancora. */
   function applica(resta) {
+    if (!Object.keys(F).length) lascia();
     L = D.filter(b => passa(b)).sort(confronta);
     I = Math.max(0, cur ? L.indexOf(cur) : 0);
     for (const v in fatte) delete fatte[v];
@@ -339,7 +347,7 @@
      Il tasto «indietro» del telefono torna alla pagina prima e poi chiude. */
   const pannello = (function () {
     const p = $("pannello"), corpo = $("p-corpo");
-    let campo = null, livello = 0, alto = 0, ordinePrima = "";
+    let campo = null, livello = 0, alto = 0, ordinePrima = "", abitualePrima = null;
     const spingi = n => { livello = n; try { history.pushState({ libreria: n }, ""); } catch (e) {} };
     function torna(n) {
       const passi = livello - n;
@@ -356,33 +364,33 @@
     addEventListener("popstate", e => { const n = e.state && e.state.libreria || 0; if (p.open && n < livello) vaiA(n); });
     try { if (history.state && history.state.libreria) history.replaceState({ libreria: 0 }, ""); } catch (e) {}
 
-    const quanti = () => { const n = D.reduce((s, b) => s + passa(b), 0); $("p-mostra").textContent = n === 1 ? "Mostra 1 titolo" : `Mostra ${n} titoli`; $("p-azzera").disabled = campo === "ordine" || (campo ? !F[campo] : !Object.keys(F).length); salvabile(); if (!Object.keys(F).length) partenza = null; };
+    const quanti = () => { const n = D.reduce((s, b) => s + passa(b), 0); $("p-mostra").textContent = n === 1 ? "Mostra 1 titolo" : `Mostra ${n} titoli`; $("p-azzera").disabled = campo === "ordine" || (campo ? !F[campo] : !Object.keys(F).length); salvabile(); };
     /** Pulsante in fondo alla lista dei filtri: salva il set scelto o, se è già un preferito, lo modifica. */
     function salvabile() {
-      const b = $("p-preferito"), p = attivo();
+      const b = $("p-preferito"), p = attivo(), da = base();
       b.hidden = !!campo || !Object.keys(F).length;
-      b.innerHTML = ic(p ? "matita" : "segna") + `<span>${p ? `Modifica «${esc(p.nome)}»` : "Salva come preferito"}</span>`;
+      b.innerHTML = ic(p ? "matita" : "segna") + `<span>${p ? `Modifica «${esc(p.nome)}»` : da ? `Salva modifiche a «${esc(da.nome)}»` : "Salva come preferito"}</span>`;
     }
     const base = () => attivo() ? null : PREF.find(p => p.id === partenza) || null;   // preferito richiamato e poi cambiato
     const omonimo = () => { const n = Dati.senzaAccenti($("p-nome").value.trim()), a = attivo(); return n && PREF.find(p => p !== a && Dati.senzaAccenti(p.nome) === n) || null; };
     function paginaPreferito() {
       const p = attivo(), da = base();
-      return `<form id="p-forma"><div class="uno"><label for="p-nome">Nome</label><input class="tk-input" id="p-nome" maxlength="40" value="${p ? esc(p.nome) : ""}" placeholder="Per esempio: Brevi da ascoltare" autocomplete="off" enterkeyhint="done" aria-describedby="p-nota"></div>` +
-        `<p class="nota" id="p-nota" role="status"></p><button class="tk-btn tk-btn--primary" id="p-salva" type="submit"></button>` +
-        (da ? `<button class="tk-btn" type="button" data-fai="aggiorna"><span>Aggiorna «${esc(da.nome)}»</span></button>` : "") +
+      return `<form id="p-forma">` + (da ? `<button class="tk-btn tk-btn--primary" type="button" data-fai="aggiorna"><span>Aggiorna «${esc(da.nome)}»</span></button><h3>Oppure creane uno nuovo</h3>` : "") + `<div class="uno"><label for="p-nome">Nome</label><input class="tk-input" id="p-nome" maxlength="40" value="${p ? esc(p.nome) : ""}" placeholder="Per esempio: Brevi da ascoltare" autocomplete="off" enterkeyhint="done" aria-describedby="p-nota"></div>` +
+        `<p class="nota" id="p-nota" role="status"></p><button class="tk-btn${da ? "" : " tk-btn--primary"}" id="p-salva" type="submit"></button>` +
         (p ? `<button class="tk-btn elimina" type="button" data-fai="elimina">Elimina</button>` : "") + `</form>` +
-        `<h3>Filtri compresi</h3><dl class="compresi">${CAMPI.filter(c => F[c.k]).map(c => `<div><dt>${c.t}</dt><dd>${esc(riassunto(c.k))}</dd></div>`).join("")}</dl>` +
+        `<h3>Cosa comprende</h3><dl class="compresi"><div><dt>Ordina per</dt><dd>${CAMPO[ORD.k].t}, ${ORD.giu ? "decrescente" : "crescente"}</dd></div>${CAMPI.filter(c => F[c.k]).map(c => `<div><dt>${c.t}</dt><dd>${esc(riassunto(c.k))}</dd></div>`).join("")}</dl>` +
         (Dati.preferiti.soloQui() ? '<p class="nota">Per ora i preferiti restano solo su questo dispositivo.</p>' : "");
     }
     function controllaNome() {
       const o = omonimo(), p = attivo();
       $("p-salva").disabled = !$("p-nome").value.trim() || !!(o && p);
       $("p-salva").innerHTML = `<span>${o && !p ? `Sostituisci «${esc(o.nome)}»` : p ? "Salva il nome" : "Salva"}</span>`;
-      $("p-nota").textContent = !o ? "" : p ? "C’è già un altro preferito con questo nome." : "C’è già un preferito con questo nome: prenderà i filtri scelti ora.";
+      $("p-nota").textContent = !o ? "" : p ? "C’è già un altro preferito con questo nome." : "C’è già un preferito con questo nome: prenderà i filtri e l’ordine scelti ora.";
     }
-    /** Salva i filtri correnti (o il nuovo nome) e chiude mostrando il preferito nella riga in alto. */
+    /** Salva filtri e ordine correnti (o il nuovo nome) e chiude mostrando il preferito nella riga in alto. */
     function salvaPreferito(p, nome) {
-      partenza = Dati.preferiti.salva({ id: p && p.id, nome, filtri: copia(F) });
+      partenza = Dati.preferiti.salva({ id: p && p.id, nome, filtri: copia(F), ordine: ORD });
+      abitua(abitualePrima);   // l'ordine scelto per il preferito resta al preferito
       leggiPreferiti(Dati.preferiti.elenco());
       mostraScelto = true; torna(0);
     }
@@ -391,7 +399,7 @@
     function pagina() {
       $("p-indietro").hidden = !campo;
       $("p-piede").hidden = campo === "preferito";
-      $("p-titolo").textContent = !campo ? "Filtri" : campo === "ordine" ? "Ordina per" : campo === "preferito" ? (attivo() ? "Modifica preferito" : "Nuovo preferito") : CAMPO[campo].t;
+      $("p-titolo").textContent = !campo ? "Filtri" : campo === "ordine" ? "Ordina per" : campo === "preferito" ? (attivo() ? "Modifica preferito" : base() ? "Salva modifiche" : "Nuovo preferito") : CAMPO[campo].t;
       if (!campo) {
         corpo.innerHTML = `<button class="campo ordina" type="button" data-campo="ordine"><b>Ordina per</b><span>${CAMPO[ORD.k].t}</span>${ic(ORD.giu ? "giu" : "su")}</button>` +
           CAMPI.map(c => `<button class="campo${F[c.k] ? " attivo" : ""}" type="button" data-campo="${c.k}"><b>${c.t}</b><span>${F[c.k] ? esc(riassunto(c.k)) : ""}</span>${ic("dx")}</button>`).join("");
@@ -399,7 +407,7 @@
         corpo.innerHTML = Object.keys(CHIAVE).map(k => `<button class="opz verso" type="button" data-ord="${k}" aria-pressed="${ORD.k === k}"><span>${CAMPO[k].t}</span><small>${ORD.k === k ? "tocca per invertire" : ""}</small><i>${ic(ORD.k === k && !ORD.giu ? "su" : "giu")}</i></button>`).join("");
       } else if (campo === "preferito") {
         corpo.innerHTML = paginaPreferito(); corpo.scrollTop = 0; controllaNome();
-        if (!attivo()) $("p-nome").focus();
+        if (!attivo() && !base()) $("p-nome").focus();
         return;
       } else corpo.innerHTML = tipi[CAMPO[campo].tipo]();
       corpo.scrollTop = 0;
@@ -432,7 +440,7 @@
       if (fai === "aggiorna") { const p = base(); salvaPreferito(p, p.nome); return; }
       if (fai === "elimina") { Dati.preferiti.elimina(attivo().id); leggiPreferiti(Dati.preferiti.elenco()); partenza = null; torna(1); return; }
       if (c) { alto = corpo.scrollTop; campo = c; spingi(2); pagina(); return; }
-      if (ord) { ORD = { k: ord, giu: ORD.k === ord ? !ORD.giu : !!GIU[ord] }; ricorda.scrivi("ordine", JSON.stringify(ORD)); const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; return; }
+      if (ord) { ORD = { k: ord, giu: ORD.k === ord ? !ORD.giu : !!GIU[ord] }; if (!partenza) abitua(ORD); const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; return; }
       if (val != null) {
         const f = F[campo] || [], dentro = f.includes(val), nuovo = dentro ? f.filter(v => v !== val) : [...f, val];
         if (nuovo.length) F[campo] = nuovo; else delete F[campo];
@@ -458,13 +466,13 @@
     $("p-preferito").onclick = () => { alto = corpo.scrollTop; campo = "preferito"; spingi(2); pagina(); };
     $("p-indietro").onclick = () => torna(1);
     $("p-chiudi").onclick = $("p-mostra").onclick = () => torna(0);
-    $("p-azzera").onclick = () => { if (campo) delete F[campo]; else F = {}; const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; };
+    $("p-azzera").onclick = () => { if (campo) delete F[campo]; else { F = {}; lascia(); } const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; };
     p.addEventListener("click", e => { if (e.target === p) torna(0); });
     p.addEventListener("cancel", e => { e.preventDefault(); torna(livello - 1); });
-    p.addEventListener("close", () => { livello = 0; if (ordinePrima !== JSON.stringify(ORD)) cur = null; leggiPreferiti(Dati.preferiti.elenco()); applica();
+    p.addEventListener("close", () => { livello = 0; if (!Object.keys(F).length) lascia(); if (ordinePrima !== JSON.stringify(ORD)) cur = null; leggiPreferiti(Dati.preferiti.elenco()); applica();
       if (mostraScelto) { mostraScelto = false; const c = $("barra").querySelector('[data-p][aria-pressed="true"]'); if (c) c.scrollIntoView({ inline: "center", block: "nearest" }); }
     });
-    return { apri() { ordinePrima = JSON.stringify(ORD); campo = null; pagina(); p.showModal(); spingi(1); } };
+    return { apri() { ordinePrima = JSON.stringify(ORD); abitualePrima = abituale; campo = null; pagina(); p.showModal(); spingi(1); } };
   })();
   $("azzera-tutto").onclick = () => { F = {}; chiudiRicerca(); applica(); };
 
