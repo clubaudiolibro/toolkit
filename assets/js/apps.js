@@ -35,6 +35,16 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>'
   },
   {
+    id: "libreria",
+    title: "Libreria",
+    description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion.",
+    url: "./apps/libreria/index.html",
+    category: "audiolibri",
+    version: "1.0",
+    tags: ["Notion · cloud", "Telefono", "Copertine"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
+  },
+  {
     id: "citazioni",
     title: "Citazioni in Immagine",
     description: "Trasforma le citazioni dei tuoi libri in immagini personalizzate pronte da condividere.",
@@ -125,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-15", app: "libreria", version: "1.0", text: "Prima versione: tutti gli audiolibri di Notion da sfogliare per copertina (carosello, griglia, elenco, scaffali), con ricerca, ordine e filtri sui campi di Notion. Si apre subito anche senza rete." },
   { date: "2026-12-14", app: "postcard-audiolibri", version: "1.5", text: "Nuovo formato «Carta 63×88 mm» per la stampa (300 dpi, abbondanza 3 mm, guide di taglio) e sezione «Stampa»: fogli foto 10×15 con 2 carte e fogli A4 3×3 con segni di taglio, in ZIP (A4 anche in PDF a dimensione reale). I formati 4:5 e Story non cambiano." },
   { date: "2026-12-14", app: "citazioni", version: "2.1", text: "Il numero nel nome dei file segue l'ordine di creazione: l'ultima creata è la 104, le nuove prendono 105, 106… alla prima creazione e lo tengono anche se ricreate." },
   { date: "2026-12-14", app: "citazioni", version: "2.0", text: "«Importa dal Kobo»: con il Kobo collegato al PC legge le evidenziazioni da solo, senza sito, txt e LLM. Le citazioni stanno in un archivio online: entrano solo le nuove, scaricare o copiare un'immagine la segna come creata e le già create restano consultabili e ricreabili. Il CSV funziona ancora e si può salvare nell'archivio." },

@@ -1,0 +1,480 @@
+/* Libreria — interfaccia.
+   Quattro viste (Sfoglia, Griglia, Elenco, Scaffali) sullo stesso elenco L, ottenuto da D (tutti i libri)
+   con i filtri F e l'ordine ORD. I filtri sono SOLO i campi del database Notion: vedi CAMPI.
+   Regola per la fluidità: nel carosello esistono solo le poche copertine vicine a quella centrale; mentre si
+   scorre cambiano solo titolo e autore, la scheda e lo sfondo si aggiornano quando ci si ferma. */
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const ICONE = {
+    cerca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', filtri: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+    sx: '<path d="m15 18-6-6 6-6"/>', dx: '<path d="m9 18 6-6-6-6"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', su: '<path d="M12 19V5M6 11l6-6 6 6"/>', giu: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    sfoglia: '<rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/>',
+    griglia: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    elenco: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', scaffali: '<path d="M3 20h18M6 20V6h4v14M10 20V9h4v11M15 9.5l3.5-1 3 11"/>'
+  };
+  const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
+  const ricorda = { leggi: (k, d) => { try { return localStorage.getItem("libreria." + k) ?? d; } catch (e) { return d; } }, scrivi: (k, v) => { try { localStorage.setItem("libreria." + k, v); } catch (e) {} } };
+  const calma = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const dolce = calma ? "auto" : "smooth";
+  const it = new Intl.Collator("it", { numeric: true });
+  const virgola = v => String(v).replace(".", ",");
+  const oreMin = m => m < 60 ? `${m} min` : `${m / 60 | 0} h ${String(m % 60).padStart(2, "0")}`;
+  const data = s => new Date(s + "T12:00");
+  const dataTesto = (s, o = { day: "numeric", month: "short", year: "numeric" }) => data(s).toLocaleDateString("it-IT", o);
+
+  /* ================= campi di Notion (nell'ordine della pagina Notion) =================
+     tipo: "lista" = scelta di uno o più valori · "testo" = contiene · "numero" | "ore" | "data" = da … a */
+  const CAMPI = [
+    { k: "num", t: "N°", tipo: "numero" }, { k: "t", t: "Titolo", tipo: "testo" }, { k: "a", t: "Autore", tipo: "lista" },
+    { k: "d", t: "Durata", tipo: "ore" }, { k: "n", t: "Narratore", tipo: "lista" }, { k: "g", t: "Genere", tipo: "lista" },
+    { k: "od", t: "OneDrive", tipo: "lista" }, { k: "ep", t: "epub", tipo: "lista" }, { k: "s", t: "Serie", tipo: "lista" },
+    { k: "vol", t: "Volume", tipo: "lista" }, { k: "st", t: "Stato", tipo: "lista" }, { k: "co", t: "Consigliato da", tipo: "lista" },
+    { k: "hy", t: "Hype", tipo: "lista" }, { k: "v", t: "Voto", tipo: "lista", giu: true }, { k: "y", t: "Anno Ascolto", tipo: "lista", giu: true },
+    { k: "i", t: "Inizio Ascolto", tipo: "data" }, { k: "f", t: "Fine Ascolto", tipo: "data" }, { k: "fi", t: "Fisico", tipo: "lista" }
+  ];
+  const CAMPO = Object.fromEntries(CAMPI.map(c => [c.k, c]));
+  const STATI = ["In ascolto", "Ascoltato", "Possibile ascolto", "Scartato"];   // ordine di visualizzazione; eventuali altri in coda
+  /** Valori di un libro per un campo a lista; [""] = vuoto in Notion. */
+  const valori = (b, k) => { const x = b[k]; const a = Array.isArray(x) ? x : x == null || x === "" ? [] : [String(x)]; return a.length ? a : [""]; };
+  const nomeValore = (k, v) => v === "" ? "Vuoto" : k === "v" ? virgola(v) : v;
+
+  let D = [], L = [], F = {}, testo = "", cur = null, I = 0;
+  let vista = ricorda.leggi("vista", "sfoglia"), gruppo = ricorda.leggi("gruppo", "s");
+  const VISTE = [["sfoglia", "Sfoglia"], ["griglia", "Griglia"], ["elenco", "Elenco"], ["scaffali", "Scaffali"]], GRUPPI = [["s", "Serie"], ["y", "Anno Ascolto"], ["g", "Genere"]];
+  if (!VISTE.some(v => v[0] === vista)) vista = "sfoglia";
+  if (!GRUPPI.some(g => g[0] === gruppo)) gruppo = "s";
+
+  function passa(b, senza) {
+    for (const k in F) {
+      if (k === senza) continue;
+      const f = F[k], tipo = CAMPO[k].tipo;
+      if (tipo === "lista") { if (!valori(b, k).some(v => f.includes(v))) return false; }
+      else if (tipo === "testo") { if (!Dati.senzaAccenti(b.t).includes(Dati.senzaAccenti(f.trim()))) return false; }
+      else {
+        const x = b[k], m = tipo === "ore" ? 60 : 1;
+        if (x == null || x === "") return false;
+        if (f.da !== "" && x < (tipo === "data" ? f.da : f.da * m)) return false;
+        if (f.a !== "" && x > (tipo === "data" ? f.a : f.a * m)) return false;
+      }
+    }
+    return !testo || Dati.senzaAccenti(testo).split(/\s+/).every(p => b.testo.includes(p));
+  }
+
+  /* ---------- ordine ---------- */
+  const senzaArticolo = t => t.replace(/^(il|lo|la|i|gli|le|un|uno|una) |^(l|un)['’]/i, "");
+  const cognome = b => b.a.length ? b.a[0].split(" ").pop() : "";
+  const CHIAVE = { num: b => b.num, t: b => senzaArticolo(b.t), a: cognome, d: b => b.d, n: b => b.n[0] || "", s: b => b.s, v: b => b.v, i: b => b.i, f: b => b.f };
+  const GIU = { num: 1, v: 1, i: 1, f: 1 };   // verso di partenza: dal più alto
+  let ORD = { k: "num", giu: true };
+  try { const o = JSON.parse(ricorda.leggi("ordine", "null")); if (o && CHIAVE[o.k]) ORD = { k: o.k, giu: !!o.giu }; } catch (e) {}
+  function confronta(a, b) {
+    const x = CHIAVE[ORD.k](a), y = CHIAVE[ORD.k](b), vx = x == null || x === "", vy = y == null || y === "";
+    if (vx !== vy) return vx ? 1 : -1;   // i campi vuoti sempre in fondo
+    let r = vx ? 0 : typeof x === "number" ? x - y : it.compare(x, y);
+    if (ORD.giu) r = -r;
+    if (!r && vx) r = (b.st === "In ascolto") - (a.st === "In ascolto");
+    if (!r && (ORD.k === "a" || ORD.k === "s")) r = it.compare(a.s, b.s) || it.compare(a.vol, b.vol);
+    return r || b.pos - a.pos;           // a parità, prima gli ultimi aggiunti in Notion
+  }
+
+  /* ================= copertine ================= */
+  const colore = b => b.c ? `style="--c:${b.c}"` : "";
+  const cop = (b, pigra) => b.file
+    ? `<img class="cop" alt="" data-c="${esc(b.file)}" ${pigra ? 'loading="lazy"' : ""} decoding="async" ${Dati.mini(b.file) ? `src="${Dati.mini(b.file)}"` : ""}>`
+    : `<span class="senza-cop">${esc(b.t)}</span>`;
+  let tArr = 0;
+  function arrivate() {   // riempie in un colpo solo le copertine scaricate negli ultimi istanti
+    tArr ||= setTimeout(() => { tArr = 0; document.querySelectorAll("img[data-c]:not([src])").forEach(m => { const u = Dati.mini(m.dataset.c); if (u) m.src = u; }); }, 120);
+  }
+
+  /* ================= carosello ================= */
+  const flusso = $("flusso"), regole = document.head.appendChild(document.createElement("style"));
+  const nativo = !calma && CSS.supports("animation-timeline:view()") && CSS.supports("view-timeline-name:--v");
+  let C = 0, S = 0, W = 0, vicine = 5, posti = [], vive = new Map(), raf = 0, tFermo = 0, trascina = false, strato = 0;
+
+  /** Posa della copertina a distanza d (in libri) da quella centrale. */
+  function posa(d) {
+    const a = Math.min(Math.abs(d), 1), s = Math.sign(d);
+    return `perspective(900px) translateX(${(s * a * C * .4).toFixed(1)}px) rotateY(${calma ? 0 : (-s * a * 52).toFixed(1)}deg) scale(${(1 - a * .2).toFixed(3)})`;
+  }
+  function misura() {
+    const w = flusso.clientWidth;
+    if (!w) return false;
+    const c = Math.max(170, Math.round(Math.min(w * .59, innerHeight * .36, 380)));
+    if (w === W && c === C) return false;
+    W = w; C = c; S = Math.round(C * (calma ? .5 : .36)); vicine = Math.ceil(W / 2 / S) + 2;
+    flusso.style.setProperty("--C", C + "px"); flusso.style.setProperty("--s", S + "px");
+    if (nativo) {
+      const p = 100 * S / (W + S);
+      regole.textContent = `#flusso li.on{view-timeline:--v x}#flusso .carta{animation:giro linear both;animation-timeline:--v}` +
+        `@keyframes giro{0%{transform:${posa(1)}}${(50 - p).toFixed(3)}%{transform:${posa(1)}}50%{transform:${posa(0)}}${(50 + p).toFixed(3)}%{transform:${posa(-1)}}100%{transform:${posa(-1)}}}`;
+    }
+    return true;
+  }
+  function togli(i) { const li = posti[i]; if (li) { li.className = ""; li.textContent = ""; li.style.zIndex = ""; } vive.delete(i); }
+  function riempi() {
+    for (const i of [...vive.keys()]) if (Math.abs(i - I) > vicine) togli(i);
+    const servono = [];
+    for (let i = Math.max(0, I - vicine); i <= Math.min(L.length - 1, I + vicine); i++) {
+      const li = posti[i];
+      if (!vive.has(i)) {
+        const b = L[i];
+        li.className = "on";
+        li.innerHTML = `<button class="carta" type="button" data-i="${i}" tabindex="-1" aria-label="${esc(b.t)}, ${esc(b.a.join(", "))}" ${colore(b)}>${cop(b)}</button>`;
+        vive.set(i, li.firstChild);
+        servono.push(b.file);
+      }
+      li.style.zIndex = 50 - Math.abs(i - I);
+    }
+    Dati.prima(servono);
+  }
+  function testa() {
+    const b = cur = L[I];
+    $("ora-titolo").textContent = b.t; $("ora-autore").textContent = b.a.join(", ");
+    $("posizione").textContent = `${I + 1} di ${L.length}`;
+    if (!trascina) $("cursore").value = I;
+  }
+  function fotogramma() {
+    raf = 0;
+    if (!S || !L.length || vista !== "sfoglia") return;
+    const x = flusso.scrollLeft / S, i = Math.max(0, Math.min(L.length - 1, Math.round(x)));
+    if (i !== I || !vive.size) { I = i; riempi(); testa(); }
+    if (!nativo) vive.forEach((c, k) => { c.style.transform = posa(k - x); });
+  }
+  function fermo() {
+    document.body.classList.remove("muove");
+    if (inAttesa) { const a = inAttesa; inAttesa = null; ricevi(a); return; }
+    if (vista !== "sfoglia" || !cur) return;
+    scheda(); nitide();
+    const nuovo = $("tinta" + (strato ^ 1)), ora = $("tinta" + strato);
+    if (ora.dataset.c !== cur.c) {
+      if (cur.c) nuovo.style.setProperty("--c", cur.c); else nuovo.style.removeProperty("--c");
+      nuovo.dataset.c = cur.c; nuovo.classList.add("on"); ora.classList.remove("on"); strato ^= 1;
+    }
+  }
+  /** Versione grande solo per la copertina centrale e le due vicine per lato. */
+  function nitide() {
+    for (const k of [0, 1, -1, 2, -2]) {
+      const c = vive.get(I + k), b = L[I + k];
+      if (!c || !b || !b.file || c.dataset.hq) continue;
+      Dati.media(b.file).then(u => {
+        if (!c.isConnected || c.dataset.hq) return;
+        const m = new Image(); m.className = "cop"; m.alt = ""; m.src = u;
+        return m.decode().then(() => { if (c.isConnected && !c.dataset.hq) { c.dataset.hq = 1; c.append(m); } });
+      }).catch(() => {});
+    }
+  }
+  function salta(i) {
+    I = Math.max(0, Math.min(L.length - 1, i));
+    flusso.scrollLeft = I * S;
+    for (const k of [...vive.keys()]) togli(k);
+    if (L.length) { riempi(); testa(); fotogramma(); fermo(); }
+  }
+  function vai(i) {
+    i = Math.max(0, Math.min(L.length - 1, i));
+    if (Math.abs(i - I) > 25 || calma) return salta(i);
+    flusso.scrollTo({ left: i * S, behavior: "smooth" });
+  }
+  flusso.addEventListener("scroll", () => {
+    raf ||= requestAnimationFrame(fotogramma);
+    document.body.classList.add("muove");
+    clearTimeout(tFermo); tFermo = setTimeout(fermo, 130);
+  }, { passive: true });
+  flusso.addEventListener("click", e => { const c = e.target.closest(".carta"); if (c && +c.dataset.i !== I) vai(+c.dataset.i); });
+  $("cursore").addEventListener("input", e => { trascina = true; flusso.scrollLeft = e.target.value * S; });
+  $("cursore").addEventListener("change", () => { trascina = false; });
+  $("prec").onclick = () => vai(I - 1); $("succ").onclick = () => vai(I + 1);
+  addEventListener("keydown", e => {
+    if (vista !== "sfoglia" || $("pannello").open || e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight") vai(I + 1);
+    if (e.key === "ArrowLeft") vai(I - 1);
+  });
+  new ResizeObserver(() => { if (vista === "sfoglia" && L.length && misura()) salta(I); }).observe(flusso);
+
+  /* ================= scheda del libro ================= */
+  function periodo(b) {
+    if (!b.i || b.i === b.f) return dataTesto(b.f);
+    const anno = b.i.slice(0, 4) === b.f.slice(0, 4), mese = anno && b.i.slice(5, 7) === b.f.slice(5, 7);
+    return `${dataTesto(b.i, mese ? { day: "numeric" } : anno ? { day: "numeric", month: "short" } : undefined)} – ${dataTesto(b.f)}`;
+  }
+  function scheda() {
+    const b = cur, riga = (t, h) => h ? `<div class="riga"><dt>${t}</dt><dd>${h}</dd></div>` : "";
+    const voce = (k, v) => v === "" ? "" : `<button class="voce" type="button" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`;
+    const voci = (k, a) => a.map(v => voce(k, v)).join("");
+    let k = b.d != null ? `<div><strong>${oreMin(b.d)}</strong><span>Durata</span></div>` : "";
+    if (b.v != null) k += `<div><strong>${virgola(b.v)}</strong><span class="stelle" role="img" aria-label="Voto ${virgola(b.v)} su 5"><i style="width:${Math.max(0, Math.min(100, b.v * 20))}%"></i></span></div>`;
+    if (b.f) { const n = b.i ? Math.round((data(b.f) - data(b.i)) / 864e5) + 1 : 0; k += `<div><strong>${n > 0 ? `${n} ${n === 1 ? "giorno" : "giorni"}` : "Finito"}</strong><span>${periodo(b)}</span></div>`; }
+    else if (b.i) k += `<div><strong>${dataTesto(b.i, { day: "numeric", month: "short" })}</strong><span>Inizio Ascolto</span></div>`;
+    const serie = b.s ? D.filter(o => o.s === b.s).sort((x, y) => it.compare(x.vol, y.vol)) : [];
+    $("scheda").innerHTML = (k ? `<div class="chiave">${k}</div>` : "") + `<dl>` +
+      riga("N°", b.num != null ? String(b.num) : "") + riga("Stato", voce("st", b.st)) + riga("Autore", voci("a", b.a)) + riga("Narratore", voci("n", b.n)) + riga("Genere", voci("g", b.g)) +
+      riga("Serie", b.s && voce("s", b.s) + (b.vol ? `<span>volume ${esc(b.vol)}</span>` : "")) + riga("Consigliato da", voci("co", b.co)) + riga("Fisico", voce("fi", b.fi)) +
+      riga("File", [b.ep === "Sì" && "epub", b.od === "Sì" && "OneDrive"].filter(Boolean).join(", ")) + riga("Hype", b.hy === "Sì" ? "Sì" : "") + `</dl>` +
+      (serie.length > 1 ? `<h3>Nella stessa serie</h3><div class="stessa senza-barra">${serie.map(o => `<button type="button" data-id="${esc(o.id)}" ${o === b ? 'aria-current="true"' : ""} aria-label="${esc(o.t)}" ${colore(o)}>${cop(o)}</button>`).join("")}</div>` : "");
+    if (serie.length > 1) Dati.prima(serie.map(o => o.file));
+  }
+  $("scheda").addEventListener("click", e => {
+    const t = e.target.closest("[data-k]"), m = e.target.closest("[data-id]");
+    if (t) { F = { [t.dataset.k]: [t.dataset.v] }; chiudiRicerca(); scrollTo({ top: 0, behavior: dolce }); applica(); }
+    if (m) apri(D.find(b => b.id === m.dataset.id));
+  });
+  /** Porta un libro al centro del carosello; se i filtri lo nascondono, li toglie. */
+  function apri(b) {
+    if (!b) return;
+    if (!L.includes(b)) { F = {}; chiudiRicerca(); cur = b; vista = "sfoglia"; applica(); return; }
+    if (vista === "sfoglia") { scrollTo({ top: 0, behavior: dolce }); vai(L.indexOf(b)); return; }
+    cur = b; I = L.indexOf(b); mostra("sfoglia");
+  }
+
+  /* ================= altre viste ================= */
+  const fatte = {};
+  const cella = (b, i) => `<button type="button" data-l="${i}" aria-label="${esc(b.t)}, ${esc(b.a.join(", "))}" ${colore(b)}>${cop(b, true)}</button>`;
+  const disegna = {
+    griglia() { $("griglia").firstElementChild.innerHTML = L.map((b, i) => `<li>${cella(b, i)}</li>`).join(""); },
+    elenco() {
+      $("elenco").firstElementChild.innerHTML = L.map((b, i) => `<li><button type="button" data-l="${i}"><span class="im" ${colore(b)}>${cop(b, true)}</span><span class="tx"><b>${esc(b.t)}</b><small>${esc(b.a.join(", "))}</small></span><span class="dx">${b.v != null ? `<b>${virgola(b.v)}</b>` : ""}${b.d != null ? oreMin(b.d) : ""}</span></button></li>`).join("");
+    },
+    scaffali() {
+      $("gruppo").innerHTML = GRUPPI.map(([k, t]) => `<button type="button" data-g="${k}" aria-pressed="${gruppo === k}">${t === "Anno Ascolto" ? "Anno" : t}</button>`).join("");
+      const m = new Map(), metti = (k, i) => { if (k) (m.get(k) || m.set(k, []).get(k)).push(i); };
+      L.forEach((b, i) => gruppo === "g" ? b.g.forEach(g => metti(g, i)) : metti(gruppo === "s" ? b.s : b.y || b.st, i));
+      const e = [...m];
+      if (gruppo === "s") e.forEach(x => x[1].sort((p, q) => it.compare(L[p].vol, L[q].vol)));
+      if (gruppo === "y") e.sort((x, y) => { const a = /^\d/.test(x[0]), b = /^\d/.test(y[0]); return a !== b ? (a ? -1 : 1) : a ? it.compare(y[0], x[0]) : STATI.indexOf(x[0]) - STATI.indexOf(y[0]); });
+      else e.sort((x, y) => y[1].length - x[1].length || it.compare(x[0], y[0]));
+      $("ripiani").innerHTML = e.map(([k, a]) => `<section class="ripiano"><h2>${esc(k)}<small>${a.length} ${a.length === 1 ? "titolo" : "titoli"}</small></h2><div class="senza-barra">${a.map(i => cella(L[i], i)).join("")}</div></section>`).join("") || '<p class="vuoto">Nessuno di questi titoli fa parte di una serie.</p>';
+    }
+  };
+  ["griglia", "elenco", "scaffali"].forEach(v => $(v).addEventListener("click", e => {
+    const g = e.target.closest("[data-g]");
+    if (g) { gruppo = g.dataset.g; ricorda.scrivi("gruppo", gruppo); disegna.scaffali(); return; }
+    const c = e.target.closest("[data-l]");
+    if (!c) return;
+    const b = L[c.dataset.l], m = c.querySelector("img");
+    if (!document.startViewTransition || calma || !m || !m.src) { apri(b); return; }
+    m.style.viewTransitionName = "copertina";   // la copertina toccata «vola» al centro del carosello
+    document.startViewTransition(() => { m.style.viewTransitionName = ""; apri(b); const k = vive.get(I); if (k) k.style.viewTransitionName = "copertina"; })
+      .finished.finally(() => vive.forEach(k => { k.style.viewTransitionName = ""; }));
+  }));
+
+  $("viste").innerHTML = VISTE.map(([k, t]) => `<a href="#" data-v="${k}">${ic(k)}<span>${t}</span></a>`).join("");
+  $("viste").addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.dataset.v === vista) scrollTo({ top: 0, behavior: dolce }); else mostra(a.dataset.v);
+  });
+
+  function mostra(v, resta) {
+    vista = v; ricorda.scrivi("vista", v); document.body.dataset.vista = v;
+    const vuoto = !L.length;
+    VISTE.forEach(([k]) => { $(k).hidden = vuoto || k !== v; });
+    $("nessuno").hidden = !vuoto || !D.length;
+    $("viste").querySelectorAll("a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    if (!resta) scrollTo(0, 0);
+    if (vuoto) return;
+    if (v === "sfoglia") { misura(); salta(I); }
+    else if (!fatte[v]) { disegna[v](); fatte[v] = true; }
+  }
+
+  /* ================= filtri ================= */
+  const tra = (f, dire) => f.da !== "" && f.a !== "" ? `${dire(f.da)} – ${dire(f.a)}` : f.da !== "" ? `da ${dire(f.da)}` : `fino a ${dire(f.a)}`;
+  function riassunto(k) {
+    const f = F[k], tipo = CAMPO[k].tipo;
+    if (tipo === "testo") return `«${f}»`;
+    if (tipo === "lista") return f.map(v => nomeValore(k, v)).join(", ");
+    return tra(f, tipo === "data" ? s => dataTesto(s) : tipo === "ore" ? x => virgola(x) + " h" : String);
+  }
+  const daSolo = k => CAMPO[k].tipo === "lista" && ["a", "n", "g", "s", "st"].includes(k) && !F[k].includes("");   // il valore si capisce senza il nome del campo
+  function etichetta(k) { const r = riassunto(k); return daSolo(k) ? r : `${CAMPO[k].t}: ${r}`; }
+
+  function barra() {
+    const attivi = Object.keys(F).filter(k => k !== "st"), st = F.st || [];
+    const conta = {}; let tot = 0;
+    D.forEach(b => { if (passa(b, "st")) { tot++; conta[b.st] = (conta[b.st] || 0) + 1; } });
+    const stati = [...STATI, ...new Set(D.map(b => b.st).filter(s => s && !STATI.includes(s)))];
+    $("barra").innerHTML = `<button class="chip" type="button" data-o="1" aria-label="Apri i filtri">${ic("filtri")}Filtri</button>` +
+      attivi.map(k => `<button class="chip" type="button" aria-pressed="true" data-x="${k}" aria-label="Togli il filtro ${esc(etichetta(k))}"><span>${esc(etichetta(k))}</span>${ic("x")}</button>`).join("") +
+      `<button class="chip" type="button" data-st="" aria-pressed="${!st.length}">Tutti<small>${tot}</small></button>` +
+      stati.map(s => `<button class="chip" type="button" data-st="${esc(s)}" aria-pressed="${st.includes(s)}">${esc(s)}<small>${conta[s] || 0}</small></button>`).join("");
+  }
+  $("barra").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.o) return pannello.apri();
+    if (b.dataset.x) delete F[b.dataset.x];
+    else if (b.dataset.st) F.st = [b.dataset.st]; else delete F.st;
+    const x = $("barra").scrollLeft;
+    applica();
+    $("barra").scrollLeft = b.dataset.x ? 0 : x;
+  });
+
+  /** Ricalcola l'elenco e ridisegna la vista, restando sul libro corrente se c'è ancora. */
+  function applica(resta) {
+    L = D.filter(b => passa(b)).sort(confronta);
+    I = Math.max(0, cur ? L.indexOf(cur) : 0);
+    for (const v in fatte) delete fatte[v];
+    vive.clear();
+    flusso.innerHTML = "<li></li>".repeat(L.length); posti = [...flusso.children];
+    $("cursore").max = Math.max(0, L.length - 1);
+    barra(); mostra(vista, resta);
+  }
+
+  /* Pannello: prima pagina = i 18 campi di Notion; toccandone uno si apre la sua pagina.
+     Il tasto «indietro» del telefono torna alla pagina prima e poi chiude. */
+  const pannello = (function () {
+    const p = $("pannello"), corpo = $("p-corpo");
+    let campo = null, livello = 0, alto = 0, ordinePrima = "";
+    const spingi = n => { livello = n; try { history.pushState({ libreria: n }, ""); } catch (e) {} };
+    function torna(n) {
+      const passi = livello - n;
+      if (passi <= 0) return;
+      let ok = false;
+      try { ok = history.state && history.state.libreria === livello; } catch (e) {}
+      if (ok) history.go(-passi); else vaiA(n);
+    }
+    function vaiA(n) {
+      livello = n;
+      if (n === 0) { if (p.open) p.close(); return; }
+      campo = null; pagina(); corpo.scrollTop = alto;
+    }
+    addEventListener("popstate", e => { const n = e.state && e.state.libreria || 0; if (p.open && n < livello) vaiA(n); });
+    try { if (history.state && history.state.libreria) history.replaceState({ libreria: 0 }, ""); } catch (e) {}
+
+    const quanti = () => { const n = D.reduce((s, b) => s + passa(b), 0); $("p-mostra").textContent = n === 1 ? "Mostra 1 titolo" : `Mostra ${n} titoli`; $("p-azzera").disabled = campo === "ordine" || (campo ? !F[campo] : !Object.keys(F).length); };
+
+    function pagina() {
+      $("p-indietro").hidden = !campo;
+      $("p-titolo").textContent = !campo ? "Filtri" : campo === "ordine" ? "Ordina per" : CAMPO[campo].t;
+      if (!campo) {
+        corpo.innerHTML = `<button class="campo ordina" type="button" data-campo="ordine"><b>Ordina per</b><span>${CAMPO[ORD.k].t}</span>${ic(ORD.giu ? "giu" : "su")}</button>` +
+          CAMPI.map(c => `<button class="campo${F[c.k] ? " attivo" : ""}" type="button" data-campo="${c.k}"><b>${c.t}</b><span>${F[c.k] ? esc(riassunto(c.k)) : ""}</span>${ic("dx")}</button>`).join("");
+      } else if (campo === "ordine") {
+        corpo.innerHTML = Object.keys(CHIAVE).map(k => `<button class="opz verso" type="button" data-ord="${k}" aria-pressed="${ORD.k === k}"><span>${CAMPO[k].t}</span><small>${ORD.k === k ? "tocca per invertire" : ""}</small><i>${ic(ORD.k === k && !ORD.giu ? "su" : "giu")}</i></button>`).join("");
+      } else corpo.innerHTML = tipi[CAMPO[campo].tipo]();
+      corpo.scrollTop = 0;
+      quanti();
+    }
+    const tipi = {
+      lista() {
+        const m = new Map(), k = campo;
+        D.forEach(b => { if (passa(b, k)) valori(b, k).forEach(v => m.set(v, (m.get(v) || 0) + 1)); else valori(b, k).forEach(v => m.has(v) || m.set(v, 0)); });
+        (F[k] || []).forEach(v => m.has(v) || m.set(v, 0));
+        const pos = v => { const i = STATI.indexOf(v); return i < 0 ? 99 : i; };
+        const e = [...m].sort((x, y) => (x[0] === "") - (y[0] === "") || (k === "st" ? pos(x[0]) - pos(y[0]) : 0) || (CAMPO[k].giu ? -1 : 1) * it.compare(x[0], y[0]));
+        return (e.length > 12 ? `<div class="trova"><input class="tk-input" type="search" id="p-trova" placeholder="Cerca in ${esc(CAMPO[k].t)}" aria-label="Cerca in ${esc(CAMPO[k].t)}" autocomplete="off"></div>` : "") +
+          e.map(([v, n]) => `<button class="opz" type="button" data-val="${esc(v)}" aria-pressed="${(F[k] || []).includes(v)}"><i>${ic("ok")}</i><span>${esc(nomeValore(k, v))}</span><small>${n}</small></button>`).join("");
+      },
+      testo() { return `<div class="uno"><label for="p-testo">Il titolo contiene</label><input class="tk-input" id="p-testo" data-testo="1" value="${esc(F[campo] || "")}" autocomplete="off" enterkeyhint="done"></div>`; },
+      numero: () => due("number", 'inputmode="numeric" min="0" step="1"', ["Da", "A"]),
+      ore: () => due("number", 'inputmode="decimal" min="0" step="0.5"', ["Da (ore)", "A (ore)"]),
+      data: () => due("date", "", ["Dal", "Al"])
+    };
+    function due(tipo, attr, [da, a]) {
+      const f = F[campo] || { da: "", a: "" };
+      return `<div class="due"><div><label for="p-da">${da}</label><input class="tk-input" type="${tipo}" ${attr} id="p-da" data-lim="da" value="${esc(f.da)}"></div><div><label for="p-a">${a}</label><input class="tk-input" type="${tipo}" ${attr} id="p-a" data-lim="a" value="${esc(f.a)}"></div></div>`;
+    }
+
+    corpo.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const { campo: c, val, ord } = b.dataset;
+      if (c) { alto = corpo.scrollTop; campo = c; spingi(2); pagina(); return; }
+      if (ord) { ORD = { k: ord, giu: ORD.k === ord ? !ORD.giu : !!GIU[ord] }; ricorda.scrivi("ordine", JSON.stringify(ORD)); const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; return; }
+      if (val != null) {
+        const f = F[campo] || [], dentro = f.includes(val), nuovo = dentro ? f.filter(v => v !== val) : [...f, val];
+        if (nuovo.length) F[campo] = nuovo; else delete F[campo];
+        b.setAttribute("aria-pressed", !dentro); quanti();
+      }
+    });
+    corpo.addEventListener("input", e => {
+      const x = e.target;
+      if (x.id === "p-trova") { const q = Dati.senzaAccenti(x.value.trim()); corpo.querySelectorAll(".opz").forEach(o => { o.hidden = !Dati.senzaAccenti(o.children[1].textContent).includes(q); }); return; }
+      if (x.dataset.testo) { if (x.value.trim()) F[campo] = x.value; else delete F[campo]; }
+      if (x.dataset.lim) {
+        const f = { da: "", a: "", ...F[campo] };
+        f[x.dataset.lim] = x.type === "number" ? (x.value === "" || isNaN(x.valueAsNumber) ? "" : x.valueAsNumber) : x.value;
+        if (f.da !== "" || f.a !== "") F[campo] = f; else delete F[campo];
+      }
+      quanti();
+    });
+    $("p-indietro").onclick = () => torna(1);
+    $("p-chiudi").onclick = $("p-mostra").onclick = () => torna(0);
+    $("p-azzera").onclick = () => { if (campo) delete F[campo]; else F = {}; const y = corpo.scrollTop; pagina(); corpo.scrollTop = y; };
+    p.addEventListener("click", e => { if (e.target === p) torna(0); });
+    p.addEventListener("cancel", e => { e.preventDefault(); torna(livello - 1); });
+    p.addEventListener("close", () => { livello = 0; if (ordinePrima !== JSON.stringify(ORD)) cur = null; applica(); });
+    return { apri() { ordinePrima = JSON.stringify(ORD); campo = null; pagina(); p.showModal(); spingi(1); } };
+  })();
+  $("azzera-tutto").onclick = () => { F = {}; chiudiRicerca(); applica(); };
+
+  /* ================= ricerca ================= */
+  let tQ = 0;
+  function ricerca(si) {
+    $("cerca").hidden = !si; $("titolo-app").hidden = si;
+    $("btn-cerca").innerHTML = ic(si ? "x" : "cerca"); $("btn-cerca").setAttribute("aria-label", si ? "Chiudi la ricerca" : "Cerca");
+    if (si) $("q").focus();
+  }
+  function chiudiRicerca() { testo = ""; $("q").value = ""; ricerca(false); }
+  $("btn-cerca").onclick = () => { if ($("cerca").hidden) return ricerca(true); const c = !!testo; chiudiRicerca(); if (c) applica(); };
+  $("q").oninput = e => { clearTimeout(tQ); tQ = setTimeout(() => { testo = e.target.value.trim(); cur = null; applica(); }, 140); };
+  $("cerca").onsubmit = e => { e.preventDefault(); $("q").blur(); };
+
+  /* ================= avvio e aggiornamento ================= */
+  let inAttesa = null, quando = "";
+  function avviso(t, azione, fai) {
+    const a = $("avviso");
+    a.hidden = !t;
+    if (!t) return;
+    a.innerHTML = `<span>${esc(t)}</span>` + (azione ? `<button type="button">${esc(azione)}</button>` : "");
+    if (azione) a.lastElementChild.onclick = fai;
+  }
+  function piede(nota) {
+    const d = quando ? new Date(quando) : null;
+    const g = d && !isNaN(d) ? d.toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    $("piede").textContent = D.length ? `${D.length} audiolibri${g ? `, copiati da Notion il ${g}` : ""}${nota ? `. ${nota}` : ""}` : "";
+  }
+  /** Mette in mostra un archivio (dal telefono o dalla rete) senza spostare chi sta già sfogliando. */
+  function ricevi(a) {
+    if (D.length && (document.body.classList.contains("muove") || $("pannello").open)) { inAttesa = a; return; }
+    const prima = cur && cur.id, primaVolta = !D.length;
+    D = a.libri; quando = a.quando;
+    cur = prima ? D.find(b => b.id === prima) || null : null;
+    $("attesa").hidden = true;
+    applica(!primaVolta);
+    Dati.precarica([...L, ...D].map(b => b.file), arrivate);
+    piede();
+  }
+  async function aggiorna() {
+    const r = await Dati.rete();
+    if (r.esito === "nuovi") ricevi(r.archivio);
+    if (r.esito === "nuovi" || r.esito === "uguali") {
+      avviso(r.senzaCopertine ? "Le copertine non sono ancora online: arriveranno con la prossima copia da Notion." : "");
+      piede();
+      return;
+    }
+    if (r.esito === "accesso") avviso("L’accesso è scaduto.", "Accedi di nuovo", Dati.riaccedi);
+    else if (r.esito === "config") avviso("Collegamento al cloud non configurato.", "Vai alla home", Dati.riaccedi);
+    else if (D.length) piede("Senza connessione: questa è l’ultima copia salvata.");
+    else if (r.esito === "vuoto") avviso("Nel cloud non c’è ancora nessun audiolibro: controlla la copia notturna da Notion.", "Riprova", aggiorna);
+    else avviso("Non riesco a raggiungere la libreria. Controlla la connessione.", "Riprova", aggiorna);
+    if (!D.length) $("attesa").hidden = true;
+  }
+  $("pannello").addEventListener("close", () => { if (inAttesa) { const a = inAttesa; inAttesa = null; ricevi(a); } });
+
+  $("prec").innerHTML = ic("sx"); $("succ").innerHTML = ic("dx"); $("p-indietro").innerHTML = ic("sx"); $("p-chiudi").innerHTML = ic("x");
+  ricerca(false);
+  VISTE.forEach(([k]) => { $(k).hidden = true; });
+
+  (async () => {
+    const a = await Dati.locale();
+    if (a) ricevi(a);
+    await aggiorna();
+    let ultimo = Date.now();   // riaperta dopo un'ora o più: ricontrolla
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ultimo > 36e5) { ultimo = Date.now(); aggiorna(); } });
+  })();
+  if ("serviceWorker" in navigator && location.protocol !== "file:" && document.querySelector('link[rel="manifest"]'))
+    navigator.serviceWorker.register("./service-worker.js").catch(e => console.warn("Service worker non registrato", e));
+})();
