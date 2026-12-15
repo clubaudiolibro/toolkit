@@ -40,7 +40,7 @@ const APPS = [
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.1",
+    version: "1.2",
     tags: ["Notion · cloud", "Telefono", "Copertine"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-15", app: "libreria", version: "1.2", text: "Ogni preferito ricorda anche il suo «Ordina per»; togliendolo torna l'ordine di prima." },
   { date: "2026-12-15", app: "libreria", version: "1.1", text: "Preferiti: un set di filtri si salva con un nome e si richiama con un tocco dalla riga in alto. Lo Stato ora si sceglie solo nei Filtri, come prima voce." },
   { date: "2026-12-15", app: "libreria", version: "1.0", text: "Prima versione: tutti gli audiolibri di Notion da sfogliare per copertina (carosello, griglia, elenco, scaffali), con ricerca, ordine e filtri sui campi di Notion. Si apre subito anche senza rete." },
   { date: "2026-12-14", app: "postcard-audiolibri", version: "1.5", text: "Nuovo formato «Carta 63×88 mm» per la stampa (300 dpi, abbondanza 3 mm, guide di taglio) e sezione «Stampa»: fogli foto 10×15 con 2 carte e fogli A4 3×3 con segni di taglio, in ZIP (A4 anche in PDF a dimensione reale). I formati 4:5 e Story non cambiano." },

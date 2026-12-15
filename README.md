@@ -103,8 +103,9 @@ Sfoglia tutto il database Notion degli audiolibri (non solo gli ascoltati). Libr
   `localStorage` (`libreria.*`).
 - **Filtri:** solo i 18 campi del database Notion, elencati in `CAMPI` di `app.js`. Dentro un campo vale uno qualsiasi dei valori scelti;
   tra campi diversi devono valere tutti. «Vuoto» = campo vuoto in Notion (o «/»). Toccando autore, narratore, genere ecc. nella scheda si filtra per quel valore.
-- **Preferiti:** un set di filtri (senza ricerca e ordine) salvato con un nome dal pulsante in fondo al pannello Filtri; nella riga in alto
-  compaiono i preferiti con il numero di titoli: un tocco lo richiama, un altro lo toglie. Stanno in `localStorage` (`libreria.preferiti`) e,
+- **Preferiti:** filtri e «Ordina per» (non la ricerca) salvati con un nome dal pulsante in fondo al pannello Filtri; nella riga in alto
+  compaiono i preferiti con il numero di titoli: un tocco lo richiama, un altro lo toglie e
+  rimette l'ordine abituale. Stanno in `localStorage` (`libreria.preferiti`) e,
   dopo aver eseguito una volta `supabase/libreria-preferiti.sql`, anche nella tabella `libreria_preferiti`, così sono uguali su ogni dispositivo.
   Senza quella tabella l'app funziona lo stesso, ma i preferiti restano sul dispositivo.
 - **Velocità:** `dati.js` tiene sul telefono (IndexedDB `libreria`) l'ultima copia dei libri e le copertine: l'app si apre da lì, anche senza

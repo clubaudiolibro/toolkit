@@ -11,7 +11,7 @@
  * CACHE_VERSION: incrementala (libreria-app-v1 → v2) a ogni modifica dell'app: così la versione nuova
  * arriva tutta insieme. Se aggiungi, rinomini o togli file aggiorna anche l'elenco CORE.
  */
-const CACHE_VERSION = 'libreria-app-v2';
+const CACHE_VERSION = 'libreria-app-v3';
 const APP_CACHE_PREFIX = 'libreria-app-';
 
 const CORE = [
