@@ -3,7 +3,9 @@
      e dallo spazio file privato `copertine-audiolibri` (vedi supabase/libreria.sql).
    - Tutto resta anche sul telefono (IndexedDB «libreria»): l'app si apre subito con l'ultima copia,
      anche senza rete, e intanto controlla se online c'è qualcosa di nuovo.
-   Solo lettura: qui non si modifica mai niente né su Supabase né su Notion. */
+   - I preferiti (set di filtri con un nome) stanno in localStorage e, se esiste la tabella
+     `libreria_preferiti` (supabase/libreria-preferiti.sql), anche su Supabase per gli altri dispositivi.
+   Libri e copertine sono in sola lettura: qui si scrivono solo i preferiti. */
 "use strict";
 window.Dati = (function () {
   const SPAZIO = "copertine-audiolibri", FORMATO = 1;   // FORMATO: aumentarlo se cambia la forma dei libri salvati
@@ -162,11 +164,56 @@ window.Dati = (function () {
     }
   }
 
+  /* ---------- preferiti ----------
+     Ogni voce: { id, nome, filtri, m } con m = ora dell'ultima modifica; { id, m, via: true } = eliminata.
+     Due dispositivi si uniscono voce per voce: vince la modifica più recente, quindi non si perde niente anche senza rete. */
+  const preferiti = (function () {
+    const CHIAVE = "libreria.preferiti", TABELLA = "libreria_preferiti";
+    let voci = [], cloud = null, fila = Promise.resolve();   // cloud: null = non si sa, true = c'è, false = tabella non creata
+    const buone = a => (Array.isArray(a) ? a : []).filter(p => p && p.id && p.m && (p.via || (p.nome && p.filtri && typeof p.filtri === "object")));
+    try { voci = buone(JSON.parse(localStorage.getItem(CHIAVE))); } catch (e) {}
+    const ricorda = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(voci)); } catch (e) {} };
+    function unisci(a, b) {
+      const m = new Map();
+      [...a, ...b].forEach(p => { const x = m.get(p.id); if (!x || p.m > x.m) m.set(p.id, p); });
+      return [...m.values()].sort((x, y) => x.id < y.id ? -1 : 1);
+    }
+    const firma = a => a.map(p => p.id + ":" + p.m).sort().join();
+    async function scambia() {
+      if (!window.Toolbox || !navigator.onLine) return false;
+      try {
+        const client = await Toolbox.getClient(), { data: sd } = client ? await client.auth.getSession() : {};
+        if (!sd || !sd.session) return false;
+        const { data, error } = await client.from(TABELLA).select("elenco").maybeSingle();
+        if (error) { if (/^(PGRST205|42P01)$/.test(error.code || "")) cloud = false; else throw error; return false; }
+        cloud = true;
+        const la = buone(data && data.elenco), prima = firma(voci);
+        voci = unisci(voci, la); ricorda();
+        const ora = firma(voci), elenco = voci;
+        if (ora !== firma(la)) {
+          const { error: e2 } = await client.from(TABELLA).upsert({ user_id: sd.session.user.id, elenco, aggiornato_il: new Date().toISOString() });
+          if (e2) throw e2;
+        }
+        return ora !== prima;
+      } catch (e) { console.warn("[libreria] preferiti", e); return false; }   // si riprova alla prossima apertura
+    }
+    /** Allinea con il cloud, una richiesta alla volta. → true se è arrivato qualcosa da un altro dispositivo */
+    const allinea = () => fila = fila.then(scambia);
+    const metti = p => { voci = unisci(voci.filter(x => x.id !== p.id), [p]); ricorda(); allinea(); };
+    const adesso = id => Math.max(Date.now(), ((voci.find(x => x.id === id) || {}).m || 0) + 1);   // sempre dopo la modifica precedente
+    return {
+      allinea, soloQui: () => cloud === false,
+      elenco: () => voci.filter(p => !p.via),
+      salva({ id, nome, filtri }) { id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 6); metti({ id, nome, filtri, m: adesso(id) }); return id; },
+      elimina(id) { metti({ id, m: adesso(id), via: true }); }
+    };
+  })();
+
   /** Sessione scaduta: login nella home e ritorno qui. */
   async function riaccedi() {
     try { await Toolbox.signOut(); } catch (e) {}
     location.replace(Toolbox.homeUrl() + "?next=" + encodeURIComponent("apps/libreria/"));
   }
 
-  return { locale, rete, riaccedi, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
+  return { preferiti, locale, rete, riaccedi, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
 })();
