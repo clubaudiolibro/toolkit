@@ -22,6 +22,7 @@
   const dolce = calma ? "auto" : "smooth";
   const it = new Intl.Collator("it", { numeric: true });
   const virgola = v => String(v).replace(".", ",");
+  const stelle = v => `<span class="stelle" role="img" aria-label="Voto ${virgola(v)} su 5"><i style="width:${Math.max(0, Math.min(100, v * 20))}%"></i></span>`;
   const oreMin = m => m < 60 ? `${m} min` : `${m / 60 | 0} h ${String(m % 60).padStart(2, "0")}`;
   const data = s => new Date(s + "T12:00");
   const dataTesto = (s, o = { day: "numeric", month: "short", year: "numeric" }) => data(s).toLocaleDateString("it-IT", o);
@@ -209,7 +210,7 @@
     const voce = (k, v) => v === "" ? "" : `<button class="voce" type="button" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`;
     const voci = (k, a) => a.map(v => voce(k, v)).join("");
     let k = b.d != null ? `<div><strong>${oreMin(b.d)}</strong><span>Durata</span></div>` : "";
-    if (b.v != null) k += `<div><strong>${virgola(b.v)}</strong><span class="stelle" role="img" aria-label="Voto ${virgola(b.v)} su 5"><i style="width:${Math.max(0, Math.min(100, b.v * 20))}%"></i></span></div>`;
+    if (b.v != null) k += `<div><strong>${virgola(b.v)}</strong>${stelle(b.v)}</div>`;
     if (b.f) { const n = b.i ? Math.round((data(b.f) - data(b.i)) / 864e5) + 1 : 0; k += `<div><strong>${n > 0 ? `${n} ${n === 1 ? "giorno" : "giorni"}` : "Finito"}</strong><span>${periodo(b)}</span></div>`; }
     else if (b.i) k += `<div><strong>${dataTesto(b.i, { day: "numeric", month: "short" })}</strong><span>Inizio Ascolto</span></div>`;
     const serie = b.s ? D.filter(o => o.s === b.s).sort((x, y) => it.compare(x.vol, y.vol)) : [];
@@ -239,7 +240,7 @@
   const disegna = {
     griglia() { $("griglia").firstElementChild.innerHTML = L.map((b, i) => `<li>${cella(b, i)}</li>`).join(""); },
     elenco() {
-      $("elenco").firstElementChild.innerHTML = L.map((b, i) => `<li><button type="button" data-l="${i}"><span class="im" ${colore(b)}>${cop(b, true)}</span><span class="tx"><b>${esc(b.t)}</b><small>${esc(b.a.join(", "))}</small></span><span class="dx">${b.v != null ? `<b>${virgola(b.v)}</b>` : ""}${b.d != null ? oreMin(b.d) : ""}</span></button></li>`).join("");
+      $("elenco").firstElementChild.innerHTML = L.map((b, i) => `<li><button type="button" data-l="${i}"><span class="im" ${colore(b)}>${cop(b, true)}</span><span class="tx"><b>${esc(b.t)}</b><small>${esc(b.a.join(", "))}</small></span><span class="dx">${b.v != null ? stelle(b.v) : ""}${b.d != null ? oreMin(b.d) : ""}</span></button></li>`).join("");
     },
     scaffali() {
       $("gruppo").innerHTML = GRUPPI.map(([k, t]) => `<button type="button" data-g="${k}" aria-pressed="${gruppo === k}">${t === "Anno Ascolto" ? "Anno" : t}</button>`).join("");
