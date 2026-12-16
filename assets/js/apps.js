@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-16", app: "toolbox", version: "3.9", text: "Pulizia della repo: tolti i vecchi indirizzi di Guitar Tab Library e Music Theory e i file inutilizzati; una guida per ogni strumento. Nessuna funzione cambiata." },
   { date: "2026-12-15", app: "libreria", version: "1.2", text: "Ogni preferito ricorda anche il suo «Ordina per»; togliendolo torna l'ordine di prima." },
   { date: "2026-12-15", app: "libreria", version: "1.1", text: "Preferiti: un set di filtri si salva con un nome e si richiama con un tocco dalla riga in alto. Lo Stato ora si sceglie solo nei Filtri, come prima voce." },
   { date: "2026-12-15", app: "libreria", version: "1.0", text: "Prima versione: tutti gli audiolibri di Notion da sfogliare per copertina (carosello, griglia, elenco, scaffali), con ricerca, ordine e filtri sui campi di Notion. Si apre subito anche senza rete." },

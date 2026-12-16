@@ -11,7 +11,7 @@
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
  * cache con prefisso "filmshelf-app-" (mai quelle delle altre app).
  */
-const CACHE_VERSION = 'filmshelf-app-v9';
+const CACHE_VERSION = 'filmshelf-app-v10';
 const APP_CACHE_PREFIX = 'filmshelf-app-';
 
 const CORE = [
@@ -22,7 +22,6 @@ const CORE = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/icon.svg',
-  './icons/maskable.svg',
   './import-letterboxd/import.css',
   './import-letterboxd/import.js',
   './import-letterboxd/letterboxd.js',

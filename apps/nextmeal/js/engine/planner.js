@@ -2,7 +2,7 @@
  * planner.js — piano dei prossimi pranzi e cene.
  *
  * Funzione pura: riceve catalogo, pasti registrati, obiettivi e frequenze, restituisce i prossimi pasti.
- * Regole (vedi README, «NextMeal»):
+ * Regole (vedi docs/strumenti/nextmeal.md):
  *   1. guarda i pasti registrati (ultimi 7 giorni per le frequenze, la giornata per le calorie);
  *   2. per ogni pasto sceglie una fonte proteica, un carboidrato, una verdura e, se nella giornata
  *      manca, la frutta — sempre e solo tra i cibi del catalogo;
