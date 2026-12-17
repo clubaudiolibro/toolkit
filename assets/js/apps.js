@@ -40,7 +40,7 @@ const APPS = [
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.3",
+    version: "1.4",
     tags: ["Notion · cloud", "Telefono", "Copertine"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-17", app: "libreria", version: "1.4", text: "Dado accanto a «Filtri»: un tocco propone a caso un libro tra i possibili ascolti, rispettando i filtri scelti." },
   { date: "2026-12-17", app: "toolbox", version: "3.10", text: "Il backup globale include anche l'archivio delle Citazioni (testi, già create, numeri dei file) e i preferiti della Libreria." },
   { date: "2026-12-16", app: "libreria", version: "1.3", text: "Nella vista Elenco il voto si vede a stelline, come nella scheda di Sfoglia." },
   { date: "2026-12-16", app: "toolbox", version: "3.9", text: "Pulizia della repo: tolti i vecchi indirizzi di Guitar Tab Library e Music Theory e i file inutilizzati; una guida per ogni strumento. Nessuna funzione cambiata." },
