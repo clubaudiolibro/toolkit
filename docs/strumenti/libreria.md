@@ -21,4 +21,4 @@ Sfoglia tutto il database Notion degli audiolibri (non solo gli ascoltati). Libr
   centrale e l'inclinazione è un'animazione CSS legata allo scorrimento (`animation-timeline`); dove manca si usa lo stesso calcolo in JavaScript.
 - **PWA:** `service-worker.js` mostra prima la copia dei file e scarica la nuova versione per l'apertura successiva. **`CACHE_VERSION` va
   incrementata a ogni modifica dell'app**; se cambiano i file va aggiornato anche l'elenco `CORE`.
-- **Backup:** non è nel backup globale: libri e copertine si ricreano da Notion, i preferiti stanno su Supabase.
+- **Backup:** nel backup globale ci sono solo i preferiti (`assets/js/backup/adapters/libreria.js`): libri e copertine si ricreano da Notion.

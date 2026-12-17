@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-17", app: "toolbox", version: "3.10", text: "Il backup globale include anche l'archivio delle Citazioni (testi, già create, numeri dei file) e i preferiti della Libreria." },
   { date: "2026-12-16", app: "libreria", version: "1.3", text: "Nella vista Elenco il voto si vede a stelline, come nella scheda di Sfoglia." },
   { date: "2026-12-16", app: "toolbox", version: "3.9", text: "Pulizia della repo: tolti i vecchi indirizzi di Guitar Tab Library e Music Theory e i file inutilizzati; una guida per ogni strumento. Nessuna funzione cambiata." },
   { date: "2026-12-15", app: "libreria", version: "1.2", text: "Ogni preferito ricorda anche il suo «Ordina per»; togliendolo torna l'ordine di prima." },

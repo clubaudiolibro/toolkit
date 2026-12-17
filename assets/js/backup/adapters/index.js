@@ -13,7 +13,9 @@
  *   prepare(ctx, folder) → { summary, blocked, reason, warning }   controlli prima del ripristino
  *   restore(ctx, folder, item, progress) → testo del risultato
  */
-import { audiolibri, citazioni, postcard } from './local-apps.js';
+import { audiolibri, postcard } from './local-apps.js';
+import citazioni from './citazioni.js';
+import libreria from './libreria.js';
 import tabshelf from './tabshelf.js';
 import gymlog from './gymlog.js';
 import filmshelf from './filmshelf.js';
@@ -21,4 +23,4 @@ import guitarTrainer from './guitar-trainer.js';
 import nextmeal from './nextmeal.js';
 import totalGuitar from './total-guitar.js';
 
-export const ADAPTERS = [audiolibri, citazioni, postcard, tabshelf, guitarTrainer, totalGuitar, gymlog, nextmeal, filmshelf];
+export const ADAPTERS = [audiolibri, libreria, citazioni, postcard, tabshelf, guitarTrainer, totalGuitar, gymlog, nextmeal, filmshelf];
