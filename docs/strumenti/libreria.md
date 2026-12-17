@@ -16,6 +16,8 @@ Sfoglia tutto il database Notion degli audiolibri (non solo gli ascoltati). Libr
   rimette l'ordine abituale. Stanno in `localStorage` (`libreria.preferiti`) e,
   dopo aver eseguito una volta `supabase/libreria-preferiti.sql`, anche nella tabella `libreria_preferiti`, così sono uguali su ogni dispositivo.
   Senza quella tabella l'app funziona lo stesso, ma i preferiti restano sul dispositivo.
+- **Dado:** a sinistra di «Filtri», propone a caso un libro con Stato «Possibile ascolto» tra i titoli mostrati; se con i filtri attivi non ce n'è
+  nessuno li toglie e pesca da tutta la libreria. Non ripete un titolo finché non li ha proposti tutti (o si ricarica l'app).
 - **Velocità:** `dati.js` tiene sul telefono (IndexedDB `libreria`) l'ultima copia dei libri e le copertine: l'app si apre da lì, anche senza
   rete, e intanto con due richieste minuscole controlla se c'è qualcosa di nuovo. Nel carosello esistono solo le copertine vicine a quella
   centrale e l'inclinazione è un'animazione CSS legata allo scorrimento (`animation-timeline`); dove manca si usa lo stesso calcolo in JavaScript.

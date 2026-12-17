@@ -12,6 +12,7 @@
     cerca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', filtri: '<path d="M4 7h16M7 12h10M10 17h4"/>',
     sx: '<path d="m15 18-6-6 6-6"/>', dx: '<path d="m9 18 6-6-6-6"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', su: '<path d="M12 19V5M6 11l6-6 6 6"/>', giu: '<path d="M12 5v14M6 13l6 6 6-6"/>',
     segna: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.5L6 20V5a1 1 0 0 1 1-1z"/>', matita: '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/>',
+    dado: '<rect x="4" y="4" width="16" height="16" rx="4"/><path stroke-width="3" d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
     sfoglia: '<rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/>',
     griglia: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     elenco: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', scaffali: '<path d="M3 20h18M6 20V6h4v14M10 20V9h4v11M15 9.5l3.5-1 3 11"/>'
@@ -234,6 +235,26 @@
     cur = b; I = L.indexOf(b); mostra("sfoglia");
   }
 
+  /* ---------- dado ----------
+     Propone a caso un «Possibile ascolto»: tra i titoli mostrati ora o, se lì non ce n'è, in tutta la libreria.
+     Non ripete un titolo finché non li ha proposti tutti. */
+  const daAscoltare = b => b.st === "Possibile ascolto";
+  const proposti = new Set();
+  function tiraDado() {
+    let a = L.filter(daAscoltare);
+    if (!a.length) a = D.filter(daAscoltare);
+    let nuovi = a.filter(b => !proposti.has(b.id) && b !== cur);
+    if (!nuovi.length) { a.forEach(b => proposti.delete(b.id)); nuovi = a.filter(b => b !== cur); }
+    const b = nuovi[Math.random() * nuovi.length | 0];
+    if (!b) return;
+    proposti.add(b.id);
+    const i = L.indexOf(b);
+    if (vista !== "sfoglia" || i < 0 || calma) { apri(b); return; }
+    scrollTo({ top: 0, behavior: dolce });
+    if (Math.abs(i - I) > 10) flusso.scrollLeft = (i > I ? Math.max(0, i - 10) : Math.min(L.length - 1, i + 10)) * S;   // lontano: scorrono solo le ultime copertine
+    flusso.scrollTo({ left: i * S, behavior: "smooth" });
+  }
+
   /* ================= altre viste ================= */
   const fatte = {};
   const cella = (b, i) => `<button type="button" data-l="${i}" aria-label="${esc(b.t)}, ${esc(b.a.join(", "))}" ${colore(b)}>${cop(b, true)}</button>`;
@@ -311,13 +332,19 @@
 
   function barra() {
     const scelto = attivo(), attivi = scelto ? [] : Object.keys(F);   // con un preferito attivo basta il suo nome
-    $("barra").innerHTML = `<button class="chip" type="button" data-o="1" aria-label="Apri i filtri">${ic("filtri")}Filtri</button>` +
+    $("barra").innerHTML = (D.some(daAscoltare) ? `<button class="tondo dado" type="button" data-dado="1" aria-label="Proponi un libro a caso da ascoltare" title="Proponi un libro a caso">${ic("dado")}</button>` : "") +
+      `<button class="chip" type="button" data-o="1" aria-label="Apri i filtri">${ic("filtri")}Filtri</button>` +
       attivi.map(k => `<button class="chip" type="button" aria-pressed="true" data-x="${k}" aria-label="Togli il filtro ${esc(etichetta(k))}"><span>${esc(etichetta(k))}</span>${ic("x")}</button>`).join("") +
       PREF.map(p => `<button class="chip" type="button" data-p="${esc(p.id)}" aria-pressed="${p === scelto}"><span>${esc(p.nome)}</span><small>${D.reduce((n, b) => n + passa(b, "", p.filtri), 0)}</small></button>`).join("");
   }
   $("barra").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.dado) {
+      tiraDado();
+      if (!calma) $("barra").querySelector(".dado svg").animate({ transform: ["rotate(0)", "rotate(360deg)"] }, { duration: 500, easing: "cubic-bezier(.2,.8,.3,1)" });
+      return;
+    }
     if (b.dataset.o) return pannello.apri();
     const ordine = JSON.stringify(ORD);
     if (b.dataset.x) delete F[b.dataset.x];
