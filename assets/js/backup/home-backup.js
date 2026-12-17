@@ -169,7 +169,7 @@ async function openExport() {
   render('Esporta tutto', [
     h('p', { class: 'bk-lead' }, 'Scegli cosa salvare. Avrai un solo file .zip da conservare in un posto sicuro (per esempio Google Drive o iCloud).'),
     list.node,
-    h('p', { class: 'bk-hint' }, 'Diario, Citazioni e Postcard salvano nel browser: il backup contiene i dati di questo dispositivo. Il cestino di TabShelf e la chiave TMDB non sono inclusi.'),
+    h('p', { class: 'bk-hint' }, 'Le impostazioni di Diario, Citazioni e Postcard stanno nel browser: il backup contiene quelle di questo dispositivo. Il cestino di TabShelf e la chiave TMDB non sono inclusi.'),
   ], [btn('Annulla', '', () => close()), startBtn]);
 
   async function start() {

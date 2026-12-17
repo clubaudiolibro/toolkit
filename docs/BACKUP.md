@@ -11,15 +11,20 @@ nextmeal/nextmeal.json   stesso formato del backup di NextMeal (usabile anche da
 filmshelf/filmshelf.json   film e tag (la chiave TMDB NON è inclusa)
 tabshelf/             tabshelf.json + documenti/ + miniature/ (il cestino non è incluso)
 guitar-trainer/guitar-trainer.json   sessioni degli esercizi, flashcard, impostazioni
-audiolibri/, citazioni/, postcard-audiolibri/   impostazioni e template salvati nel browser (+ copertine)
+total-guitar/total-guitar.json   Path, esercizi, task, sessioni
+libreria/libreria.json   preferiti (libri e copertine si ricreano da Notion)
+citazioni/citazioni.json   archivio online: testi, già create, numeri dei file
+audiolibri/, citazioni/, postcard-audiolibri/   impostazioni.json: impostazioni e template salvati nel browser (+ copertine)
 ```
 Come si comporta il ripristino:
 - **GymLog**: sostituisce tutto, in un'unica operazione (se si interrompe non cambia niente).
 - **NextMeal**: sostituisce catalogo, pasti tipo, pasti registrati, profilo e frequenze in un'unica operazione (`nm_restore`). Il peso corporeo è quello di GymLog e torna con GymLog.
 - **Guitar Trainer**: *integra* come la sincronizzazione dell'app: aggiunge le sessioni che mancano; impostazioni e flashcard cambiano solo se nel backup sono più recenti. Non cancella nulla. (Nei backup fatti prima, la parte di Music Theory viene indicata come «non supportata»: quei dati non esistono più.)
 - **FilmShelf** e **TabShelf**: *integrano*, non cancellano e non modificano nulla di ciò che c'è già (film con lo stesso id o id TMDB, categorie/tag con lo stesso nome, tablature con lo stesso id vengono riusati). TabShelf controlla prima lo spazio disponibile (1 GB), carica i file e solo dopo registra la scheda; se qualcosa va storto toglie i file appena caricati. Se si interrompe basta ripetere lo stesso ripristino: riparte dalle tablature che mancano. Ciò che è nel cestino non viene ripristinato.
+- **Citazioni** (archivio online): *integra*, aggiunge le citazioni che mancano con il loro stato e `num_file`; quelle già presenti restano come sono. Il campo `numero` lo assegna il database: in un database nuovo l'ordine è lo stesso ma i valori possono cambiare, quindi le citazioni create prima della regola del 104 (senza `num_file`) possono avere un altro numero nel nome del file. Nei backup creati prima della 3.10 l'archivio non c'è.
+- **Libreria**: *integra*, rimette i preferiti che mancano (anche quelli eliminati dopo il backup).
 - **Diario, Citazioni, Postcard**: sostituiscono le impostazioni di *questo browser* (il CSV del Diario non è incluso: arriva ogni notte da Notion).
-- Prima di sostituire qualcosa (GymLog, NextMeal, impostazioni) la home scarica una copia di sicurezza `toolbox-prima-del-ripristino-AAAA-MM-GG.zip`; senza quella il ripristino non parte.
+- Prima di sostituire qualcosa (GymLog, NextMeal, impostazioni del browser) la home scarica una copia di sicurezza `toolbox-prima-del-ripristino-AAAA-MM-GG.zip`; senza quella il ripristino non parte.
 - Da PC (Chrome/Edge) lo zip viene scritto direttamente su disco; da telefono TabShelf è proposto disattivato perché i file occupano memoria.
 
-Codice: `assets/js/backup/` (`core.js`, `util.js`, `home-backup.js`, un adattatore per strumento in `adapters/`), stile in `assets/css/backup.css`. Gli adattatori non importano codice delle app (solo le loro costanti `config.js`): **se si aggiunge una tabella a GymLog o FilmShelf va aggiunta anche nel loro adattatore**. Per includere un nuovo strumento: crea un adattatore (modello: `adapters/gymlog.js`) con lo stesso `id` di `apps.js` e aggiungilo a `adapters/index.js`.
+Codice: `assets/js/backup/` (`core.js`, `util.js`, `home-backup.js`, un adattatore per strumento in `adapters/`), stile in `assets/css/backup.css`. Gli adattatori non importano codice delle app (solo le loro costanti `config.js`): **se si aggiunge una tabella a uno strumento va aggiunta anche nel loro adattatore**. Per includere un nuovo strumento: crea un adattatore (modello: `adapters/gymlog.js`) con lo stesso `id` di `apps.js` e aggiungilo a `adapters/index.js`.

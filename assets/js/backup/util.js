@@ -43,6 +43,9 @@ export class Interrupted extends Error {}
 
 const SCHEMA_MISSING = ['PGRST202', '42883', 'PGRST205', '42P01'];
 
+/** Vero se l'errore dice che la tabella non esiste (file SQL non ancora eseguito). */
+export const tableMissing = e => !!e && SCHEMA_MISSING.includes(e.code);
+
 /** Versione dello schema nel database; null se il file SQL dell'app non è ancora stato eseguito. */
 export async function schemaVersion(client, fn) {
   const res = await client.rpc(fn);
