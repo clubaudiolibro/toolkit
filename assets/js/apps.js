@@ -50,7 +50,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.0",
+    version: "3.0.1",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-18", app: "citazioni", version: "3.0.1", text: "Le citazioni già create mostrano sulla carta il loro numero; il numero provvisorio compare solo su quelle ancora da creare." },
   { date: "2026-12-18", app: "citazioni", version: "3.0", text: "Le citazioni diventano carte collezionabili 63×88 mm (Template A adattato, numero in un rettangolo smussato) con fogli A4 da 9 carte e bordo bianco di 4 mm, come le Postcard; copertine prese da Notion da sole. «Sostituisci l'archivio con questo file» riparte dall'Excel con numeri 1, 2, 3… (prima scarica una copia di sicurezza); dopo, dal Kobo entrano solo le evidenziazioni successive all'ultima citazione del file. Avviso su GitHub a ogni nuovo foglio completo." },
   { date: "2026-12-18", app: "postcard-audiolibri", version: "1.6", text: "Fogli A4 con un bordo bianco tra le carte (4 mm di base) per tagliarle col taglierino. Nuovo elenco «Fogli dei libri ascoltati»: 9 carte per foglio in ordine di N°, con le copertine prese da Notion da sole. Tolto il formato foto 10×15." },
   { date: "2026-12-17", app: "libreria", version: "1.4", text: "Dado accanto a «Filtri»: un tocco propone a caso un libro tra i possibili ascolti, rispettando i filtri scelti." },

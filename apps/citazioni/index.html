@@ -1051,8 +1051,8 @@ const isCard = s => s.size === CARD.id;
 /* numero da stampare sulla carta: quello assegnato alla creazione; se non c'è ancora, quello che prenderà */
 function cardNumber(item) {
   if (item.nf != null) return item.nf;
-  if (window.CitCloud && CitCloud.active) return CitCloud.nextNumber();
-  return item.n || null;
+  if (!item.c && window.CitCloud && CitCloud.active) return CitCloud.nextNumber();   // solo le citazioni ancora da creare
+  return item.n || null;                                                               // create prima della numerazione: il loro numero di sempre
 }
 async function renderQuoteCard(canvas, item, s, scale = 1) {
   const B = s.bleed ? CARD.bleedOff : 0, W = Math.round((CARD.tw + (B ? CARD.bleedTot : 0)) * scale), H = Math.round((CARD.th + (B ? CARD.bleedTot : 0)) * scale);
@@ -1352,7 +1352,7 @@ async function drawPreview() {
   const r = await renderCard(off, item, S, scale);
   if (token !== renderToken) return;
   const cv = $('preview'); cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
-  $('counter').textContent = (pl.indexOf(current) + 1) + ' di ' + pl.length + ' · ' + (isCard(S) ? 'carta 63×88 mm' + (item.nf == null && window.CitCloud && CitCloud.active ? ' · numero provvisorio ' + cardNumber(item) : '') : W + ' × ' + H + ' px');
+  $('counter').textContent = (pl.indexOf(current) + 1) + ' di ' + pl.length + ' · ' + (isCard(S) ? 'carta 63×88 mm' + (item.nf == null && !item.c && window.CitCloud && CitCloud.active ? ' · numero provvisorio ' + cardNumber(item) : '') : W + ' × ' + H + ' px');
   const st = $('status');
   if (r.overflow) { st.textContent = 'Citazione molto lunga: il testo è al minimo e potrebbe uscire dall\'area. Prova un formato più grande, margini ridotti o interlinea minore.'; st.className = 'hint warn'; lastOverflow = true; }
   else if (lastOverflow) { st.textContent = ''; st.className = 'hint'; lastOverflow = false; }
