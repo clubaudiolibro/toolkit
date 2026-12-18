@@ -5,15 +5,24 @@
      vanno su Supabase solo titolo, autore e testo delle citazioni.
    - Scaricare o copiare un'immagine segna la citazione come «creata»; le già create restano
      nell'archivio e si vedono con «Mostra anche citazioni già create».
+   - Copertine: arrivano da Notion (tabella `audiolibri_copertine` e spazio file `copertine-audiolibri`, le stesse di
+     Postcard e Libreria), abbinate per titolo. Restano nel browser; una copertina caricata a mano non viene sostituita.
+   - «Sostituisci l'archivio con questo file» (dicembre 2026): scarica una copia di sicurezza, svuota l'archivio e lo
+     riscrive dal file; le citazioni create prendono i numeri 1, 2, 3… nell'ordine del file.
+   - Kobo dopo la sostituzione: alla prima importazione riconosce sul Kobo le citazioni già in archivio e fissa una data
+     (l'ultima evidenziazione riconosciuta); da lì in poi entrano solo le evidenziazioni successive. Così le citazioni vecchie
+     scartate o modificate a mano non rientrano come doppioni. La data sta nella tabella `citazioni_stato`.
    Senza login o senza cloud il caricamento manuale del CSV funziona come prima. */
 "use strict";
 (function () {
   const TABLE = "citazioni";
   const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/";
   const RELOGIN_KEY = "citazioni.relogin";
-  /* Numero nel nome dei file = ordine di creazione. Regola fissata il 14/12/2026: l'ultima creata
-     («La gente si contorce per il terrore…», Un mondo altrove) è la 104, quindi le nuove partono da 105. */
-  const FIRST_NEW_NUMBER = 105;
+  /* Numero nel nome dei file e sulla carta = ordine di creazione: ultimo numero usato + 1.
+     Dal ripristino del 18/12/2026 dall'Excel le citazioni create sono numerate 1, 2, 3… nell'ordine del file. */
+  const FIRST_NEW_NUMBER = 1;
+  const STATE = "citazioni_stato";
+  const SPAZIO = "copertine-audiolibri";
   const $ = id => document.getElementById(id);
   let client = null, userId = null;
 
@@ -92,6 +101,7 @@
       const items = toItems(rows), done = items.filter(i => i.c).length;
       setItems(items);
       say("cloudMsg", (note ? note + " " : "") + "Archivio: " + items.length + " citazioni, " + (items.length - done) + " da creare, " + done + " già create.");
+      Covers.start(items.map(i => i.t));
       return true;
     } catch (e) {
       API.active = false; API.available = false;
@@ -226,6 +236,31 @@
     return { out, skipped };
   }
 
+  /* ---------- data di partenza del Kobo (tabella citazioni_stato) ---------- */
+  async function getState() {
+    const { data, error } = await client.from(STATE).select("kobo_dal, ripristino_il").eq("user_id", userId).maybeSingle();
+    if (error) throw error;
+    return data || { kobo_dal: null, ripristino_il: null };
+  }
+  async function setState(patch) {
+    const { error } = await client.from(STATE).upsert(Object.assign({ user_id: userId }, patch), { onConflict: "user_id" });
+    if (error) throw error;
+  }
+  const missingState = e => !!e && (e.code === "42P01" || e.code === "PGRST205" || /citazioni_stato/i.test(e.message || ""));
+
+  /* Una evidenziazione del Kobo è «già in archivio» se il testo coincide, è contenuto in una citazione dell'archivio
+     (o la contiene), oppure ne condivide l'inizio: le citazioni dell'Excel a volte sono accorciate o ritoccate. */
+  function makeMatcher(existing) {
+    const olds = existing.map(r => normQ(r.testo || r.q)).filter(Boolean);
+    return n => {
+      if (!n) return true;
+      return olds.some(o => o === n || o.includes(n) || n.includes(o) ||
+        (Math.min(o.length, n.length) >= 40 && (n.includes(o.slice(0, 40)) || o.includes(n.slice(0, 40)) ||
+          n.includes(o.slice(-40)) || o.includes(n.slice(-40)))));
+    };
+  }
+  const fmtDay = iso => { try { return new Date(iso).toLocaleString("it-IT", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } };
+
   async function importKobo() {
     const btn = $("koboBtn");
     try {
@@ -244,18 +279,160 @@
         say("koboMsg", out.length + " citazioni lette dal Kobo (non salvate: archivio online non disponibile).");
         return;
       }
+      let state;
+      try { state = await getState(); }
+      catch (e) {
+        if (missingState(e)) { say("koboMsg", "Prima di importare va rilanciato una volta supabase/citazioni.sql nel SQL Editor di Supabase (aggiunge la tabella citazioni_stato)."); return; }
+        throw e;
+      }
       const existing = await fetchAll();
-      const { out, skipped } = dedupe(list, existing.map(r => ({ t: r.titolo, q: r.testo })));
+      const known = makeMatcher(existing);
+      let note = "";
+      /* prima importazione dopo la sostituzione dell'archivio: la data di partenza è l'ultima evidenziazione già in archivio */
+      if (!state.kobo_dal) {
+        const matched = list.filter(it => it.data && known(normQ(it.q)));
+        const last = matched.reduce((m, it) => (it.data > m ? it.data : m), "");
+        const dal = last || state.ripristino_il || new Date().toISOString();
+        await setState({ kobo_dal: dal });
+        state.kobo_dal = dal;
+        note = "Prima importazione: " + matched.length + " evidenziazioni del Kobo riconosciute nell'archivio. Da ora entrano solo quelle fatte dopo il " + fmtDay(dal) + ". ";
+      }
+      const dalMs = Date.parse(state.kobo_dal);
+      const fresh = list.filter(it => it.data && Date.parse(it.data) > dalMs && !known(normQ(it.q)));
+      const old = list.length - fresh.length;
+      const { out, skipped } = dedupe(fresh, existing.map(r => ({ t: r.titolo, q: r.testo })));
       const rows = out.map(it => ({ chiave: keyOf(it.t, it.q), titolo: it.t, autore: it.a, testo: it.q, origine: "kobo", ordine: it.ordine, evidenziata_il: it.data }));
       const added = rows.length ? await insertRows(rows) : 0;
       const books = new Set(out.map(it => slugT(it.t))).size;
-      const note = added ? "Kobo: " + added + " citazioni nuove" + (books ? " da " + books + (books === 1 ? " libro" : " libri") : "") + "." : "Kobo: nessuna citazione nuova.";
-      say("koboMsg", note + (skipped ? " " + skipped + " già presenti o doppioni scartati." : ""));
+      note += added ? "Kobo: " + added + " citazioni nuove" + (books ? " da " + books + (books === 1 ? " libro" : " libri") : "") + "." : "Kobo: nessuna citazione nuova.";
+      const ign = old + skipped;
+      say("koboMsg", note + (ign ? " " + (ign === 1 ? "1 evidenziazione ignorata" : ign + " evidenziazioni ignorate") + " (già in archivio, precedenti o doppioni)." : ""));
       await load();
     } catch (e) {
       say("koboMsg", "Import non riuscito: " + errText(e) + ".");
     } finally { if (btn) btn.disabled = false; }
   }
+
+  /* ---------- sostituzione dell'archivio con il file caricato ---------- */
+  async function replaceArchive() {
+    const btn = $("cloudReplace");
+    try {
+      if (!(await connect())) { say("cloudMsg", "Accedi dalla home per modificare l'archivio."); return; }
+      const its = getItems().filter(it => it.q);
+      if (!its.length) { say("cloudMsg", "Il file caricato non contiene citazioni."); return; }
+      const nDone = its.filter(it => it.c).length;
+      if (!confirm("Sostituire TUTTO l'archivio online con il file caricato?\n\n" + its.length + " citazioni (" + nDone + " già create, numerate da 1 a " + nDone + " nell'ordine del file).\n\nPrima scarico una copia di sicurezza dell'archivio attuale. Le citazioni che non sono nel file spariscono dall'archivio.")) return;
+      btn.disabled = true;
+      // 1. copia di sicurezza (stesso formato del backup globale)
+      say("cloudMsg", "Copia di sicurezza dell'archivio attuale…");
+      const old = await fetchAll();
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+      const backup = new Blob([JSON.stringify({ app: "citazioni", format: 1, exported_at: new Date().toISOString(), data: old.map(r => { const o = Object.assign({}, r); delete o.user_id; return o; }) }, null, 1)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(backup); a.download = "citazioni-archivio-prima-del-ripristino-" + stamp + ".json";
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      // 2. la tabella di stato deve esistere prima di cancellare qualcosa
+      try { await getState(); }
+      catch (e) { if (missingState(e)) { say("cloudMsg", "Prima va rilanciato una volta supabase/citazioni.sql nel SQL Editor di Supabase (aggiunge la tabella citazioni_stato). L'archivio non è stato toccato."); return; } throw e; }
+      // 3. righe nuove: create numerate 1..N nell'ordine del file; l'ordine del file decide anche l'elenco
+      const base = Date.now() - its.length * 1000, now = new Date().toISOString(), seen = new Map();
+      let num = 0;
+      const rows = its.map((it, i) => {
+        let k = keyOf(it.t, it.q); const dup = seen.get(k) || 0; seen.set(k, dup + 1); if (dup) k += "#" + (dup + 1);
+        return { user_id: userId, chiave: k, titolo: it.t, autore: it.a, testo: it.q, origine: "csv", ordine: i,
+          creata: !!it.c, creata_il: it.c ? now : null, num_file: it.c ? ++num : null, aggiunta_il: new Date(base + i * 1000).toISOString() };
+      });
+      say("cloudMsg", "Svuoto l'archivio…");
+      { const { error } = await client.from(TABLE).delete().eq("user_id", userId); if (error) throw error; }
+      say("cloudMsg", "Scrivo " + rows.length + " citazioni…");
+      for (let i = 0; i < rows.length; i += 500) {
+        const { error } = await client.from(TABLE).insert(rows.slice(i, i + 500));
+        if (error) throw new Error(error.message + " — l'archivio potrebbe essere incompleto: ricarica il file e ripeti, oppure ripristina la copia di sicurezza appena scaricata dal backup della home");
+      }
+      await setState({ kobo_dal: null, ripristino_il: now });
+      btn.classList.add("hidden"); $("cloudSave").classList.add("hidden");
+      await load("Archivio sostituito: " + rows.length + " citazioni, " + num + " create (numeri 1–" + num + "). Copia di sicurezza scaricata.");
+      say("koboMsg", "Alla prossima importazione dal Kobo entreranno solo le evidenziazioni successive all'ultima citazione del file.");
+    } catch (e) {
+      say("cloudMsg", "Sostituzione non riuscita: " + errText(e) + ".");
+    } finally { if (btn) btn.disabled = false; }
+  }
+
+  /* ---------- copertine da Notion ---------- */
+  const Covers = (function () {
+    let wanted = null, ready = Promise.resolve();   // chiave libro -> nome file
+    const cmsg = t => { const b = $("coverMsg"); if (b) b.textContent = t; };
+    async function fetchCopertine() {
+      const out = [], size = 1000;
+      for (let from = 0; ; from += size) {
+        const { data, error } = await client.from("audiolibri_copertine").select("titolo,file").range(from, from + size - 1);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < size) return out;
+      }
+    }
+    /* abbina i titoli delle citazioni ai titoli di Notion: uguali, oppure uno è l'inizio dell'altro (es. sottotitolo) */
+    const headOf = t => bookKey(String(t || "").split(/[:.]|\s[-–—]\s/)[0]);
+    function match(keys, cop, titles) {
+      const heads = new Map(titles.map(t => [bookKey(t), headOf(t)]));
+      const byKey = new Map(cop.filter(c => c.file).map(c => [bookKey(c.titolo), c.file]));
+      const out = new Map();
+      keys.forEach(k => {
+        if (byKey.has(k)) { out.set(k, byKey.get(k)); return; }
+        let best = null;
+        byKey.forEach((f, nk) => { if (nk.length >= 5 && k.length >= 5 && (k.startsWith(nk + "-") || nk.startsWith(k + "-")) && (!best || nk.length > best[0].length)) best = [nk, f]; });
+        if (best) { out.set(k, best[1]); return; }
+        // ultima prova: stessa parte prima di «:», «.» o « - » (es. «Rabbits. Gioca…» = «Rabbits: gioca…»), se è unica in Notion
+        const h = heads.get(k);
+        if (h && h.length >= 5) { const hit = cop.filter(c => c.file && headOf(c.titolo) === h); if (hit.length === 1) out.set(k, hit[0].file); }
+      });
+      return out;
+    }
+    const needs = k => wanted && wanted.has(k) && (!covers.has(k) || (k in autoCovers && autoCovers[k] !== wanted.get(k)));
+    async function fetchOne(k) {
+      const file = wanted.get(k);
+      const { data, error } = await client.storage.from(SPAZIO).download("media/" + file + ".webp");
+      if (error) throw error;
+      await setCover(k, data, true, true);
+      autoCovers[k] = file;
+    }
+    async function run(keys, sayFn) {
+      keys = [...new Set(keys)].filter(needs);
+      if (!keys.length) return 0;
+      let done = 0, fail = 0, i = 0;
+      const worker = async () => {
+        while (i < keys.length) {
+          const k = keys[i++];
+          try { await fetchOne(k); done++; } catch (e) { fail++; }
+          (sayFn || cmsg)("Copertine da Notion: " + (done + fail) + " di " + keys.length + "…");
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(6, keys.length) }, worker));
+      saveAuto();
+      renderList(); drawPreview();
+      return fail;
+    }
+    function start(titles) {
+      ready = (async () => {
+        await coversLoaded;
+        const keys = [...new Set(titles.map(bookKey))];
+        let cop;
+        try { cop = await fetchCopertine(); }
+        catch (e) { cmsg("Copertine di Notion non disponibili (" + errText(e) + "): puoi caricarle a mano."); return; }
+        wanted = match(keys, cop, [...new Set(titles)]);
+        const fail = await run(keys);
+        const have = keys.filter(k => covers.has(k)).length, miss = keys.length - have;
+        cmsg(have + " libri su " + keys.length + " con copertina" + (fail ? " (" + fail + " non scaricate: riprova più tardi)" : "")
+          + (miss ? ". " + (miss === 1 ? "1 libro non trovato" : miss + " libri non trovati") + " in Notion: la copertina si carica a mano" : "") + ".");
+      })();
+      return ready;
+    }
+    /* prima di creare un foglio: aspetta lo scaricamento in corso e prende quelle che mancano ancora */
+    async function ensure(titles, sayFn) {
+      try { await ready; } catch (e) {}
+      if (wanted) await run(titles.filter(Boolean).map(bookKey), sayFn);
+    }
+    return { start, ensure };
+  })();
 
   /* CSV caricato a mano → archivio (utile la prima volta, per portare dentro anche le già create) */
   async function saveCsv() {
@@ -289,6 +466,10 @@
     active: false,        // true quando l'elenco viene dall'archivio online
     available: undefined,
     /* Alla prima creazione la citazione prende il numero successivo all'ultimo usato (minimo 105) e lo tiene per sempre */
+    nextNumber() {
+      return Math.max(FIRST_NEW_NUMBER, getItems().reduce((m, it) => (it.nf != null && it.nf > m ? it.nf : m), 0) + 1);
+    },
+    ensureCovers: (titles, sayFn) => Covers.ensure(titles, sayFn),
     assignNumbers(list) {
       if (!this.active) return;
       const all = getItems();
@@ -325,8 +506,7 @@
     },
     csvLoaded() {
       this.active = false;
-      const b = $("cloudSave");
-      if (b && this.available) b.classList.remove("hidden");
+      ["cloudSave", "cloudReplace"].forEach(id => { const b = $(id); if (b && this.available) b.classList.remove("hidden"); });
     },
     reload: () => load()
   };
@@ -335,6 +515,7 @@
   document.addEventListener("click", e => {
     if (e.target.closest("#koboBtn")) importKobo();
     else if (e.target.closest("#cloudSave")) saveCsv();
+    else if (e.target.closest("#cloudReplace")) replaceArchive();
     else if (e.target.closest("#cloudReload")) load();
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => load()); else load();
