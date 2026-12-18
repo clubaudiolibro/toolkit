@@ -194,12 +194,28 @@
     <details class="sec" open>
       <summary>Stampa</summary>
       <div class="sec-body">
+        <p class="hint">Foglio A4 con 9 carte 63×88 mm (3×3), separate da un bordo bianco per tagliarle col taglierino. Stampa al 100%, senza «adatta alla pagina».</p>
+        <label class="f">Bordo bianco tra le carte
+          <select id="a4gap">
+            <option value="0">Nessuno (carte a contatto)</option>
+            <option value="2">2 mm</option>
+            <option value="3">3 mm</option>
+            <option value="4">4 mm (consigliato)</option>
+            <option value="5">5 mm</option>
+          </select>
+        </label>
+        <label class="f">Fogli dei libri ascoltati (in ordine di N°)
+          <select id="sheetPick"><option value="">In attesa dei dati da Notion…</option></select>
+        </label>
         <div class="btns">
-          <button class="btn sm" id="dl10x15" type="button">Foto 10×15 (2 carte)</button>
-          <button class="btn sm" id="dlA4" type="button">A4 3×3 (9 carte)</button>
+          <button class="btn sm primary" id="dlSheet" type="button">Scarica il foglio</button>
+          <button class="btn sm" id="dlSheetsAll" type="button">Tutti i fogli completi</button>
         </div>
-        <p class="hint">Usano le cartoline selezionate in elenco, sempre nel formato carta 63×88 mm. A4: ZIP con i PNG e un PDF a dimensione reale.</p>
-        <p class="hint">10×15: ordina con opzione 'adatta/senza ritaglio'. A4: stampa al 100%, senza 'adatta alla pagina'.</p>
+        <p class="hint" id="sheetInfo">Le copertine arrivano da Notion da sole.</p>
+        <div class="btns">
+          <button class="btn sm" id="dlA4" type="button">A4 con le selezionate</button>
+        </div>
+        <p class="hint">«A4 con le selezionate» usa le cartoline spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
       </div>
     </details>
 
@@ -383,7 +399,7 @@ const DEFAULTS = {
   size: '1080x1350', fmt: 'png', jq: 92,
   font: 'Poppins', titleUpper: true, genreMode: 'first', dateFmt: 'num',
   blur: 5.5, veil: 30, autoPal: true, accent: '#8a2a18', coverOn: true,
-  extra: '', extraPos: 'br', bleed: true, guides: false
+  extra: '', extraPos: 'br', bleed: true, guides: false, a4gap: '4'
 };
 const $ = id => document.getElementById(id);
 const LS_KEY = 'postcard-settings-v3', TPL_KEY = 'postcard-templates-v3';
@@ -440,7 +456,9 @@ function sizeOf(s) {
   return ['1080x1350','1080x1920'].includes(s.size) ? s.size.split('x').map(Number) : [1080,1350];
 }
 /* ================= copertine ================= */
-const covers = new Map();       // chiave libro -> canvas (immagine ridimensionata)
+const covers = new Map();       // chiave libro -> canvas pronto (solo le ultime COVER_CACHE usate, per non riempire la memoria)
+const coverBlobs = new Map();   // chiave libro -> immagine compressa (tutte le copertine)
+const COVER_CACHE = 24;
 const coverURLs = new Map();    // chiave libro -> objectURL per miniature UI
 const palCache = new Map();
 const bookKey = t => slugFull(t) || '_';
@@ -475,20 +493,43 @@ function loadImage(blob) {
     img.onerror = rej; img.src = url;
   });
 }
-async function setCover(key, blob, persist) {
+async function decodeCover(blob) {
   const img = await loadImage(blob);
   const max = 1600, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
-  covers.set(key, c); palCache.delete(key);
+  return c;
+}
+function keepCover(key, c) {
+  covers.delete(key); covers.set(key, c);
+  while (covers.size > COVER_CACHE) covers.delete(covers.keys().next().value);
+}
+/* copertina pronta per il disegno: la prepara solo quando serve */
+async function coverFor(key) {
+  if (covers.has(key)) { const c = covers.get(key); keepCover(key, c); return c; }
+  const b = coverBlobs.get(key); if (!b) return null;
+  try { const c = await decodeCover(b); keepCover(key, c); return c; } catch (e) { return null; }
+}
+/* raw = true: l'immagine è già leggera (copertine da Notion o già salvate) e si tiene così com'è */
+async function setCover(key, blob, persist, raw) {
+  let small = blob;
+  if (raw) covers.delete(key);
+  else { const c = await decodeCover(blob); keepCover(key, c); small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); }
+  coverBlobs.set(key, small); palCache.delete(key);
   if (coverURLs.has(key)) URL.revokeObjectURL(coverURLs.get(key));
-  const small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   coverURLs.set(key, URL.createObjectURL(small));
   if (persist) IDB.put(key, small);
 }
+/* copertine scaricate da Notion: chiave libro -> nome del file. Una copertina caricata a mano esce da qui
+   e non viene più sostituita; «Rimuovi» la toglie e al prossimo avvio torna quella di Notion. */
+const AUTO_KEY = 'postcard-notion-covers';
+const autoCovers = (() => { try { return JSON.parse(localStorage.getItem(AUTO_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+function saveAuto() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(autoCovers)); } catch (e) {} }
+function manualCover(key) { if (key in autoCovers) { delete autoCovers[key]; saveAuto(); } }
 function removeCover(key) {
-  covers.delete(key); palCache.delete(key);
+  manualCover(key);
+  covers.delete(key); coverBlobs.delete(key); palCache.delete(key);
   if (coverURLs.has(key)) { URL.revokeObjectURL(coverURLs.get(key)); coverURLs.delete(key); }
   IDB.del(key);
 }
@@ -718,7 +759,7 @@ async function renderCard(canvas, item, s, scale = 1) {
   await ensureFonts(['400 30px ' + ff, '700 30px ' + ff, 'italic 700 30px ' + ff]);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d'); ctx.setTransform(u, 0, 0, u, bo * scale, bo * scale);
-  const key = bookKey(item.t), cover = s.coverOn ? covers.get(key) : null;
+  const key = bookKey(item.t), cover = s.coverOn ? await coverFor(key) : null;
   const [hue, sat] = (cover && s.autoPal) ? coverHS(key, cover) : hsFromHex(s.accent);
   const P = makePalette(hue, sat);
   const FG = P.fg, FG85 = rgba(P.fg, 0.85), FG75 = rgba(P.fg, 0.75);
@@ -1006,7 +1047,7 @@ EDIT_MAP.forEach(([id]) => $(id).addEventListener('input', () => {
   const it = items[current], oldKey = bookKey(it.t);
   EDIT_MAP.forEach(([i2, key]) => { it[key] = $(i2).value; });
   it.q = [it.n, it.d, it.num ? '#' + (numberLabel(it.num) || it.num) : ''].filter(Boolean).join(' · ');
-  if (oldKey !== bookKey(it.t) && covers.has(oldKey)) { const c = covers.get(oldKey); covers.set(bookKey(it.t), c); c.toBlob(blob => { if (blob) { IDB.put(bookKey(it.t), blob); coverURLs.set(bookKey(it.t), URL.createObjectURL(blob)); } }, 'image/jpeg', .92); }
+  if (oldKey !== bookKey(it.t) && coverBlobs.has(oldKey)) setCover(bookKey(it.t), coverBlobs.get(oldKey), true, true);
   $('eNum').setCustomValidity(it.num && !numberLabel(it.num) ? 'Inserisci un numero intero da 0 a 999.' : '');
   renderList(); schedulePreview();
 }));
@@ -1114,44 +1155,31 @@ async function exportBlob(canvas) {
   const blob = await toBlob(canvas);
   return isCard(S) && blob.type === 'image/png' ? new Blob([await dpiBytes(blob)], { type: 'image/png' }) : blob;
 }
-function drawMarks(ctx, xs, ys, x0, y0, x1, y1) {          // segni nel margine esterno, uno per ogni linea di taglio
-  ctx.fillStyle = MARK.color; const a = MARK.off, L = MARK.len, t = MARK.w;
-  xs.forEach(x => { ctx.fillRect(x - 1, y0 - a - L, t, L); ctx.fillRect(x - 1, y1 + a, t, L); });
-  ys.forEach(y => { ctx.fillRect(x0 - a - L, y - 1, L, t); ctx.fillRect(x1 + a, y - 1, L, t); });
-}
-/* Foto 10×15 (1800×1200): 2 carte affiancate e centrate, 2 mm di spazio. L'abbondanza si usa solo se fuori dalle carte
-   restano 3 mm di abbondanza + 4 mm di segno; tra le due carte la parte di abbondanza è tagliata a metà dello spazio. */
-function layout10x15(W, H, wantBleed) {
-  const gap = Math.round(2 * MM), cw = CARD.tw, ch = CARD.th;
-  const x0 = Math.floor((W - (2 * cw + gap)) / 2), y0 = Math.floor((H - ch) / 2);
-  const need = CARD.bleedOff + MARK.len;                 // margine minimo: abbondanza + segno
-  const bleed = !!wantBleed && Math.min(x0, y0, W - x0 - 2 * cw - gap, H - y0 - ch) >= need;
-  return { gap, x0, y0, bleed, slots: [x0, x0 + cw + gap] };
-}
-async function sheet10x15(W, H, cvs, L) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  const b = L.bleed ? CARD.bleedOff : 0, half = Math.floor(L.gap / 2);
-  cvs.forEach((cv, i) => {
-    const x = L.slots[i], last = i === 1;
-    ctx.save();
-    if (b) { const l = i === 0 ? x - b : x - half, r = last ? x + CARD.tw + b : x + CARD.tw + half; ctx.beginPath(); ctx.rect(l, L.y0 - b, r - l, CARD.th + 2 * b); ctx.clip(); }
-    ctx.drawImage(cv, x - b, L.y0 - b); ctx.restore();
-  });
-  const n = cvs.length, xs = [L.slots[0], L.slots[0] + CARD.tw]; if (n > 1) xs.push(L.slots[1], L.slots[1] + CARD.tw);
-  drawMarks(ctx, xs, [L.y0, L.y0 + CARD.th], L.slots[0], L.y0, L.slots[1] + CARD.tw, L.y0 + CARD.th);
-  return c;
-}
-/* A4 verticale (2480×3508): griglia 3×3 centrata, carte a contatto, senza abbondanza */
+/* A4 verticale (2480×3508 px a 300 dpi): griglia 3×3 centrata. Tra una carta e l'altra un bordo bianco
+   (impostazione «Bordo bianco tra le carte», predefinito 4 mm): si taglia nel bianco, due tagli per ogni spazio,
+   e un errore di 1–2 mm della lama non intacca la carta. Con 4 mm restano circa 6,5 mm ai lati e 12,5 mm sopra e sotto.
+   I segni di taglio sono nel margine esterno, in corrispondenza di ogni bordo di carta. */
 const A4 = { W: 2480, H: 3508, cols: 3, rows: 3 };
-function layoutA4() { return { x0: Math.floor((A4.W - A4.cols * CARD.tw) / 2), y0: Math.floor((A4.H - A4.rows * CARD.th) / 2) }; }
+const A4_GAPS = [0, 2, 3, 4, 5];
+function layoutA4(gapMm) {
+  const g = A4_GAPS.includes(+gapMm) ? +gapMm : 4, gap = Math.round(g * MM);
+  const gw = A4.cols * CARD.tw + (A4.cols - 1) * gap, gh = A4.rows * CARD.th + (A4.rows - 1) * gap;
+  return { gap, gapMm: g, x0: Math.floor((A4.W - gw) / 2), y0: Math.floor((A4.H - gh) / 2), gw, gh };
+}
 function sheetA4(cvs, L) {
   const c = document.createElement('canvas'); c.width = A4.W; c.height = A4.H; const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4.W, A4.H);
-  cvs.forEach((cv, i) => ctx.drawImage(cv, L.x0 + (i % A4.cols) * CARD.tw, L.y0 + Math.floor(i / A4.cols) * CARD.th));
-  const cols = Math.min(A4.cols, cvs.length), rows = Math.ceil(cvs.length / A4.cols);
-  const xs = [], ys = []; for (let i = 0; i <= cols; i++) xs.push(L.x0 + i * CARD.tw); for (let j = 0; j <= rows; j++) ys.push(L.y0 + j * CARD.th);
-  drawMarks(ctx, xs, ys, L.x0, L.y0, L.x0 + A4.cols * CARD.tw, L.y0 + A4.rows * CARD.th);
+  const px = i => L.x0 + i * (CARD.tw + L.gap), py = j => L.y0 + j * (CARD.th + L.gap);
+  cvs.forEach((cv, i) => ctx.drawImage(cv, px(i % A4.cols), py(Math.floor(i / A4.cols))));
+  const cols = Math.min(A4.cols, cvs.length), rows = Math.ceil(cvs.length / A4.cols), xs = [], ys = [];
+  for (let i = 0; i < cols; i++) xs.push(px(i), px(i) + CARD.tw);
+  for (let j = 0; j < rows; j++) ys.push(py(j), py(j) + CARD.th);
+  /* segni: a 1 mm dalla griglia; lunghi 4 mm, ma ai lati (margine stretto) al massimo fino a 2,5 mm dal bordo del foglio */
+  ctx.fillStyle = MARK.color; const a = MARK.off, t = MARK.w, x1 = L.x0 + L.gw, y1 = L.y0 + L.gh;
+  const lenV = Math.max(Math.round(MM), Math.min(MARK.len, L.y0 - a - Math.round(2.5 * MM)));
+  const lenH = Math.max(Math.round(MM), Math.min(MARK.len, L.x0 - a - Math.round(2.5 * MM)));
+  xs.forEach(x => { ctx.fillRect(x - 1, L.y0 - a - lenV, t, lenV); ctx.fillRect(x - 1, y1 + a, t, lenV); });
+  ys.forEach(y => { ctx.fillRect(L.x0 - a - lenH, y - 1, lenH, t); ctx.fillRect(x1 + a, y - 1, lenH, t); });
   return c;
 }
 /* PDF minimo senza librerie: una pagina A4 (595,276 × 841,89 pt = 210 × 297 mm) per foglio, immagine a pagina intera
@@ -1196,9 +1224,10 @@ function printSelection() {
   if (!sel.length) { $('status').textContent = 'Seleziona almeno una cartolina.'; $('status').className = 'hint warn'; }
   return sel;
 }
-async function runPrint(btn, job) {
-  const sel = printSelection(); if (!sel.length) return;
-  const label = btn.textContent, all = [$('dl10x15'), $('dlA4')]; all.forEach(b => b.disabled = true);
+const PRINT_BTNS = ['dlA4', 'dlSheet', 'dlSheetsAll'];
+async function runPrint(btn, job, pick) {
+  const sel = pick ? pick() : printSelection(); if (!sel || !sel.length) return;
+  const label = btn.textContent, all = PRINT_BTNS.map($); all.forEach(b => b.disabled = true);
   try { await job(sel, t => { btn.textContent = t; }); }
   catch (e) { $('status').textContent = 'Esportazione non riuscita: ' + e.message; $('status').className = 'hint warn'; }
   finally { all.forEach(b => b.disabled = false); btn.textContent = label; }
@@ -1211,36 +1240,81 @@ const cardCanvas = async (item, bleed) => {
 const pngDpi = async c => dpiBytes(await new Promise(res => c.toBlob(res, 'image/png')));
 const sheetName = (tag, n) => 'foglio_' + tag + '_' + String(n).padStart(3, '0') + '.png';
 
-$('dl10x15').addEventListener('click', () => runPrint($('dl10x15'), async (sel, say) => {
-  const W = 1800, H = 1200, L = layout10x15(W, H, S.bleed), files = []; let over = 0;
-  for (let k = 0, sh = 1; k < sel.length; k += 2, sh++) {
-    say('Foglio ' + sh + ' di ' + Math.ceil(sel.length / 2) + '…');
-    const cvs = [];
-    for (const i of sel.slice(k, k + 2)) { const r = await cardCanvas(items[i], L.bleed); if (r.over) over++; const cp = document.createElement('canvas'); cp.width = r.c.width; cp.height = r.c.height; cp.getContext('2d').drawImage(r.c, 0, 0); cvs.push(cp); }
-    files.push({ name: sheetName('10x15', sh), data: await pngDpi(await sheet10x15(W, H, cvs, L)) });
-  }
-  saveBlob(makeZip(files), 'postcard-fogli-10x15.zip');
-  $('status').textContent = 'ZIP scaricato: ' + files.length + ' fogli 10×15 (' + W + ' × ' + H + ' px), ' + (L.bleed ? 'con' : 'senza') + ' abbondanza'
-    + (S.bleed && !L.bleed ? ' (non c’è posto per l’abbondanza insieme ai segni di taglio)' : '') + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.');
-  $('status').className = over ? 'hint warn' : 'hint';
-}));
-$('dlA4').addEventListener('click', () => runPrint($('dlA4'), async (sel, say) => {
-  const L = layoutA4(), files = [], pdfPages = [], per = A4.cols * A4.rows, nSheets = Math.ceil(sel.length / per), canPdf = typeof CompressionStream === 'function'; let over = 0;
-  for (let k = 0, sh = 1; k < sel.length; k += per, sh++) {
-    const cvs = [];
-    for (const i of sel.slice(k, k + per)) {
-      say('Foglio ' + sh + ' di ' + nSheets + ' · carta ' + (cvs.length + 1) + '…');
-      const r = await cardCanvas(items[i], false); if (r.over) over++; const cp = document.createElement('canvas'); cp.width = r.c.width; cp.height = r.c.height; cp.getContext('2d').drawImage(r.c, 0, 0); cvs.push(cp);
+/* groups: [{ n: numero del foglio, idx: [indici in items] }] → ZIP con un PNG per foglio e un PDF unico */
+async function buildA4(groups, say, zipName) {
+  const L = layoutA4(S.a4gap), files = [], pdfPages = [], canPdf = typeof CompressionStream === 'function'; let over = 0;
+  if (window.NotionCovers) { say('Copertine da Notion…'); await window.NotionCovers.ensure(groups.flatMap(g => g.idx), say); }
+  for (let k = 0; k < groups.length; k++) {
+    const g = groups[k], cvs = [];
+    for (const i of g.idx) {
+      say('Foglio ' + (k + 1) + ' di ' + groups.length + ' · carta ' + (cvs.length + 1) + '…');
+      const r = await cardCanvas(items[i], false); if (r.over) over++; cvs.push(r.c);
     }
     const sc = sheetA4(cvs, L);
-    files.push({ name: sheetName('A4', sh), data: await pngDpi(sc) });
-    if (canPdf) { say('PDF: pagina ' + sh + ' di ' + nSheets + '…'); pdfPages.push(await pdfPage(sc)); }
+    files.push({ name: sheetName('A4', g.n), data: await pngDpi(sc) });
+    if (canPdf) { say('PDF: pagina ' + (k + 1) + ' di ' + groups.length + '…'); pdfPages.push(await pdfPage(sc)); }
   }
-  if (canPdf) files.push({ name: 'fogli_A4.pdf', data: new Uint8Array(await makePdf(pdfPages).arrayBuffer()) });
-  saveBlob(makeZip(files), 'postcard-fogli-A4.zip');
-  $('status').textContent = 'ZIP scaricato: ' + nSheets + ' fogli A4 (' + A4.W + ' × ' + A4.H + ' px)' + (canPdf ? ' più il PDF a dimensione reale' : ' (il PDF non è disponibile in questo browser)') + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.');
+  if (canPdf) files.push({ name: zipName.replace(/\.zip$/, '.pdf'), data: new Uint8Array(await makePdf(pdfPages).arrayBuffer()) });
+  saveBlob(makeZip(files), zipName);
+  $('status').textContent = 'ZIP scaricato: ' + groups.length + (groups.length === 1 ? ' foglio' : ' fogli') + ' A4, bordo bianco ' + L.gapMm + ' mm'
+    + (canPdf ? ', con il PDF a dimensione reale' : ' (il PDF non è disponibile in questo browser)')
+    + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.');
   $('status').className = over ? 'hint warn' : 'hint';
+}
+$('dlA4').addEventListener('click', () => runPrint($('dlA4'), async (sel, say) => {
+  const per = A4.cols * A4.rows, groups = [];
+  for (let k = 0; k < sel.length; k += per) groups.push({ n: groups.length + 1, idx: sel.slice(k, k + per) });
+  await buildA4(groups, say, 'postcard-fogli-A4.zip');
 }));
+
+/* ---------- fogli dei libri ascoltati: foglio 1 = N° 1–9, foglio 2 = N° 10–18, … ---------- */
+const PER_SHEET = A4.cols * A4.rows;
+const normTxt = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function listenedIdx() {          // libri con Stato «Ascoltato» e N° valido, in ordine di N°
+  return items.map((it, i) => i)
+    .filter(i => normTxt(items[i].raw && items[i].raw['Stato']) === 'ascoltato' && numberLabel(items[i].num))
+    .sort((a, b) => parseInt(items[a].num, 10) - parseInt(items[b].num, 10));
+}
+function sheetGroups() {
+  const L = listenedIdx(), out = [];
+  for (let k = 0; k < L.length; k += PER_SHEET) out.push({ n: out.length + 1, idx: L.slice(k, k + PER_SHEET) });
+  return out;
+}
+const wantedSheet = (() => { const n = parseInt(new URLSearchParams(location.search).get('foglio'), 10); return n > 0 ? n : 0; })();
+function refreshSheets() {
+  const G = sheetGroups(), sel = $('sheetPick'), prev = sel.value; sel.textContent = '';
+  const full = G.filter(g => g.idx.length === PER_SHEET).length, tot = G.reduce((a, g) => a + g.idx.length, 0);
+  if (!G.length) {
+    const o = document.createElement('option'); o.value = ''; o.textContent = 'Nessun libro con Stato «Ascoltato»'; sel.appendChild(o);
+    $('sheetInfo').textContent = 'I fogli si basano sulla colonna Stato dei dati di Notion.'; return;
+  }
+  G.forEach(g => {
+    const o = document.createElement('option'); o.value = g.n;
+    const nums = g.idx.map(i => parseInt(items[i].num, 10));
+    o.textContent = 'Foglio ' + g.n + ' · N° ' + nums[0] + '–' + nums[nums.length - 1] + (g.idx.length < PER_SHEET ? ' (' + g.idx.length + ' di 9, incompleto)' : '');
+    sel.appendChild(o);
+  });
+  sel.value = wantedSheet && wantedSheet <= G.length && !refreshSheets.done ? wantedSheet : (prev && prev <= G.length ? prev : (full || G.length));
+  if (wantedSheet && !refreshSheets.done) { refreshSheets.done = true; setTimeout(() => sel.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); }
+  const rest = tot - full * PER_SHEET;
+  $('sheetInfo').textContent = tot + ' libri ascoltati: ' + full + (full === 1 ? ' foglio completo' : ' fogli completi')
+    + (rest ? ' e un foglio con ' + rest + (rest === 1 ? ' carta' : ' carte') + ' (ne mancano ' + (PER_SHEET - rest) + ')' : '') + '. Le copertine arrivano da Notion da sole.';
+}
+const sheetPicker = mode => () => {
+  const G = sheetGroups();
+  if (!G.length) { $('status').textContent = 'Nessun libro ascoltato: aspetta il caricamento dei dati da Notion.'; $('status').className = 'hint warn'; return null; }
+  if (mode === 'all') {
+    const F = G.filter(g => g.idx.length === PER_SHEET);
+    if (!F.length) { $('status').textContent = 'Non c’è ancora nessun foglio completo.'; $('status').className = 'hint warn'; return null; }
+    return F;
+  }
+  const g = G.find(x => x.n === +$('sheetPick').value) || G[G.length - 1];
+  return [g];
+};
+$('dlSheet').addEventListener('click', () => runPrint($('dlSheet'), (groups, say) =>
+  buildA4(groups, say, 'postcard-foglio-A4-' + String(groups[0].n).padStart(3, '0') + '.zip'), sheetPicker('one')));
+$('dlSheetsAll').addEventListener('click', () => runPrint($('dlSheetsAll'), (groups, say) =>
+  buildA4(groups, say, 'postcard-fogli-A4-1-' + groups[groups.length - 1].n + '.zip'), sheetPicker('all')));
 
 /* ================= CSV ================= */
 function parseCSV(text) {
@@ -1358,7 +1432,7 @@ function loadRows(rows,fileName) {
   if(checked.size)current=[...checked][0];
   const missing=items.filter(it=>!numberLabel(it.num)).length;
   $('csvMsg').textContent='Caricati '+out.length+' audiolibri da '+fileName+'. Selezionati per lo ZIP quelli con numero ascolto valido.'+(missing?' '+missing+' senza numero (nascosti dall’elenco, mostrabili togliendo il filtro).':'');
-  renderList();syncEditor();drawPreview();
+  renderList();syncEditor();drawPreview();refreshSheets();
 }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });
 
@@ -1386,7 +1460,7 @@ function updateCoverUI() {
 }
 $('coverFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !items[current]) return;
-  await setCover(bookKey(items[current].t), f, true);
+  await setCover(bookKey(items[current].t), f, true); manualCover(bookKey(items[current].t));
   $('coverMsg').textContent = 'Copertina associata a «' + items[current].t + '».';
   renderList(); drawPreview();
 });
@@ -1405,7 +1479,7 @@ $('coverMulti').addEventListener('change', async e => {
       if (fk === b.k || fk.includes(b.k) || (fk.length >= 5 && b.k.includes(fk))) { if (!best || b.k.length > best.k.length) best = b; }
     });
     const exact=books.filter(b=>b.k===fk); const candidates=books.filter(b=>b.k.length>=3&&(fk.includes(b.k)||(fk.length>=5&&b.k.includes(fk)))); best=exact.length===1?exact[0]:candidates.length===1?candidates[0]:null;
-    if (best) { await setCover(best.k, f, true); ok++; } else miss.push(f.name);
+    if (best) { await setCover(best.k, f, true); manualCover(best.k); ok++; } else miss.push(f.name);
   }
   $('coverMsg').textContent = ok + ' copertine abbinate' + (miss.length ? '. Non abbinate: ' + miss.join(', ') + ' (rinomina il file come il titolo del libro).' : '.');
   renderList(); drawPreview();
@@ -1419,7 +1493,7 @@ stage.addEventListener('drop', async e => {
   const f = e.dataTransfer.files[0]; if (!f) return;
   if (f.type.startsWith('image/')) {
     if (!items[current]) return;
-    await setCover(bookKey(items[current].t), f, true);
+    await setCover(bookKey(items[current].t), f, true); manualCover(bookKey(items[current].t));
     $('coverMsg').textContent = 'Copertina associata a «' + items[current].t + '».'; renderList(); drawPreview();
   } else if (isXlsx(f) || /\.(csv|txt|tsv|xls|ods)$/i.test(f.name) || f.type.includes('csv') || f.type.startsWith('text/')) loadDataFile(f);
 });
@@ -1429,7 +1503,7 @@ function fillFontSelect(sel) {
   FONTS.forEach(f => { const o = document.createElement('option'); o.value = f.n; o.textContent = f.n; o.style.fontFamily = fam(f.n); sel.appendChild(o); });
 }
 fillFontSelect($('font'));
-const FIELDS = ['size', 'fmt', 'font', 'genreMode', 'dateFmt', 'accent', 'extra', 'extraPos'];
+const FIELDS = ['size', 'fmt', 'font', 'genreMode', 'dateFmt', 'accent', 'extra', 'extraPos', 'a4gap'];
 const CHECKS = ['titleUpper', 'autoPal', 'coverOn', 'bleed', 'guides'];
 const RANGES = ['jq', 'veil', 'blur'];
 const FMT = { jq: v => v + '%', veil: v => v + '%', blur: v => v };
@@ -1502,11 +1576,11 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
 /* Tema chiaro/scuro: quello comune della Toolbox (assets/js/toolkit-theme.js) */
 
 /* ================= avvio ================= */
-(async () => {
+const coversLoaded = (async () => {
   syncInputs(); fillTpls(); renderList(); syncEditor(); drawPreview();
   await IDB.open();
   const all = await IDB.all();
-  for (const [k, blob] of all) { try { await setCover(k, blob, false); } catch (e) {} }
+  for (const [k, blob] of all) { try { await setCover(k, blob, false, true); } catch (e) {} }
   if (all.length) { $('coverMsg').textContent = all.length + ' copertine recuperate dalla sessione precedente.'; renderList(); drawPreview(); }
   fontsReady.then(() => schedulePreview());
 })();

@@ -60,7 +60,7 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.5",
+    version: "1.6",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-18", app: "postcard-audiolibri", version: "1.6", text: "Fogli A4 con un bordo bianco tra le carte (4 mm di base) per tagliarle col taglierino. Nuovo elenco «Fogli dei libri ascoltati»: 9 carte per foglio in ordine di N°, con le copertine prese da Notion da sole. Tolto il formato foto 10×15." },
   { date: "2026-12-17", app: "libreria", version: "1.4", text: "Dado accanto a «Filtri»: un tocco propone a caso un libro tra i possibili ascolti, rispettando i filtri scelti." },
   { date: "2026-12-17", app: "toolbox", version: "3.10", text: "Il backup globale include anche l'archivio delle Citazioni (testi, già create, numeri dei file) e i preferiti della Libreria." },
   { date: "2026-12-16", app: "libreria", version: "1.3", text: "Nella vista Elenco il voto si vede a stelline, come nella scheda di Sfoglia." },
