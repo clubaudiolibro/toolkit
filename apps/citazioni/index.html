@@ -150,7 +150,7 @@
   <div class="ttl">
     <a class="home-link" href="../../index.html" title="Torna alla Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="home-label">Toolbox</span></a>
     <h1>Citazioni in Immagine</h1>
-    <p class="sub">Collega il Kobo e importa le evidenziazioni (oppure carica un CSV), scegli formato, font, colori e copertina, poi scarica le immagini.</p>
+    <p class="sub">Collega il Kobo e importa le evidenziazioni: ogni citazione diventa una carta collezionabile 63×88 mm, con la copertina presa da Notion. Scarica le carte una per una o in fogli A4 da stampare.</p>
   </div>
   <button class="tk-theme-btn" type="button" data-tk-theme></button>
 </header>
@@ -175,9 +175,11 @@
         <div class="msg" id="csvMsg">Puoi anche trascinare il file sull'anteprima.</div>
         <div class="btns">
           <button class="btn sm hidden" id="cloudSave" type="button">Salva questo file nell'archivio online</button>
+          <button class="btn sm hidden" id="cloudReplace" type="button">Sostituisci l'archivio con questo file</button>
           <a class="btn sm" href="template-citazioni.xlsx" download="template-citazioni.xlsx" style="text-decoration:none">Scarica template Excel</a>
         </div>
         <p class="hint">Compila il template e caricalo così com'è (.xlsx) oppure esportato come «CSV UTF-8». Colonna «Creato»: SI = immagine già creata, NO (o vuoto) = ancora da creare.</p>
+        <p class="hint">«Sostituisci l'archivio con questo file» cancella l'archivio online e lo riscrive dal file: le citazioni create prendono i numeri 1, 2, 3… nell'ordine del file. Prima scarica da solo una copia di sicurezza dell'archivio attuale.</p>
       </div>
     </details>
 
@@ -194,6 +196,9 @@
       <div class="sec-body">
         <label class="f">Dimensione immagine
           <select id="size">
+            <optgroup label="Stampa">
+              <option value="card63x88">Carta collezionabile 63×88 mm · 300 dpi</option>
+            </optgroup>
             <optgroup label="Orizzontale">
               <option value="2400x1080">2400 × 1080 · 20:9 smartphone</option>
               <option value="2340x1080">2340 × 1080 · 19,5:9 iPhone</option>
@@ -224,6 +229,10 @@
             </optgroup>
           </select>
         </label>
+        <div id="cardOpts" class="hidden">
+          <label class="check"><input type="checkbox" id="bleed"> Abbondanza 3 mm nel file della singola carta</label>
+          <p class="hint">Carta 744 × 1039 px a 300 dpi (con l’abbondanza 815 × 1110 px), sempre in PNG. Sui fogli A4 le carte sono sempre senza abbondanza.</p>
+        </div>
         <div class="row3" id="customRow">
           <label class="f">Larghezza <input type="number" id="cw" min="200" max="8000" step="10"></label>
           <label class="f">Altezza <input type="number" id="ch" min="200" max="8000" step="10"></label>
@@ -237,6 +246,34 @@
             <input type="range" id="jq" min="60" max="100" step="1">
           </label>
         </div>
+      </div>
+    </details>
+
+    <details class="sec" open id="printSec">
+      <summary>Stampa</summary>
+      <div class="sec-body">
+        <p class="hint">Foglio A4 con 9 carte 63×88 mm (3×3), separate da un bordo bianco per tagliarle col taglierino. Stampa al 100%, senza «adatta alla pagina».</p>
+        <label class="f">Bordo bianco tra le carte
+          <select id="a4gap">
+            <option value="0">Nessuno (carte a contatto)</option>
+            <option value="2">2 mm</option>
+            <option value="3">3 mm</option>
+            <option value="4">4 mm (consigliato)</option>
+            <option value="5">5 mm</option>
+          </select>
+        </label>
+        <label class="f">Fogli delle citazioni create (in ordine di numero)
+          <select id="sheetPick"><option value="">In attesa dell'archivio…</option></select>
+        </label>
+        <div class="btns">
+          <button class="btn sm primary" id="dlSheet" type="button">Scarica il foglio</button>
+          <button class="btn sm" id="dlSheetsAll" type="button">Tutti i fogli completi</button>
+        </div>
+        <p class="hint" id="sheetInfo">Foglio 1 = carte 1–9, foglio 2 = carte 10–18, e così via. Le copertine arrivano da Notion da sole.</p>
+        <div class="btns">
+          <button class="btn sm" id="dlA4" type="button">A4 con le selezionate</button>
+        </div>
+        <p class="hint">«A4 con le selezionate» usa le citazioni spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
       </div>
     </details>
 
@@ -541,7 +578,7 @@ const DEFAULTS = {
   align: 'left', valign: 'center', footerMode: 'bottom', margin: 7.5, markStyle: 'big', rule: 'line', frame: false,
   coverOn: true, coverLayout: 'side', coverSide: 'left', coverScale: 100, overlay: 72, coverRadius: 1.5, coverShadow: true,
   autoPal: false, palTone: 'dark',
-  extra: '', extraPos: 'br'
+  extra: '', extraPos: 'br', bleed: true, a4gap: '4'
 };
 const STYLES = [
   { n: 'Minimal scuro', s: { qFont: 'Lora', italic: false, mFont: 'Montserrat', authorUpper: true, titleItalic: true, bg: '#12151c', bg2: '#242a3a', fg: '#f1eee6', accent: '#e0a458', grad: 'diag', grain: false, vignette: false, align: 'left', valign: 'center', footerMode: 'bottom', markStyle: 'big', rule: 'line', frame: false, autoPal: false, coverLayout: 'side' } },
@@ -561,6 +598,22 @@ try {
   const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
   if (saved) S = Object.assign(S, saved);
   else { const old = JSON.parse(localStorage.getItem('citazioni-settings') || 'null'); if (old) { S = Object.assign(S, old); if (old.grad === true) S.grad = 'diag'; if (old.grad === false) S.grad = 'none'; if (old.mark === false) S.markStyle = 'none'; } }
+} catch (e) {}
+/* Dicembre 2026: le citazioni diventano carte collezionabili. Al primo avvio di questa versione si passa
+   al formato carta con il «Template A» scelto per le citazioni (le altre impostazioni restano disponibili). */
+const TEMPLATE_A = { qFont: 'Lora', italic: false, mFont: 'Montserrat', authorUpper: true, titleItalic: true, maxSize: 11, lh: 1.3,
+  metaScale: 100, balance: true, typo: true, startCase: 'ellipsis', bg: '#12151c', bg2: '#242a3a', fg: '#f1eee6', accent: '#e0a458',
+  grad: 'diag', grain: true, vignette: false, align: 'left', valign: 'center', footerMode: 'attached', margin: 7.5, markStyle: 'big',
+  rule: 'line', frame: false, coverOn: true, coverLayout: 'thumb', coverSide: 'left', coverScale: 100, overlay: 70, coverRadius: 2,
+  coverShadow: true, autoPal: true, palTone: 'dark' };
+try {
+  if (!localStorage.getItem('citazioni-carta-v1')) {
+    Object.assign(S, TEMPLATE_A, { size: 'card63x88', bleed: true, a4gap: '4' });
+    localStorage.setItem(LS_KEY, JSON.stringify(S));
+    const t = JSON.parse(localStorage.getItem(TPL_KEY) || '{}') || {};
+    if (!t['Carta · Template A']) { t['Carta · Template A'] = Object.assign({}, S); localStorage.setItem(TPL_KEY, JSON.stringify(t)); }
+    localStorage.setItem('citazioni-carta-v1', '1');
+  }
 } catch (e) {}
 let items = DATA.slice();
 let checked = new Set(items.map((_, i) => i));
@@ -610,11 +663,13 @@ function hslToHex(h, s, l) {
   return '#' + f(0) + f(8) + f(4);
 }
 function sizeOf(s) {
+  if (isCard(s)) { const t = s.bleed ? CARD.bleedTot : 0; return [CARD.tw + t, CARD.th + t]; }
   if (s.size === 'custom') return [Math.max(200, Math.min(8000, Math.round(+s.cw || 1080))), Math.max(200, Math.min(8000, Math.round(+s.ch || 1080)))];
   return s.size.split('x').map(Number);
 }
 
 /* ================= copertine ================= */
+let coversReady; const coversLoaded = new Promise(r => { coversReady = r; });   // copertine del browser pronte (le aspetta cloud.js)
 const covers = new Map();       // chiave libro -> canvas (immagine ridimensionata)
 const coverURLs = new Map();    // chiave libro -> objectURL per miniature UI
 const palCache = new Map();
@@ -650,7 +705,8 @@ function loadImage(blob) {
     img.onerror = rej; img.src = url;
   });
 }
-async function setCover(key, blob, persist) {
+async function setCover(key, blob, persist, fromNotion) {
+  if (persist && !fromNotion) manualCover(key);
   const img = await loadImage(blob);
   const max = 1600, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
@@ -662,7 +718,14 @@ async function setCover(key, blob, persist) {
   coverURLs.set(key, URL.createObjectURL(small));
   if (persist) IDB.put(key, small);
 }
+/* copertine scaricate da Notion: chiave libro -> nome del file. Una copertina caricata a mano esce da qui
+   e non viene più sostituita; «Rimuovi» la toglie e al prossimo avvio torna quella di Notion. */
+const AUTO_KEY = 'citazioni-notion-covers';
+const autoCovers = (() => { try { return JSON.parse(localStorage.getItem(AUTO_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+function saveAuto() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(autoCovers)); } catch (e) {} }
+function manualCover(key) { if (key in autoCovers) { delete autoCovers[key]; saveAuto(); } }
 function removeCover(key) {
+  manualCover(key);
   covers.delete(key); palCache.delete(key + ':dark'); palCache.delete(key + ':light');
   if (coverURLs.has(key)) { URL.revokeObjectURL(coverURLs.get(key)); coverURLs.delete(key); }
   IDB.del(key);
@@ -771,6 +834,7 @@ function prepareText(q, s) {
 }
 
 async function renderCard(canvas, item, s, scale = 1) {
+  if (isCard(s)) return renderQuoteCard(canvas, item, s, scale);
   const [W0, H0] = sizeOf(s);
   const W = Math.round(W0 * scale), H = Math.round(H0 * scale);
   const m = Math.min(W, H), u = m / 1080;
@@ -977,6 +1041,293 @@ async function renderCard(canvas, item, s, scale = 1) {
   return { overflow, W, H };
 }
 
+/* ================= carta collezionabile 63×88 mm ================= */
+/* 744 × 1039 px a 300 dpi (taglio); con l'abbondanza di 3 mm per lato il file è 815 × 1110 px.
+   Composizione fissa per tutte le carte: in alto virgolette (sinistra) e numero in un rettangolo smussato (destra),
+   in fondo miniatura della copertina con autore e titolo, in mezzo la citazione al corpo più grande che ci sta.
+   Il numero è quello del nome del file (ordine di creazione): diverso dalle postcard, che lo hanno in un cerchio. */
+const CARD = { id: 'card63x88', tw: 744, th: 1039, bleedOff: 35, bleedTot: 71 };   // 3 mm ≈ 35 px
+const isCard = s => s.size === CARD.id;
+/* numero da stampare sulla carta: quello assegnato alla creazione; se non c'è ancora, quello che prenderà */
+function cardNumber(item) {
+  if (item.nf != null) return item.nf;
+  if (window.CitCloud && CitCloud.active) return CitCloud.nextNumber();
+  return item.n || null;
+}
+async function renderQuoteCard(canvas, item, s, scale = 1) {
+  const B = s.bleed ? CARD.bleedOff : 0, W = Math.round((CARD.tw + (B ? CARD.bleedTot : 0)) * scale), H = Math.round((CARD.th + (B ? CARD.bleedTot : 0)) * scale);
+  const qf = fam(s.qFont), mf = fam(s.mFont);
+  const qStyle = s.italic && fontInfo(s.qFont).it ? 'italic ' : '';
+  const tStyle = s.titleItalic && fontInfo(s.mFont).it ? 'italic ' : '';
+  await ensureFonts([qStyle + '400 40px ' + qf, '400 40px ' + qf, '700 30px ' + mf, tStyle + '400 30px ' + mf]);
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const key = bookKey(item.t), cover = s.coverOn ? covers.get(key) : null;
+  const col = (cover && s.autoPal) ? coverPalette(key, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
+  const [ph, ps, pl] = rgbToHsl(...hexToRgb(col.bg2));
+  const pill = hslToHex(ph, Math.min(0.55, ps + 0.05), pl > 0.5 ? pl - 0.12 : pl + 0.08);   // riempimento del numero
+
+  /* sfondo (anche nell'abbondanza) */
+  ctx.save(); ctx.scale(scale, scale);
+  const FW = W / scale, FH = H / scale, m = CARD.tw;
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, FW, FH);
+  if (s.grad !== 'none') {
+    let g;
+    if (s.grad === 'diag') g = ctx.createLinearGradient(0, 0, FW, FH);
+    else if (s.grad === 'vert') g = ctx.createLinearGradient(0, 0, 0, FH);
+    else g = ctx.createRadialGradient(FW / 2, FH * 0.45, 0, FW / 2, FH / 2, Math.hypot(FW, FH) / 2);
+    if (s.grad === 'radial') { g.addColorStop(0, col.bg2); g.addColorStop(1, col.bg); } else { g.addColorStop(0, col.bg); g.addColorStop(1, col.bg2); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
+  }
+  if (s.vignette) {
+    const g = ctx.createRadialGradient(FW / 2, FH / 2, m * 0.35, FW / 2, FH / 2, Math.hypot(FW, FH) * 0.62);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, lum(col.bg) > 0.4 ? 'rgba(60,40,20,0.16)' : 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
+  }
+  if (s.grain) {
+    ctx.save(); ctx.globalAlpha = lum(col.bg) > 0.4 ? 0.07 : 0.06; ctx.globalCompositeOperation = 'overlay';
+    ctx.fillStyle = grainPattern(ctx); ctx.fillRect(0, 0, FW, FH); ctx.restore();
+  }
+  ctx.translate(B, B);
+  if (s.frame) { ctx.strokeStyle = rgba(col.fg, 0.28); ctx.lineWidth = 2; ctx.strokeRect(34, 34, CARD.tw - 68, CARD.th - 68); }
+
+  /* margini: circa 5 mm dal taglio, oltre i 3 mm di sicurezza */
+  const fr = s.frame ? 12 : 0, X = 58 + fr, RW = CARD.tw - 2 * X, top = 54 + fr, bottom = CARD.th - 54 - fr;
+
+  /* riga alta: virgolette e numero */
+  let headH = 66;
+  if (s.markStyle === 'big') {
+    const mk = 150; ctx.font = '400 ' + mk + 'px ' + qf; const mt = ctx.measureText('“');
+    const asc = mt.actualBoundingBoxAscent || mk * 0.7; headH = Math.max(headH, asc + (mt.actualBoundingBoxDescent || 0));
+    ctx.fillStyle = col.accent; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillText('“', X + (mt.actualBoundingBoxLeft || 0), top + asc);
+  }
+  const num = cardNumber(item);
+  if (num != null) {
+    const txt = String(num); ctx.font = '700 36px ' + mf;
+    const bw = Math.max(74, ctx.measureText(txt).width + 40), bh = 58;
+    roundRectPath(ctx, X + RW - bw, top + 4, bw, bh, 14); ctx.fillStyle = pill; ctx.fill();
+    ctx.fillStyle = col.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, X + RW - bw / 2, top + 4 + bh / 2 + 2);
+  }
+
+  /* piede fisso in fondo: miniatura + filetto + autore + titolo */
+  const th = Math.round(150 * (s.coverScale / 100)), tw = cover ? th * cover.width / cover.height : 0;
+  const metaH = 26 + 26 + 14 + 2 * 27 * 1.2, footH = Math.max(cover ? th : 0, metaH), fy = bottom - footH;
+  if (cover) {
+    const r = Math.max(5, tw * s.coverRadius / 100), ty = fy + (footH - th) / 2;
+    if (s.coverShadow) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; roundRectPath(ctx, X, ty, tw, th, r); ctx.fillStyle = col.bg; ctx.fill(); ctx.restore(); }
+    ctx.save(); roundRectPath(ctx, X, ty, tw, th, r); ctx.clip(); ctx.drawImage(cover, X, ty, tw, th); ctx.restore();
+  }
+  const mx = cover ? X + tw + 26 : X, mw = X + RW - mx;
+  const author = s.authorUpper ? String(item.a || '').toUpperCase() : String(item.a || '');
+  ctx.font = tStyle + '400 27px ' + mf; let ts = 27, tl = wrapLines(ctx, item.t || '', mw);
+  while (tl.length > 2 && ts > 16) { ts--; ctx.font = tStyle + '400 ' + ts + 'px ' + mf; tl = wrapLines(ctx, item.t || '', mw); }
+  if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] = tl[1].replace(/\s*\S*$/, '') + '…'; }
+  const ruleBlock = s.rule === 'none' ? 0 : 26, blockH = ruleBlock + 24 + 14 + tl.length * ts * 1.2;
+  let yy = fy + (footH - blockH) / 2;
+  ctx.fillStyle = col.accent;
+  if (s.rule === 'line') ctx.fillRect(mx, yy, 62, 3);
+  else if (s.rule === 'dot') { ctx.beginPath(); ctx.arc(mx + 5, yy + 2, 5, 0, Math.PI * 2); ctx.fill(); }
+  else if (s.rule === 'dash') { ctx.font = '400 30px ' + mf; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('—', mx, yy + 2); }
+  yy += ruleBlock;
+  let as = 24, sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf;
+  while (spacedWidth(ctx, author, sp) > mw && as > 13) { as--; sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf; }
+  ctx.fillStyle = col.accent === col.fg ? col.fg : col.accent; ctx.textBaseline = 'middle';
+  drawSpaced(ctx, author, mx, yy + 12, sp, 'left'); yy += 24 + 14;
+  ctx.font = tStyle + '400 ' + ts + 'px ' + mf; ctx.fillStyle = rgba(col.fg, 0.78); ctx.textAlign = 'left';
+  tl.forEach((l, i) => ctx.fillText(l, mx, yy + ts * 0.6 + i * ts * 1.2));
+
+  /* citazione: tra la riga alta e il piede, centrata in verticale, corpo massimo che entra */
+  const aTop = top + headH + 30, aBot = fy - 40, avail = aBot - aTop, paras = prepareText(item.q, s);
+  const lay = sz => { ctx.font = qStyle + '400 ' + sz + 'px ' + qf; const lh = sz * s.lh, gp = sz * 0.6, bl = paras.map(p => wrapLines(ctx, p, RW)); return { bl, lh, gp, h: bl.reduce((a, b) => a + b.length, 0) * lh + (bl.length - 1) * gp }; };
+  const MIN = 28, MAX = Math.max(34, Math.min(80, Math.round(60 * s.maxSize / 11)));   // 28 px ≈ 6,7 pt stampati
+  let lo = MIN, hi = MAX;
+  while (lo < hi) { const md = Math.ceil((lo + hi) / 2); if (lay(md).h <= avail) lo = md; else hi = md - 1; }
+  const L = lay(lo), overflow = L.h > avail + 1;
+  if (s.balance) {
+    ctx.font = qStyle + '400 ' + lo + 'px ' + qf;
+    L.bl = L.bl.map((ls, i) => { if (ls.length < 2) return ls; const n = ls.length; let a = RW * 0.45, b = RW; for (let k = 0; k < 14; k++) { const md = (a + b) / 2; if (wrapLines(ctx, paras[i], md).length <= n) b = md; else a = md; } return wrapLines(ctx, paras[i], b); });
+  }
+  const align = s.align === 'center' ? 'center' : s.align === 'right' ? 'right' : 'left';
+  const xA = align === 'center' ? X + RW / 2 : align === 'right' ? X + RW : X;
+  let y = aTop + Math.max(0, (avail - L.h) / 2);
+  ctx.fillStyle = col.fg; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  L.bl.forEach((ls, bi) => { ls.forEach(l => { ctx.fillText(l, xA, y + L.lh / 2); y += L.lh; }); if (bi < L.bl.length - 1) y += L.gp; });
+  ctx.restore();
+  return { overflow, W, H };
+}
+
+/* ================= stampa: fogli A4 (stessa impaginazione delle Postcard) ================= */
+const MM = 300 / 25.4;                                   // pixel per millimetro a 300 dpi
+const MARK = { len: Math.round(4 * MM), w: 3, off: Math.round(MM), color: '#333333' };   // segni: 4 mm, ~0,25 mm, a 1 mm dalla carta
+const dpiBytes = async blob => {                         // scrive 300 dpi (11811 px/m) nel PNG, così si stampa a misura
+  const b = new Uint8Array(await blob.arrayBuffer());
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); dv.setUint32(8, 11811); dv.setUint32(12, 11811); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(b.length + 21); out.set(b.subarray(0, 33)); out.set(chunk, 33); out.set(b.subarray(33), 54);
+  return out;
+};
+/* A4 verticale (2480×3508 px a 300 dpi): griglia 3×3 centrata, bordo bianco tra le carte (predefinito 4 mm):
+   si taglia nel bianco e un errore di 1–2 mm della lama non intacca la carta. Segni di taglio nel margine esterno. */
+const A4 = { W: 2480, H: 3508, cols: 3, rows: 3 };
+const A4_GAPS = [0, 2, 3, 4, 5];
+const PER_SHEET = A4.cols * A4.rows;
+function layoutA4(gapMm) {
+  const g = A4_GAPS.includes(+gapMm) ? +gapMm : 4, gap = Math.round(g * MM);
+  const gw = A4.cols * CARD.tw + (A4.cols - 1) * gap, gh = A4.rows * CARD.th + (A4.rows - 1) * gap;
+  return { gap, gapMm: g, x0: Math.floor((A4.W - gw) / 2), y0: Math.floor((A4.H - gh) / 2), gw, gh };
+}
+function sheetA4(cvs, L) {
+  const c = document.createElement('canvas'); c.width = A4.W; c.height = A4.H; const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4.W, A4.H);
+  const px = i => L.x0 + i * (CARD.tw + L.gap), py = j => L.y0 + j * (CARD.th + L.gap);
+  cvs.forEach((cv, i) => ctx.drawImage(cv, px(i % A4.cols), py(Math.floor(i / A4.cols))));
+  const cols = Math.min(A4.cols, cvs.length), rows = Math.ceil(cvs.length / A4.cols), xs = [], ys = [];
+  for (let i = 0; i < cols; i++) xs.push(px(i), px(i) + CARD.tw);
+  for (let j = 0; j < rows; j++) ys.push(py(j), py(j) + CARD.th);
+  ctx.fillStyle = MARK.color; const a = MARK.off, t = MARK.w, x1 = L.x0 + L.gw, y1 = L.y0 + L.gh;
+  const lenV = Math.max(Math.round(MM), Math.min(MARK.len, L.y0 - a - Math.round(2.5 * MM)));
+  const lenH = Math.max(Math.round(MM), Math.min(MARK.len, L.x0 - a - Math.round(2.5 * MM)));
+  xs.forEach(x => { ctx.fillRect(x - 1, L.y0 - a - lenV, t, lenV); ctx.fillRect(x - 1, y1 + a, t, lenV); });
+  ys.forEach(y => { ctx.fillRect(L.x0 - a - lenH, y - 1, lenH, t); ctx.fillRect(x1 + a, y - 1, lenH, t); });
+  return c;
+}
+/* PDF minimo senza librerie: una pagina A4 per foglio, immagine a pagina intera (2480 px a 300 dpi = 210 mm, scala 100%) */
+async function deflate(u8) {
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+}
+async function pdfPage(canvas) {
+  const w = canvas.width, h = canvas.height, px = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+  const rl = 1 + w * 3, raw = new Uint8Array(rl * h);
+  for (let y = 0; y < h; y++) {
+    const o = y * rl; raw[o] = 2;
+    for (let x = 0, i = y * w * 4, q = o + 1, up = i - w * 4; x < w; x++, i += 4, up += 4, q += 3) {
+      if (y) { raw[q] = px[i] - px[up]; raw[q + 1] = px[i + 1] - px[up + 1]; raw[q + 2] = px[i + 2] - px[up + 2]; }
+      else { raw[q] = px[i]; raw[q + 1] = px[i + 1]; raw[q + 2] = px[i + 2]; }
+    }
+  }
+  return { w, h, data: await deflate(raw) };
+}
+function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = p => { const u = typeof p === 'string' ? enc.encode(p) : p; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; add(n + ' 0 obj\n'); body.forEach(add); add('\nendobj\n'); };
+  const PW = '595.276', PH = '841.89', N = pages.length;
+  add('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, ['<< /Type /Pages /Count ' + N + ' /Kids [' + pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] >>']);
+  pages.forEach((pg, i) => {
+    const a = 3 + i * 3, content = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+    obj(a, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + (a + 2) + ' 0 R >> >> /Contents ' + (a + 1) + ' 0 R >>']);
+    obj(a + 1, ['<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream']);
+    obj(a + 2, ['<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ' + pg.w + ' >> /Length ' + pg.data.length + ' >>\nstream\n', pg.data, '\nendstream']);
+  });
+  const xref = len, total = 3 + N * 3; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+  for (let n = 1; n < total; n++) add(String(offs[n]).padStart(10, '0') + ' 00000 n \n');
+  add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+const PRINT_BTNS = ['dlA4', 'dlSheet', 'dlSheetsAll'];
+function printStatus(t, warn) { $('status').textContent = t; $('status').className = warn ? 'hint warn' : 'hint'; }
+async function runPrint(btn, job, pick) {
+  const sel = pick(); if (!sel || !sel.length) return;
+  const label = btn.textContent, all = PRINT_BTNS.map($); all.forEach(b => b.disabled = true);
+  try { await job(sel, t => { btn.textContent = t; }); }
+  catch (e) { printStatus('Esportazione non riuscita: ' + e.message, true); }
+  finally { all.forEach(b => b.disabled = false); btn.textContent = label; }
+}
+/* le carte dei fogli usano sempre il formato carta, senza abbondanza, qualunque sia il formato scelto */
+async function cardCanvas(item) {
+  const c = document.createElement('canvas'), r = await renderQuoteCard(c, item, Object.assign({}, S, { size: CARD.id, bleed: false }));
+  return { c, over: r.overflow };
+}
+const pngDpi = async c => dpiBytes(await new Promise(res => c.toBlob(res, 'image/png')));
+const sheetName = n => 'foglio_citazioni_' + String(n).padStart(3, '0') + '.png';
+/* groups: [{ n: numero del foglio, idx: [indici in items] }] → ZIP con un PNG per foglio e un PDF unico */
+async function buildA4(groups, say, zipName) {
+  const L = layoutA4(S.a4gap), files = [], pdfPages = [], canPdf = typeof CompressionStream === 'function'; let over = 0;
+  if (window.CitCloud && CitCloud.ensureCovers) { say('Copertine da Notion…'); await CitCloud.ensureCovers(groups.flatMap(g => g.idx).map(i => items[i] && items[i].t), say); }
+  for (let k = 0; k < groups.length; k++) {
+    const g = groups[k], cvs = [];
+    for (const i of g.idx) {
+      say('Foglio ' + (k + 1) + ' di ' + groups.length + ' · carta ' + (cvs.length + 1) + '…');
+      const r = await cardCanvas(items[i]); if (r.over) over++; cvs.push(r.c);
+    }
+    const sc = sheetA4(cvs, L);
+    files.push({ name: sheetName(g.n), data: await pngDpi(sc) });
+    if (canPdf) { say('PDF: pagina ' + (k + 1) + ' di ' + groups.length + '…'); pdfPages.push(await pdfPage(sc)); }
+  }
+  if (canPdf) files.push({ name: zipName.replace(/\.zip$/, '.pdf'), data: new Uint8Array(await makePdf(pdfPages).arrayBuffer()) });
+  saveBlob(makeZip(files), zipName);
+  printStatus('ZIP scaricato: ' + groups.length + (groups.length === 1 ? ' foglio' : ' fogli') + ' A4, bordo bianco ' + L.gapMm + ' mm'
+    + (canPdf ? ', con il PDF a dimensione reale' : ' (il PDF non è disponibile in questo browser)')
+    + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.'), over);
+}
+$('dlA4').addEventListener('click', () => runPrint($('dlA4'), async (sel, say) => {
+  const groups = [];
+  for (let k = 0; k < sel.length; k += PER_SHEET) groups.push({ n: groups.length + 1, idx: sel.slice(k, k + PER_SHEET) });
+  await buildA4(groups, say, 'citazioni-fogli-A4.zip');
+}, () => {
+  const sel = Array.from(checked).filter(i => i < items.length && isVisible(items[i])).sort((a, b) => a - b);
+  if (!sel.length) printStatus('Seleziona almeno una citazione.', true);
+  return sel;
+}));
+
+/* ---------- fogli delle citazioni create: foglio 1 = carte 1–9, foglio 2 = 10–18, … (ordine di numero) ---------- */
+function numberedIdx() {
+  return items.map((it, i) => i).filter(i => items[i].c && items[i].nf != null).sort((a, b) => items[a].nf - items[b].nf);
+}
+function sheetGroups() {
+  const L = numberedIdx(), out = [];
+  for (let k = 0; k < L.length; k += PER_SHEET) out.push({ n: out.length + 1, idx: L.slice(k, k + PER_SHEET) });
+  return out;
+}
+const wantedSheet = (() => { const n = parseInt(new URLSearchParams(location.search).get('foglio'), 10); return n > 0 ? n : 0; })();
+function refreshSheets() {
+  const G = sheetGroups(), sel = $('sheetPick'), prev = +sel.value; sel.textContent = '';
+  const full = G.filter(g => g.idx.length === PER_SHEET).length, tot = G.reduce((a, g) => a + g.idx.length, 0);
+  if (!G.length) {
+    const o = document.createElement('option'); o.value = ''; o.textContent = 'Nessuna citazione creata nell’archivio online'; sel.appendChild(o);
+    $('sheetInfo').textContent = 'I fogli si basano sulle citazioni create dell’archivio online (serve l’accesso dalla home).'; return;
+  }
+  G.forEach(g => {
+    const o = document.createElement('option'); o.value = g.n;
+    const nums = g.idx.map(i => items[i].nf);
+    o.textContent = 'Foglio ' + g.n + ' · carte ' + nums[0] + '–' + nums[nums.length - 1] + (g.idx.length < PER_SHEET ? ' (' + g.idx.length + ' di 9, incompleto)' : '');
+    sel.appendChild(o);
+  });
+  sel.value = wantedSheet && wantedSheet <= G.length && !refreshSheets.done ? wantedSheet : (prev && prev <= G.length ? prev : (full || G.length));
+  if (wantedSheet && !refreshSheets.done) { refreshSheets.done = true; setTimeout(() => $('printSec').scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); }
+  const rest = tot - full * PER_SHEET;
+  $('sheetInfo').textContent = tot + ' citazioni create: ' + full + (full === 1 ? ' foglio completo' : ' fogli completi')
+    + (rest ? ' e un foglio con ' + rest + (rest === 1 ? ' carta' : ' carte') + ' (ne mancano ' + (PER_SHEET - rest) + ')' : '') + '. Le copertine arrivano da Notion da sole.';
+}
+/* dopo una creazione: se si è appena completato un foglio, lo dice subito (l'avviso su GitHub arriva la notte) */
+function sheetCheck(before) {
+  refreshSheets();
+  const after = numberedIdx().length;
+  if (Math.floor(after / PER_SHEET) > Math.floor(before / PER_SHEET)) {
+    const n = Math.floor(after / PER_SHEET);
+    printStatus('Foglio A4 n. ' + n + ' completo (carte ' + ((n - 1) * PER_SHEET + 1) + '–' + n * PER_SHEET + '): lo trovi nella sezione «Stampa».');
+    $('sheetPick').value = n;
+  }
+}
+const sheetPicker = mode => () => {
+  const G = sheetGroups();
+  if (!G.length) { printStatus('Nessuna citazione creata: aspetta il caricamento dell’archivio online.', true); return null; }
+  if (mode === 'all') {
+    const F = G.filter(g => g.idx.length === PER_SHEET);
+    if (!F.length) { printStatus('Non c’è ancora nessun foglio completo.', true); return null; }
+    return F;
+  }
+  return [G.find(x => x.n === +$('sheetPick').value) || G[G.length - 1]];
+};
+$('dlSheet').addEventListener('click', () => runPrint($('dlSheet'), (groups, say) =>
+  buildA4(groups, say, 'citazioni-foglio-A4-' + String(groups[0].n).padStart(3, '0') + '.zip'), sheetPicker('one')));
+$('dlSheetsAll').addEventListener('click', () => runPrint($('dlSheetsAll'), (groups, say) =>
+  buildA4(groups, say, 'citazioni-fogli-A4-1-' + groups[groups.length - 1].n + '.zip'), sheetPicker('all')));
+
 /* ================= anteprima ================= */
 let renderToken = 0, renderTimer = null;
 function schedulePreview() { clearTimeout(renderTimer); renderTimer = setTimeout(drawPreview, 70); }
@@ -1001,7 +1352,7 @@ async function drawPreview() {
   const r = await renderCard(off, item, S, scale);
   if (token !== renderToken) return;
   const cv = $('preview'); cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
-  $('counter').textContent = (pl.indexOf(current) + 1) + ' di ' + pl.length + ' · ' + W + ' × ' + H + ' px';
+  $('counter').textContent = (pl.indexOf(current) + 1) + ' di ' + pl.length + ' · ' + (isCard(S) ? 'carta 63×88 mm' + (item.nf == null && window.CitCloud && CitCloud.active ? ' · numero provvisorio ' + cardNumber(item) : '') : W + ' × ' + H + ' px');
   const st = $('status');
   if (r.overflow) { st.textContent = 'Citazione molto lunga: il testo è al minimo e potrebbe uscire dall\'area. Prova un formato più grande, margini ridotti o interlinea minore.'; st.className = 'hint warn'; lastOverflow = true; }
   else if (lastOverflow) { st.textContent = ''; st.className = 'hint'; lastOverflow = false; }
@@ -1053,12 +1404,14 @@ function syncEditor() {
 }
 /* Segna come create (dopo download o copia) oppure di nuovo da creare; nell'archivio online resta salvato */
 function setCreated(idx, value) {
+  const before = numberedIdx().length;
   const list = idx.map(i => items[i]).filter(Boolean);
   list.forEach(it => { it.c = value; });
   if (window.CitCloud) CitCloud.setCreated(list, value);
   if (value && !showCreated) idx.forEach(i => checked.delete(i));
   if (!value) idx.forEach(i => checked.add(i));
   fixCurrent(); renderList(); syncEditor(); drawPreview();
+  sheetCheck(before);
 }
 function markDownloaded(idx) { if (window.CitCloud && CitCloud.active) setCreated(idx, true); }
 $('eC').addEventListener('change', e => { if (items[current]) setCreated([current], e.target.checked); });
@@ -1093,7 +1446,7 @@ $('exportCsv').addEventListener('click', () => {
 });
 
 /* ================= download ================= */
-function ext() { return S.fmt === 'jpeg' ? 'jpg' : 'png'; }
+function ext() { return !isCard(S) && S.fmt === 'jpeg' ? 'jpg' : 'png'; }
 /* Nome file: «XX_Titolo Libro - Nome Autore.ext». XX = numero di riga del file caricato (la prima citazione è 1);
    titolo e autore restano come scritti nel file, tolti solo i caratteri non ammessi nei nomi file. */
 function cleanName(s) { return String(s).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().replace(/\.+$/, ''); }
@@ -1105,7 +1458,9 @@ function saveBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-function toBlob(canvas, type, q) { return new Promise(res => canvas.toBlob(res, type || (S.fmt === 'jpeg' ? 'image/jpeg' : 'image/png'), q || S.jq / 100)); }
+function toBlob(canvas, type, q) { return new Promise(res => canvas.toBlob(res, type || (ext() === 'jpg' ? 'image/jpeg' : 'image/png'), q || S.jq / 100)); }
+/* carta: PNG con 300 dpi scritti nel file, così si stampa a misura */
+async function exportBlob(canvas) { const b = await toBlob(canvas); return isCard(S) ? new Blob([await dpiBytes(b)], { type: 'image/png' }) : b; }
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 function makeZip(files) {
@@ -1136,7 +1491,7 @@ $('dlOne').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
   if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
   const c = document.createElement('canvas'); await renderCard(c, items[current], S);
-  saveBlob(await toBlob(c), fileName(current));
+  saveBlob(await exportBlob(c), fileName(current));
   markDownloaded([current]);
 });
 $('copy').addEventListener('click', async () => {
@@ -1158,11 +1513,11 @@ $('dlZip').addEventListener('click', async () => {
   for (let k = 0; k < sel.length; k++) {
     btn.textContent = 'Creo immagine ' + (k + 1) + ' di ' + sel.length + '…';
     const r = await renderCard(c, items[sel[k]], S); if (r.overflow) over++;
-    const blob = await toBlob(c);
+    const blob = await exportBlob(c);
     files.push({ name: fileName(sel[k]), data: new Uint8Array(await blob.arrayBuffer()) });
   }
   const [W, H] = sizeOf(S);
-  saveBlob(makeZip(files), 'citazioni-' + W + 'x' + H + '.zip');
+  saveBlob(makeZip(files), isCard(S) ? 'citazioni-carte-63x88.zip' : 'citazioni-' + W + 'x' + H + '.zip');
   btn.disabled = false; updateZipLabel();
   $('status').textContent = 'ZIP scaricato: ' + sel.length + ' immagini' + (over ? ' (' + over + ' con testo al limite: controllale)' : '') + '.';
   $('status').className = over ? 'hint warn' : 'hint';
@@ -1288,6 +1643,7 @@ function loadRows(rows, fileName) {
 function setItems(out, quiet) {
   items = out; checked = new Set(); items.forEach((it, i) => { if (!it.c) checked.add(i); }); current = 0; fixCurrent(); filter = ''; $('search').value = '';
   if (!quiet) { renderList(); syncEditor(); drawPreview(); }
+  refreshSheets();
 }
 function getItems() { return items; }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });
@@ -1353,8 +1709,8 @@ function fillFontSelect(sel) {
   });
 }
 fillFontSelect($('qFont')); fillFontSelect($('mFont'));
-const FIELDS = ['size', 'cw', 'ch', 'fmt', 'qFont', 'mFont', 'startCase', 'bg', 'bg2', 'fg', 'accent', 'grad', 'footerMode', 'markStyle', 'rule', 'coverLayout', 'extra', 'extraPos'];
-const CHECKS = ['italic', 'authorUpper', 'titleItalic', 'balance', 'typo', 'grain', 'vignette', 'frame', 'coverOn', 'coverShadow', 'autoPal'];
+const FIELDS = ['size', 'cw', 'ch', 'fmt', 'a4gap', 'qFont', 'mFont', 'startCase', 'bg', 'bg2', 'fg', 'accent', 'grad', 'footerMode', 'markStyle', 'rule', 'coverLayout', 'extra', 'extraPos'];
+const CHECKS = ['bleed', 'italic', 'authorUpper', 'titleItalic', 'balance', 'typo', 'grain', 'vignette', 'frame', 'coverOn', 'coverShadow', 'autoPal'];
 const RANGES = ['jq', 'maxSize', 'lh', 'metaScale', 'margin', 'coverScale', 'overlay', 'coverRadius'];
 const SEGS = Array.from(document.querySelectorAll('.seg'));
 const FMT = { jq: v => v + '%', maxSize: v => v, lh: v => (+v).toFixed(2), metaScale: v => v + '%', margin: v => v + '%', coverScale: v => v + '%', overlay: v => v + '%', coverRadius: v => v };
@@ -1371,7 +1727,9 @@ function refreshUI() {
   const [W, H] = sizeOf(S);
   if (!custom) { $('cw').value = W; $('ch').value = H; }
   $('cw').disabled = $('ch').disabled = !custom;
-  $('jqWrap').classList.toggle('hidden', S.fmt !== 'jpeg');
+  const card = isCard(S);
+  $('cardOpts').classList.toggle('hidden', !card); $('customRow').classList.toggle('hidden', card);
+  $('fmt').disabled = card; $('jqWrap').classList.toggle('hidden', card || S.fmt !== 'jpeg');
   const qi = fontInfo(S.qFont).it;
   $('italic').disabled = !qi; $('italicWrap').classList.toggle('dis', !qi);
   $('italicNote').textContent = qi ? '' : '(non disponibile per ' + S.qFont + ')';
@@ -1471,6 +1829,7 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
   await IDB.open();
   const all = await IDB.all();
   for (const [k, blob] of all) { try { await setCover(k, blob, false); } catch (e) {} }
+  coversReady();
   if (all.length) { $('coverMsg').textContent = all.length + ' copertine recuperate dalla sessione precedente.'; renderList(); drawPreview(); }
   fontsReady.then(() => schedulePreview());
 })();

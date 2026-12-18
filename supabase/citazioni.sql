@@ -6,6 +6,7 @@
 -- e non tocca le tabelle delle altre app.
 --
 -- Contiene:
+--   * citazioni_stato  data di partenza dell'import dal Kobo (dopo la sostituzione dell'archivio)
 --   * citazioni   una riga per citazione (importata dal Kobo, da CSV o scritta a mano)
 --                 con lo stato «creata» (immagine già fatta) e la data in cui è stata creata
 --   * sicurezza a livello di riga (RLS): ognuno vede solo le proprie righe
@@ -54,16 +55,20 @@ create trigger citazioni_touch before update on public.citazioni
   for each row execute function public.citazioni_touch();
 
 
--- Numero nel nome dei file (ordine di creazione). Lo assegna l'app alla prima creazione:
--- ultimo numero usato + 1, mai meno di 105. Vuoto = citazione creata prima di questa regola.
+-- Numero nel nome dei file e sulla carta (ordine di creazione). Lo assegna l'app alla prima creazione:
+-- ultimo numero usato + 1. Dal ripristino del 18/12/2026 dall'Excel le create sono numerate 1, 2, 3…
 alter table public.citazioni add column if not exists num_file integer;
 
--- Regola del 14/12/2026: «La gente si contorce per il terrore…» (Un mondo altrove) è la numero 104.
-update public.citazioni
-   set num_file = 104, creata = true, creata_il = coalesce(creata_il, now())
- where num_file is null
-   and titolo ilike '%mondo altrove%'
-   and testo ilike 'la gente si contorce per il terrore%';
+
+-- Stato dell'import dal Kobo (una riga per utente):
+--   kobo_dal       entrano solo le evidenziazioni del Kobo successive a questa data
+--                  (vuota = la fissa la prossima importazione: ultima evidenziazione già in archivio)
+--   ripristino_il  quando l'archivio è stato sostituito con un file
+create table if not exists public.citazioni_stato (
+  user_id        uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  kobo_dal       timestamptz,
+  ripristino_il  timestamptz
+);
 
 
 -- ---------------------------------------------------------------------
@@ -78,12 +83,17 @@ create policy citazioni_own on public.citazioni for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 
+alter table public.citazioni_stato enable row level security;
+revoke all on table public.citazioni_stato from anon;
+grant select, insert, update, delete on table public.citazioni_stato to authenticated;
+drop policy if exists citazioni_stato_own on public.citazioni_stato;
+create policy citazioni_stato_own on public.citazioni_stato for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+
 -- ---------------------------------------------------------------------
--- 3. CONTROLLO FINALE: 1 riga con rowsecurity = true, poi la citazione 104
+-- 3. CONTROLLO FINALE: 2 righe (citazioni e citazioni_stato), entrambe con rowsecurity = true
 -- ---------------------------------------------------------------------
 
 select tablename, rowsecurity from pg_tables
-where schemaname = 'public' and tablename = 'citazioni';
-
--- deve mostrare la citazione numero 104
-select num_file, titolo, left(testo, 60) as inizio from public.citazioni where num_file = 104;
+where schemaname = 'public' and tablename in ('citazioni', 'citazioni_stato');
