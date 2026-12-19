@@ -50,7 +50,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.1",
+    version: "3.2",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -135,6 +135,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-19", app: "citazioni", version: "3.2", text: "Carte: il filetto parte dal bordo alto della copertina, con autore e titolo sotto a distanze uguali. Sulla carta ora funzionano anche posizione verticale, «Autore e titolo» (in fondo o subito sotto la citazione), margini, dimensione di autore e titolo, virgolette in filigrana, copertina sopra il testo o come sfondo sfocato con velatura; la firma si nasconde perché finirebbe nel taglio. Template in uso: «Ripristina template» torna alle sue impostazioni e «Salva nel template» lo sovrascrive con quelle attuali, dopo una conferma." },
   { date: "2026-12-19", app: "citazioni", version: "3.1", text: "«Elimina citazione» nasconde la citazione senza cancellarla dall'archivio, così l'import dal Kobo non la fa più rientrare (quelle scritte a mano si cancellano davvero). Le evidenziazioni del Kobo di 1 o 2 parole vengono ignorate." },
   { date: "2026-12-18", app: "citazioni", version: "3.0.1", text: "Le citazioni già create mostrano sulla carta il loro numero; il numero provvisorio compare solo su quelle ancora da creare." },
   { date: "2026-12-18", app: "citazioni", version: "3.0", text: "Le citazioni diventano carte collezionabili 63×88 mm (Template A adattato, numero in un rettangolo smussato) con fogli A4 da 9 carte e bordo bianco di 4 mm, come le Postcard; copertine prese da Notion da sole. «Sostituisci l'archivio con questo file» riparte dall'Excel con numeri 1, 2, 3… (prima scarica una copia di sicurezza); dopo, dal Kobo entrano solo le evidenziazioni successive all'ultima citazione del file. Avviso su GitHub a ogni nuovo foglio completo." },
