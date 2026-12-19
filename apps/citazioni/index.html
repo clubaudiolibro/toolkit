@@ -167,7 +167,7 @@
         </div>
         <div class="msg" id="koboMsg"></div>
         <div class="msg" id="cloudMsg"></div>
-        <p class="hint">Collega il Kobo al PC con il cavo e premi «Importa dal Kobo»: entrano nell'archivio online solo le citazioni nuove. La prima volta scegli il Kobo (o la sua cartella .kobo); poi Chrome ed Edge se lo ricordano. Scaricare o copiare un'immagine segna la citazione come creata.</p>
+        <p class="hint">Collega il Kobo al PC con il cavo e premi «Importa dal Kobo»: entrano nell'archivio online solo le citazioni nuove (le evidenziazioni di 1 o 2 parole e le citazioni eliminate restano fuori). La prima volta scegli il Kobo (o la sua cartella .kobo); poi Chrome ed Edge se lo ricordano. Scaricare o copiare un'immagine segna la citazione come creata.</p>
         <hr style="border:0;border-top:1px solid var(--tk-line);margin:12px 0">
         <label class="f file">File CSV o Excel (Titolo, Autore, Citazione, Creato)
           <input type="file" id="csvFile" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -1433,7 +1433,7 @@ $('addItem').addEventListener('click', async () => {
   if (window.CitCloud) { await CitCloud.add(items[current]); renderList(); }
 });
 $('delItem').addEventListener('click', () => {
-  if (!items.length || !confirm('Eliminare la citazione corrente?' + (window.CitCloud && CitCloud.active ? ' Verrà tolta anche dall\'archivio online.' : ''))) return;
+  if (!items.length || !confirm('Eliminare la citazione corrente?' + (window.CitCloud && CitCloud.active ? ' Sparirà dall\'elenco e non verrà più reimportata dal Kobo.' : ''))) return;
   if (window.CitCloud) CitCloud.remove(items[current]);
   items.splice(current, 1);
   checked = new Set(Array.from(checked).filter(i => i !== current).map(i => i > current ? i - 1 : i));
