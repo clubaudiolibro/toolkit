@@ -12,6 +12,10 @@
    - Kobo dopo la sostituzione: alla prima importazione riconosce sul Kobo le citazioni già in archivio e fissa una data
      (l'ultima evidenziazione riconosciuta); da lì in poi entrano solo le evidenziazioni successive. Così le citazioni vecchie
      scartate o modificate a mano non rientrano come doppioni. La data sta nella tabella `citazioni_stato`.
+   - «Elimina citazione» (dicembre 2026): le citazioni venute dal Kobo o da file non si cancellano ma restano nell'archivio
+     con origine «scartata», nascoste dall'elenco: così l'import dal Kobo le riconosce e non le fa rientrare.
+     Quelle scritte a mano si cancellano davvero. Nessuna modifica alla tabella: basta il campo `origine` già esistente.
+   - Le evidenziazioni del Kobo di 1 o 2 parole (di solito parole da cercare sul dizionario) vengono ignorate.
    Senza login o senza cloud il caricamento manuale del CSV funziona come prima. */
 "use strict";
 (function () {
@@ -30,6 +34,10 @@
   const slugT = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const normQ = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const keyOf = (t, q) => slugT(t) + "|" + normQ(q);
+  const SCARTATA = "scartata";
+  /* Evidenziazione troppo breve per essere una citazione (1 o 2 parole, di solito da cercare sul dizionario) */
+  const MIN_PAROLE = 3;
+  const tooShort = q => String(q || "").trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length < MIN_PAROLE;
   function say(id, text, cls) { const el = $(id); if (el) { el.textContent = text; if (cls !== undefined) el.className = cls; } }
   function errText(e) { return e && (e.message || e.details) ? String(e.message || e.details) : "errore sconosciuto"; }
   const isAuthError = e => !!e && (e.status === 401 || e.status === 403 || /jwt|token|not authenticated|permission denied/i.test(e.message || ""));
@@ -71,7 +79,7 @@
   /* Ordine: libri dal più recente (ultima evidenziazione o aggiunta), dentro il libro in ordine di lettura */
   function toItems(rows) {
     const books = new Map();
-    rows.forEach(r => {
+    rows.filter(r => r.origine !== SCARTATA).forEach(r => {
       const k = slugT(r.titolo), d = r.evidenziata_il || r.aggiunta_il || "";
       const b = books.get(k) || { last: "", rows: [] };
       if (d > b.last) b.last = d;
@@ -81,7 +89,7 @@
     const out = [];
     ordered.forEach(b => {
       b.rows.sort((x, y) => (x.ordine - y.ordine) || (x.numero - y.numero));
-      b.rows.forEach(r => out.push({ id: r.id, n: r.num_file != null ? r.num_file : r.numero, nf: r.num_file, k: r.chiave, t: r.titolo, a: r.autore, q: r.testo, c: !!r.creata }));
+      b.rows.forEach(r => out.push({ id: r.id, o: r.origine, n: r.num_file != null ? r.num_file : r.numero, nf: r.num_file, k: r.chiave, t: r.titolo, a: r.autore, q: r.testo, c: !!r.creata }));
     });
     return out;
   }
@@ -268,15 +276,18 @@
       if (!file) { say("koboMsg", ""); return; }
       btn.disabled = true;
       say("koboMsg", "Leggo le evidenziazioni del Kobo…");
-      const list = await readKobo(file);
-      if (!list.length) { say("koboMsg", "Nel Kobo non ci sono evidenziazioni."); return; }
+      const all = await readKobo(file);
+      if (!all.length) { say("koboMsg", "Nel Kobo non ci sono evidenziazioni."); return; }
+      const list = all.filter(it => !tooShort(it.q)), brevi = all.length - list.length;
+      const notaBrevi = brevi ? " " + (brevi === 1 ? "1 evidenziazione di 1 o 2 parole ignorata" : brevi + " evidenziazioni di 1 o 2 parole ignorate") + "." : "";
+      if (!list.length) { say("koboMsg", "Nel Kobo non ci sono citazioni:" + notaBrevi); return; }
       const online = await connect() && API.available !== false;
       if (!online) {
         // senza archivio: si caricano in locale, come un CSV
         const { out } = dedupe(list, []);
         API.active = false;
         setItems(out.map((it, i) => ({ n: i + 1, t: it.t, a: it.a, q: it.q, c: false })));
-        say("koboMsg", out.length + " citazioni lette dal Kobo (non salvate: archivio online non disponibile).");
+        say("koboMsg", out.length + " citazioni lette dal Kobo (non salvate: archivio online non disponibile)." + notaBrevi);
         return;
       }
       let state;
@@ -306,7 +317,7 @@
       const books = new Set(out.map(it => slugT(it.t))).size;
       note += added ? "Kobo: " + added + " citazioni nuove" + (books ? " da " + books + (books === 1 ? " libro" : " libri") : "") + "." : "Kobo: nessuna citazione nuova.";
       const ign = old + skipped;
-      say("koboMsg", note + (ign ? " " + (ign === 1 ? "1 evidenziazione ignorata" : ign + " evidenziazioni ignorate") + " (già in archivio, precedenti o doppioni)." : ""));
+      say("koboMsg", note + (ign ? " " + (ign === 1 ? "1 evidenziazione ignorata" : ign + " evidenziazioni ignorate") + " (già in archivio, scartate, precedenti o doppioni)." : "") + notaBrevi);
       await load();
     } catch (e) {
       say("koboMsg", "Import non riuscito: " + errText(e) + ".");
@@ -498,11 +509,16 @@
         .insert({ user_id: userId, chiave: "manuale:" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random()), titolo: it.t, autore: it.a, testo: it.q, origine: "manuale", ordine: 1e9 })
         .select("id, numero").single();
       if (error) { report(error); return; }
-      it.id = data.id; it.n = data.numero;
+      it.id = data.id; it.n = data.numero; it.o = "manuale";
     },
+    /* Scritte a mano: cancellate. Dal Kobo o da file: restano come «scartate» (nascoste, senza numero e non create),
+       così l'import dal Kobo non le fa rientrare. */
     remove(it) {
       if (!this.active || !it || !it.id) return;
-      client.from(TABLE).delete().eq("id", it.id).then(({ error }) => { if (error) report(error); });
+      const q = it.o === "manuale"
+        ? client.from(TABLE).delete().eq("id", it.id)
+        : client.from(TABLE).update({ origine: SCARTATA, creata: false, creata_il: null, num_file: null }).eq("id", it.id);
+      q.then(({ error }) => { if (error) report(error); });
     },
     csvLoaded() {
       this.active = false;
