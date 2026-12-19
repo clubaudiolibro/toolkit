@@ -109,6 +109,9 @@
   .empty-state strong { color: var(--ink); font-size: 15px; }
   .empty-state svg { width: 40px; height: 40px; color: var(--accent); }
   .hidden { display: none !important; }
+  .tpl-bar { display: flex; flex-direction: column; gap: 8px; margin: 2px 8px 6px; padding: 12px; border-radius: var(--tk-radius); background: var(--tk-accent-soft); }
+  .tpl-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 14px; }
+  .tpl-name .tag { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--tk-surface); border-radius: 999px; padding: 1px 8px; }
   #koboMsg:empty { display: none; }
 
   /* ---------- Stile comune della Toolbox («Ciottolo»): superfici morbide, angoli ampi, colore come velatura.
@@ -182,6 +185,14 @@
         <p class="hint">«Sostituisci l'archivio con questo file» cancella l'archivio online e lo riscrive dal file: le citazioni create prendono i numeri 1, 2, 3… nell'ordine del file. Prima scarica da solo una copia di sicurezza dell'archivio attuale.</p>
       </div>
     </details>
+
+    <div class="tpl-bar hidden" id="tplBar">
+      <div class="tpl-name"><span class="kbd">Template in uso</span> <strong id="tplCur"></strong> <span class="tag hidden" id="tplMod">modificato</span></div>
+      <div class="btns">
+        <button class="btn sm" id="tplRevert" type="button" title="Torna alle impostazioni salvate nel template">Ripristina template</button>
+        <button class="btn sm primary" id="tplOverwrite" type="button" title="Sovrascrive il template con le impostazioni attuali">Salva nel template</button>
+      </div>
+    </div>
 
     <details class="sec" open>
       <summary>Stili rapidi</summary>
@@ -412,7 +423,7 @@
       </div>
     </details>
 
-    <details class="sec">
+    <details class="sec" id="firmaSec">
       <summary>Firma</summary>
       <div class="sec-body">
         <label class="f">Testo facoltativo (es. profilo social)
@@ -603,7 +614,7 @@ try {
    al formato carta con il «Template A» scelto per le citazioni (le altre impostazioni restano disponibili). */
 const TEMPLATE_A = { qFont: 'Lora', italic: false, mFont: 'Montserrat', authorUpper: true, titleItalic: true, maxSize: 11, lh: 1.3,
   metaScale: 100, balance: true, typo: true, startCase: 'ellipsis', bg: '#12151c', bg2: '#242a3a', fg: '#f1eee6', accent: '#e0a458',
-  grad: 'diag', grain: true, vignette: false, align: 'left', valign: 'center', footerMode: 'attached', margin: 7.5, markStyle: 'big',
+  grad: 'diag', grain: true, vignette: false, align: 'left', valign: 'center', footerMode: 'bottom', margin: 7.5, markStyle: 'big',
   rule: 'line', frame: false, coverOn: true, coverLayout: 'thumb', coverSide: 'left', coverScale: 100, overlay: 70, coverRadius: 2,
   coverShadow: true, autoPal: true, palTone: 'dark' };
 try {
@@ -613,6 +624,20 @@ try {
     const t = JSON.parse(localStorage.getItem(TPL_KEY) || '{}') || {};
     if (!t['Carta · Template A']) { t['Carta · Template A'] = Object.assign({}, S); localStorage.setItem(TPL_KEY, JSON.stringify(t)); }
     localStorage.setItem('citazioni-carta-v1', '1');
+  }
+} catch (e) {}
+/* Dicembre 2026 (v2): sulla carta ora funzionano tutte le impostazioni. Prima il piede era sempre in fondo
+   qualunque cosa dicesse «Autore e titolo»: per non cambiare l'aspetto delle carte già impostate, le carte
+   salvate con «Subito sotto la citazione» passano a «Ancorati in fondo». */
+const TPL_ACTIVE_KEY = 'citazioni-template-attivo';
+try {
+  if (!localStorage.getItem('citazioni-carta-v2')) {
+    if (S.size === 'card63x88' && S.footerMode === 'attached') { S.footerMode = 'bottom'; localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+    const t = JSON.parse(localStorage.getItem(TPL_KEY) || '{}') || {};
+    Object.values(t).forEach(v => { if (v && v.size === 'card63x88' && v.footerMode === 'attached') v.footerMode = 'bottom'; });
+    localStorage.setItem(TPL_KEY, JSON.stringify(t));
+    if (!localStorage.getItem(TPL_ACTIVE_KEY) && t['Carta · Template A']) localStorage.setItem(TPL_ACTIVE_KEY, 'Carta · Template A');
+    localStorage.setItem('citazioni-carta-v2', '1');
   }
 } catch (e) {}
 let items = DATA.slice();
@@ -1043,8 +1068,9 @@ async function renderCard(canvas, item, s, scale = 1) {
 
 /* ================= carta collezionabile 63×88 mm ================= */
 /* 744 × 1039 px a 300 dpi (taglio); con l'abbondanza di 3 mm per lato il file è 815 × 1110 px.
-   Composizione fissa per tutte le carte: in alto virgolette (sinistra) e numero in un rettangolo smussato (destra),
-   in fondo miniatura della copertina con autore e titolo, in mezzo la citazione al corpo più grande che ci sta.
+   In alto virgolette (sinistra) e numero in un rettangolo smussato (destra), poi la citazione al corpo più grande
+   che ci sta, e il piede con miniatura, filetto (allineato al bordo alto della copertina), autore e titolo.
+   Seguono le impostazioni di tipografia, colori e composizione (tranne la firma, che finirebbe nel taglio).
    Il numero è quello del nome del file (ordine di creazione): diverso dalle postcard, che lo hanno in un cerchio. */
 const CARD = { id: 'card63x88', tw: 744, th: 1039, bleedOff: 35, bleedTot: 71 };   // 3 mm ≈ 35 px
 const isCard = s => s.size === CARD.id;
@@ -1066,17 +1092,20 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
   const col = (cover && s.autoPal) ? coverPalette(key, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
   const [ph, ps, pl] = rgbToHsl(...hexToRgb(col.bg2));
   const pill = hslToHex(ph, Math.min(0.55, ps + 0.05), pl > 0.5 ? pl - 0.12 : pl + 0.08);   // riempimento del numero
+  const layout = cover ? s.coverLayout : 'none';
 
   /* sfondo (anche nell'abbondanza) */
   ctx.save(); ctx.scale(scale, scale);
   const FW = W / scale, FH = H / scale, m = CARD.tw;
   ctx.fillStyle = col.bg; ctx.fillRect(0, 0, FW, FH);
+  if (layout === 'bg') { drawBlurredCover(ctx, cover, FW, FH); ctx.fillStyle = rgba(col.bg, s.overlay / 100); ctx.fillRect(0, 0, FW, FH); }
   if (s.grad !== 'none') {
     let g;
     if (s.grad === 'diag') g = ctx.createLinearGradient(0, 0, FW, FH);
     else if (s.grad === 'vert') g = ctx.createLinearGradient(0, 0, 0, FH);
     else g = ctx.createRadialGradient(FW / 2, FH * 0.45, 0, FW / 2, FH / 2, Math.hypot(FW, FH) / 2);
-    if (s.grad === 'radial') { g.addColorStop(0, col.bg2); g.addColorStop(1, col.bg); } else { g.addColorStop(0, col.bg); g.addColorStop(1, col.bg2); }
+    const ga = layout === 'bg' ? 0.35 : 1;
+    if (s.grad === 'radial') { g.addColorStop(0, rgba(col.bg2, ga)); g.addColorStop(1, rgba(col.bg, ga)); } else { g.addColorStop(0, rgba(col.bg, ga)); g.addColorStop(1, rgba(col.bg2, ga)); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, FW, FH);
   }
   if (s.vignette) {
@@ -1091,8 +1120,9 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
   ctx.translate(B, B);
   if (s.frame) { ctx.strokeStyle = rgba(col.fg, 0.28); ctx.lineWidth = 2; ctx.strokeRect(34, 34, CARD.tw - 68, CARD.th - 68); }
 
-  /* margini: circa 5 mm dal taglio, oltre i 3 mm di sicurezza */
-  const fr = s.frame ? 12 : 0, X = 58 + fr, RW = CARD.tw - 2 * X, top = 54 + fr, bottom = CARD.th - 54 - fr;
+  /* margini dal cursore «Margini» (7,5% ≈ 5 mm dal taglio), mai sotto i 40 px (≈ 3,4 mm) per non finire nel taglio */
+  const pad = Math.max(40, Math.round(m * s.margin / 100)), fr = s.frame ? 12 : 0;
+  const X = pad + fr, RW = CARD.tw - 2 * X, top = pad - 4 + fr, bottom = CARD.th - pad + 4 - fr;
 
   /* riga alta: virgolette e numero */
   let headH = 66;
@@ -1110,35 +1140,36 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
     ctx.fillStyle = col.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, X + RW - bw / 2, top + 4 + bh / 2 + 2);
   }
 
-  /* piede fisso in fondo: miniatura + filetto + autore + titolo */
-  const th = Math.round(150 * (s.coverScale / 100)), tw = cover ? th * cover.width / cover.height : 0;
-  const metaH = 26 + 26 + 14 + 2 * 27 * 1.2, footH = Math.max(cover ? th : 0, metaH), fy = bottom - footH;
-  if (cover) {
-    const r = Math.max(5, tw * s.coverRadius / 100), ty = fy + (footH - th) / 2;
-    if (s.coverShadow) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; roundRectPath(ctx, X, ty, tw, th, r); ctx.fillStyle = col.bg; ctx.fill(); ctx.restore(); }
-    ctx.save(); roundRectPath(ctx, X, ty, tw, th, r); ctx.clip(); ctx.drawImage(cover, X, ty, tw, th); ctx.restore();
-  }
-  const mx = cover ? X + tw + 26 : X, mw = X + RW - mx;
+  /* piede: misure. Con la miniatura il filetto parte dal bordo superiore della copertina;
+     sotto il filetto autore e titolo, separati dalla stessa distanza G */
+  const k = s.metaScale / 100, G = Math.round(22 * k);
+  const thumb = layout === 'thumb', mirror = s.align === 'right';
+  const th = thumb ? Math.round(150 * (s.coverScale / 100)) : 0, tw = thumb ? th * cover.width / cover.height : 0;
+  const mw = RW - (thumb ? tw + 26 : 0);
   const author = s.authorUpper ? String(item.a || '').toUpperCase() : String(item.a || '');
-  ctx.font = tStyle + '400 27px ' + mf; let ts = 27, tl = wrapLines(ctx, item.t || '', mw);
-  while (tl.length > 2 && ts > 16) { ts--; ctx.font = tStyle + '400 ' + ts + 'px ' + mf; tl = wrapLines(ctx, item.t || '', mw); }
+  let ts = Math.round(27 * k); ctx.font = tStyle + '400 ' + ts + 'px ' + mf; let tl = wrapLines(ctx, item.t || '', mw);
+  while (tl.length > 2 && ts > 14) { ts--; ctx.font = tStyle + '400 ' + ts + 'px ' + mf; tl = wrapLines(ctx, item.t || '', mw); }
   if (tl.length > 2) { tl = tl.slice(0, 2); tl[1] = tl[1].replace(/\s*\S*$/, '') + '…'; }
-  const ruleBlock = s.rule === 'none' ? 0 : 26, blockH = ruleBlock + 24 + 14 + tl.length * ts * 1.2;
-  let yy = fy + (footH - blockH) / 2;
-  ctx.fillStyle = col.accent;
-  if (s.rule === 'line') ctx.fillRect(mx, yy, 62, 3);
-  else if (s.rule === 'dot') { ctx.beginPath(); ctx.arc(mx + 5, yy + 2, 5, 0, Math.PI * 2); ctx.fill(); }
-  else if (s.rule === 'dash') { ctx.font = '400 30px ' + mf; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('—', mx, yy + 2); }
-  yy += ruleBlock;
-  let as = 24, sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf;
-  while (spacedWidth(ctx, author, sp) > mw && as > 13) { as--; sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf; }
-  ctx.fillStyle = col.accent === col.fg ? col.fg : col.accent; ctx.textBaseline = 'middle';
-  drawSpaced(ctx, author, mx, yy + 12, sp, 'left'); yy += 24 + 14;
-  ctx.font = tStyle + '400 ' + ts + 'px ' + mf; ctx.fillStyle = rgba(col.fg, 0.78); ctx.textAlign = 'left';
-  tl.forEach((l, i) => ctx.fillText(l, mx, yy + ts * 0.6 + i * ts * 1.2));
+  const tCap = ctx.measureText('H').actualBoundingBoxAscent || ts * 0.7, tPitch = ts * 1.25;
+  let as = Math.round(24 * k), sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf;
+  while (spacedWidth(ctx, author, sp) > mw && as > 12) { as--; sp = s.authorUpper ? as * 0.16 : as * 0.03; ctx.font = '700 ' + as + 'px ' + mf; }
+  const aCap = ctx.measureText('H').actualBoundingBoxAscent || as * 0.7;
+  const ruleH = s.rule === 'line' ? 3 : s.rule === 'dot' ? 10 : s.rule === 'dash' ? Math.round(4 * k) : 0;
+  const textH = (ruleH ? ruleH + G : 0) + aCap + G + tCap + (tl.length - 1) * tPitch + ts * 0.25;
+  const footH = Math.max(th, textH);
 
-  /* citazione: tra la riga alta e il piede, centrata in verticale, corpo massimo che entra */
-  const aTop = top + headH + 30, aBot = fy - 40, avail = aBot - aTop, paras = prepareText(item.q, s);
+  /* copertina sopra la citazione (disposizione «Accanto al testo» sul formato verticale) */
+  let sideW = 0, sideH = 0;
+  const aTop0 = top + headH + 30, attached = s.footerMode === 'attached', FG = 40;
+  const areaBot = attached ? bottom : bottom - footH - FG;
+  if (layout === 'side') {
+    sideH = (areaBot - aTop0) * 0.34 * (s.coverScale / 100); sideW = sideH * cover.width / cover.height;
+    if (sideW > RW * 0.6) { sideW = RW * 0.6; sideH = sideW * cover.height / cover.width; }
+  }
+  const sideGap = sideH ? 34 : 0;
+
+  /* citazione: corpo massimo che entra nello spazio libero */
+  const avail = areaBot - aTop0 - sideH - sideGap - (attached ? footH + FG : 0), paras = prepareText(item.q, s);
   const lay = sz => { ctx.font = qStyle + '400 ' + sz + 'px ' + qf; const lh = sz * s.lh, gp = sz * 0.6, bl = paras.map(p => wrapLines(ctx, p, RW)); return { bl, lh, gp, h: bl.reduce((a, b) => a + b.length, 0) * lh + (bl.length - 1) * gp }; };
   const MIN = 28, MAX = Math.max(34, Math.min(80, Math.round(60 * s.maxSize / 11)));   // 28 px ≈ 6,7 pt stampati
   let lo = MIN, hi = MAX;
@@ -1146,13 +1177,46 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
   const L = lay(lo), overflow = L.h > avail + 1;
   if (s.balance) {
     ctx.font = qStyle + '400 ' + lo + 'px ' + qf;
-    L.bl = L.bl.map((ls, i) => { if (ls.length < 2) return ls; const n = ls.length; let a = RW * 0.45, b = RW; for (let k = 0; k < 14; k++) { const md = (a + b) / 2; if (wrapLines(ctx, paras[i], md).length <= n) b = md; else a = md; } return wrapLines(ctx, paras[i], b); });
+    L.bl = L.bl.map((ls, i) => { if (ls.length < 2) return ls; const n = ls.length; let a = RW * 0.45, b = RW; for (let q = 0; q < 14; q++) { const md = (a + b) / 2; if (wrapLines(ctx, paras[i], md).length <= n) b = md; else a = md; } return wrapLines(ctx, paras[i], b); });
   }
+
+  /* posizione verticale del blocco (copertina sopra + citazione + piede se «subito sotto») */
+  const blockH = sideH + sideGap + L.h + (attached ? FG + footH : 0), space = areaBot - aTop0;
+  let y0 = s.valign === 'top' ? aTop0 : s.valign === 'bottom' ? areaBot - blockH : aTop0 + (space - blockH) / 2;
+  y0 = Math.max(aTop0, y0);
   const align = s.align === 'center' ? 'center' : s.align === 'right' ? 'right' : 'left';
   const xA = align === 'center' ? X + RW / 2 : align === 'right' ? X + RW : X;
-  let y = aTop + Math.max(0, (avail - L.h) / 2);
-  ctx.fillStyle = col.fg; ctx.textAlign = align; ctx.textBaseline = 'middle';
+
+  if (s.markStyle === 'watermark') {
+    const ws = m * 0.9; ctx.font = '400 ' + ws + 'px ' + qf; const mt = ctx.measureText('“');
+    ctx.fillStyle = rgba(col.fg, 0.07); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    const wx = align === 'right' ? X + RW - mt.width * 0.9 : X - ws * 0.06;
+    ctx.fillText('“', wx, y0 + sideH + sideGap + (mt.actualBoundingBoxAscent || ws * 0.7) - ws * 0.08);
+  }
+  if (sideH) drawCover(ctx, cover, align === 'center' ? X + (RW - sideW) / 2 : align === 'right' ? X + RW - sideW : X, y0, sideW, sideH, s, col);
+  let y = y0 + sideH + sideGap;
+  ctx.font = qStyle + '400 ' + lo + 'px ' + qf; ctx.fillStyle = col.fg; ctx.textAlign = align; ctx.textBaseline = 'middle';
   L.bl.forEach((ls, bi) => { ls.forEach(l => { ctx.fillText(l, xA, y + L.lh / 2); y += L.lh; }); if (bi < L.bl.length - 1) y += L.gp; });
+
+  /* piede */
+  const fy = attached ? y + FG : bottom - footH;
+  const tx = mirror ? X + RW - tw : X;
+  if (thumb) {
+    const r = Math.max(5, tw * s.coverRadius / 100);
+    if (s.coverShadow) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; roundRectPath(ctx, tx, fy, tw, th, r); ctx.fillStyle = col.bg; ctx.fill(); ctx.restore(); }
+    ctx.save(); roundRectPath(ctx, tx, fy, tw, th, r); ctx.clip(); ctx.drawImage(cover, tx, fy, tw, th); ctx.restore();
+  }
+  const mA = mirror ? 'right' : 'left', mx = mirror ? X + RW - (thumb ? tw + 26 : 0) : X + (thumb ? tw + 26 : 0);
+  let yy = fy;
+  ctx.fillStyle = col.accent; ctx.textAlign = mA;
+  if (s.rule === 'line') ctx.fillRect(mirror ? mx - 62 : mx, yy, 62, 3);
+  else if (s.rule === 'dot') { ctx.beginPath(); ctx.arc(mirror ? mx - 5 : mx + 5, yy + 5, 5, 0, Math.PI * 2); ctx.fill(); }
+  else if (s.rule === 'dash') { ctx.fillRect(mirror ? mx - 34 * k : mx, yy, 34 * k, ruleH); }
+  if (ruleH) yy += ruleH + G;
+  ctx.font = '700 ' + as + 'px ' + mf; ctx.fillStyle = col.accent === col.fg ? col.fg : col.accent; ctx.textBaseline = 'alphabetic';
+  drawSpaced(ctx, author, mx, yy + aCap, sp, mA); yy += aCap + G;
+  ctx.font = tStyle + '400 ' + ts + 'px ' + mf; ctx.fillStyle = rgba(col.fg, 0.78); ctx.textAlign = mA; ctx.textBaseline = 'alphabetic';
+  tl.forEach((l, i) => ctx.fillText(l, mx, yy + tCap + i * tPitch));
   ctx.restore();
   return { overflow, W, H };
 }
@@ -1736,12 +1800,14 @@ function refreshUI() {
   const ti = fontInfo(S.mFont).it;
   $('titleItalic').disabled = !ti; $('titleItalicWrap').classList.toggle('dis', !ti);
   $('overlayWrap').classList.toggle('hidden', S.coverLayout !== 'bg');
-  $('coverSideWrap').classList.toggle('hidden', S.coverLayout !== 'side');
+  $('coverSideWrap').classList.toggle('hidden', S.coverLayout !== 'side' || card);
+  $('firmaSec').classList.toggle('hidden', card);   // sulla carta il margine è troppo stretto: la firma finirebbe nel taglio
   $('coverScaleWrap').classList.toggle('hidden', S.coverLayout === 'bg');
   $('palToneWrap').classList.toggle('hidden', !S.autoPal);
   const c = contrast(S.fg, S.bg);
   $('contrast').textContent = 'Contrasto testo/sfondo: ' + c.toFixed(1) + ':1' + (c < 4.5 ? ' — basso, il testo può risultare poco leggibile' : c < 7 ? ' — buono' : ' — ottimo') + (S.autoPal ? ' (con palette dalla copertina i colori cambiano per libro)' : '');
   $('contrast').className = c < 4.5 ? 'hint warn' : 'hint';
+  updateTplBar();
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
 function onChange() {
@@ -1777,18 +1843,42 @@ STYLES.forEach(st => {
 /* ================= template ================= */
 function getTpls() { try { return JSON.parse(localStorage.getItem(TPL_KEY) || '{}'); } catch (e) { return {}; } }
 function setTpls(t) { try { localStorage.setItem(TPL_KEY, JSON.stringify(t)); } catch (e) {} fillTpls(); }
+function activeTpl() { try { const n = localStorage.getItem(TPL_ACTIVE_KEY) || ''; return n && getTpls()[n] ? n : ''; } catch (e) { return ''; } }
+function setActiveTpl(n) { try { if (n) localStorage.setItem(TPL_ACTIVE_KEY, n); else localStorage.removeItem(TPL_ACTIVE_KEY); } catch (e) {} updateTplBar(); }
+function tplDiffers(t) {   // larghezza e altezza contano solo nel formato «Personalizzata»
+  return Object.keys(DEFAULTS).some(k => (k !== 'cw' && k !== 'ch' || S.size === 'custom') && String(S[k]) !== String(t[k] === undefined ? DEFAULTS[k] : t[k]));
+}
+function updateTplBar() {
+  const n = activeTpl(); $('tplBar').classList.toggle('hidden', !n); if (!n) return;
+  $('tplCur').textContent = n;
+  const mod = tplDiffers(getTpls()[n]);
+  $('tplMod').classList.toggle('hidden', !mod); $('tplRevert').disabled = $('tplOverwrite').disabled = !mod;
+}
+$('tplRevert').addEventListener('click', () => {
+  const n = activeTpl(), t = getTpls()[n]; if (!t) return;
+  if (!confirm('Tornare alle impostazioni del template «' + n + '»? Le modifiche fatte dopo andranno perse.')) return;
+  S = Object.assign({}, DEFAULTS, t); syncInputs(); save(); schedulePreview();
+});
+$('tplOverwrite').addEventListener('click', () => {
+  const n = activeTpl(); if (!n) return;
+  if (!confirm('Sovrascrivere il template «' + n + '» con le impostazioni attuali?\n\nLe impostazioni salvate finora nel template andranno perse.')) return;
+  const t = getTpls(); t[n] = Object.assign({}, S); setTpls(t); $('tplList').value = n; updateTplBar();
+});
 function fillTpls() {
   const t = getTpls(), sel = $('tplList'); sel.textContent = '';
   const names = Object.keys(t);
   if (!names.length) { const o = document.createElement('option'); o.textContent = 'Nessun template salvato'; o.value = ''; sel.appendChild(o); }
   names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+  if (activeTpl()) sel.value = activeTpl();
+  updateTplBar();
 }
 $('tplSave').addEventListener('click', () => {
-  const n = prompt('Nome del template:'); if (!n) return;
-  const t = getTpls(); t[n.trim()] = Object.assign({}, S); setTpls(t); $('tplList').value = n.trim();
+  const n = (prompt('Nome del template:') || '').trim(); if (!n) return;
+  const t = getTpls(); if (t[n] && !confirm('Esiste già un template «' + n + '». Sovrascriverlo?')) return;
+  t[n] = Object.assign({}, S); setActiveTpl(n); setTpls(t); $('tplList').value = n;
 });
-$('tplApply').addEventListener('click', () => { const t = getTpls()[$('tplList').value]; if (!t) return; S = Object.assign({}, DEFAULTS, t); syncInputs(); save(); schedulePreview(); });
-$('tplDel').addEventListener('click', () => { const n = $('tplList').value; if (!n || !confirm('Eliminare il template «' + n + '»?')) return; const t = getTpls(); delete t[n]; setTpls(t); });
+$('tplApply').addEventListener('click', () => { const n = $('tplList').value, t = getTpls()[n]; if (!t) return; S = Object.assign({}, DEFAULTS, t); setActiveTpl(n); syncInputs(); save(); schedulePreview(); });
+$('tplDel').addEventListener('click', () => { const n = $('tplList').value; if (!n || !confirm('Eliminare il template «' + n + '»?')) return; const t = getTpls(); delete t[n]; if (activeTpl() === n) setActiveTpl(''); setTpls(t); });
 $('tplExport').addEventListener('click', () => {
   const data = { current: S, templates: getTpls() };
   saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'citazioni-template.json');
@@ -1798,10 +1888,10 @@ $('tplImport').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (d.templates) setTpls(Object.assign(getTpls(), d.templates));
-    if (d.current) { S = Object.assign({}, DEFAULTS, d.current); syncInputs(); save(); schedulePreview(); }
+    if (d.current) { S = Object.assign({}, DEFAULTS, d.current); setActiveTpl(''); syncInputs(); save(); schedulePreview(); }
   } catch (err) { alert('File JSON non valido.'); }
 });
-$('reset').addEventListener('click', () => { if (!confirm('Ripristinare tutte le impostazioni predefinite?')) return; S = Object.assign({}, DEFAULTS); syncInputs(); save(); schedulePreview(); });
+$('reset').addEventListener('click', () => { if (!confirm('Ripristinare tutte le impostazioni predefinite?')) return; S = Object.assign({}, DEFAULTS); setActiveTpl(''); syncInputs(); save(); schedulePreview(); });
 
 /* ================= navigazione, tema ================= */
 function go(d) { const p = pool(); if (!p.length) return; const k = p.indexOf(current); current = p[((k < 0 ? 0 : k) + d + p.length) % p.length]; renderList(); syncEditor(); drawPreview(); }
