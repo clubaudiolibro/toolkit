@@ -155,5 +155,5 @@ export const citazioniBrowser = localApp({
 });
 export const postcard = localApp({
   id: 'postcard-audiolibri', title: 'Postcard audiolibri',
-  keys: ['postcard-settings-v3', 'postcard-templates-v3'], coversDb: 'postcard-covers', note: NOTE_COVERS,
+  keys: ['postcard-settings-v3', 'postcard-templates-v3', 'audiobook-card-cornice'], coversDb: 'postcard-covers', note: NOTE_COVERS,
 });

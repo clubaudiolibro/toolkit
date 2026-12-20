@@ -10,8 +10,7 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 |---|---|---|---|---|
 | Audiolibri | **Diario degli Audiolibri** — statistiche, grafici e filtri sull'archivio | `apps/audiolibri/` | «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql` |
 | Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `libreria.sql`, `libreria-preferiti.sql` |
-| Audiolibri | **Citazioni in Immagine** — dalle evidenziazioni del Kobo (o da CSV/Excel) alle immagini | `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md) | `citazioni.sql` |
-| Audiolibri | **Postcard audiolibri** — cartoline degli ascolti | `apps/postcard-audiolibri/` | «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql` |
+| Audiolibri | **Audiobook card** — carte collezionabili 63×88 mm con cornice, in due sezioni: **Postcard** (cartoline degli ascolti) e **Citazioni** (dalle evidenziazioni del Kobo o da CSV/Excel). Parti comuni (cornice, palette, fogli A4) in `assets/js/audiobook-card.js` e `assets/css/audiobook-card.css` | `apps/audiobook-card/` (ingresso), `apps/postcard-audiolibri/`, `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md); Postcard: «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql`, `citazioni.sql` |
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
 | Benessere | **GymLog** — allenamenti e peso | `apps/gymlog/` | [gymlog](docs/strumenti/gymlog.md) | `gymlog.sql` |
 | Benessere | **NextMeal** — cosa mangiare al prossimo pasto | `apps/nextmeal/` | [nextmeal](docs/strumenti/nextmeal.md) | `nextmeal.sql` |
