@@ -45,22 +45,34 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
   {
+    id: "audiobook-card",
+    title: "Audiobook card",
+    description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 da stampare.",
+    url: "./apps/audiobook-card/index.html",
+    category: "audiolibri",
+    version: "1.0",
+    tags: ["Postcard", "Citazioni", "Fogli A4"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="8" rx="1"/><path d="M8.5 17.5h7"/></svg>'
+  },
+  {
     id: "citazioni",
+    hidden: true,             // dentro Audiobook card (sezione Citazioni)
     title: "Citazioni in Immagine",
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.2.1",
+    version: "3.3",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
   {
     id: "postcard-audiolibri",
+    hidden: true,             // dentro Audiobook card (sezione Postcard)
     title: "Postcard audiolibri",
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.6",
+    version: "1.7",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -125,6 +137,9 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-20", app: "audiobook-card", version: "1.0", text: "Postcard e Citazioni diventano un unico strumento con due sezioni. Carte con cornice di 2,5 mm (piena e colorata per le Postcard, avorio con filetto colorato per le Citazioni) e raggio interno di 1,5 mm per la raggiatrice da 4 mm; colore da una palette fissa di 10, il più vicino alla copertina o scelto per libro. Fogli A4 con abbondanza di 2 mm e segni di taglio." },
+  { date: "2026-12-20", app: "citazioni", version: "3.3", text: "Diventa la sezione Citazioni di Audiobook card: cornice avorio con filetto colorato e fogli A4 con abbondanza." },
+  { date: "2026-12-20", app: "postcard-audiolibri", version: "1.7", text: "Diventa la sezione Postcard di Audiobook card: cornice colorata e fogli A4 con abbondanza." },
   { date: "2026-12-20", app: "citazioni", version: "3.2.1", text: "«Importa dal Kobo» avvisa quando il Kobo non ha ancora salvato le ultime evidenziazioni nel suo database (le più recenti non verrebbero lette): consiglia di scollegarlo e ricollegarlo, oppure si può importare comunque." },
   { date: "2026-12-20", app: "toolbox", version: "3.11", text: "FilmShelf tolto dalla Toolbox: ora è un'app Android a sé. Il vecchio indirizzo (e l'icona sulla Home) mostra solo un avviso; i dati su Supabase non sono stati toccati." },
   { date: "2026-12-19", app: "citazioni", version: "3.2", text: "Carte: il filetto parte dal bordo alto della copertina, con autore e titolo sotto a distanze uguali. Sulla carta ora funzionano anche posizione verticale, «Autore e titolo» (in fondo o subito sotto la citazione), margini, dimensione di autore e titolo, virgolette in filigrana, copertina sopra il testo o come sfondo sfocato con velatura; la firma si nasconde perché finirebbe nel taglio. Template in uso: «Ripristina template» torna alle sue impostazioni e «Salva nel template» lo sovrascrive con quelle attuali, dopo una conferma." },

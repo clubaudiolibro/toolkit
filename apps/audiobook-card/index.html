@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audiobook card</title>
+<!-- Audiobook card: riapre la sezione usata l'ultima volta (Postcard o Citazioni), con gli stessi parametri (es. ?foglio=3) -->
+<script>
+  (function () {
+    var sec = 'postcard';
+    try { sec = localStorage.getItem('audiobook-card-sezione') || 'postcard'; } catch (e) {}
+    var to = sec === 'citazioni' ? '../citazioni/index.html' : '../postcard-audiolibri/index.html';
+    location.replace(to + location.search + location.hash);
+  })();
+</script>
+</head>
+<body>
+<p><a href="../postcard-audiolibri/index.html">Postcard</a> · <a href="../citazioni/index.html">Citazioni</a></p>
+</body>
+</html>

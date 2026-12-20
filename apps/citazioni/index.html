@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="it" data-cat="audiolibri">
+<html lang="it" data-cat="audiolibri" data-abc="citazioni">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Citazioni in Immagine</title>
+<title>Audiobook card · Citazioni</title>
 <meta name="theme-color" content="#eef1f4">
 <!-- Dashboard Audiolibri: PWA, icone e navigazione comune (percorsi relativi) -->
 <script src="../../assets/js/toolbox-guard.js"></script>
@@ -14,6 +14,8 @@
 <script src="../../assets/js/toolkit-theme.js"></script>
 <link rel="stylesheet" href="../../assets/css/toolkit.css">
 <link rel="stylesheet" href="../../assets/css/app-nav.css">
+<link rel="stylesheet" href="../../assets/css/audiobook-card.css">
+<script src="../../assets/js/audiobook-card.js"></script>
 <style>
   :root {
     /* Colori, font e angoli da assets/css/toolkit.css (tema chiaro/scuro comune alla Toolbox) */
@@ -152,7 +154,8 @@
 <header class="top">
   <div class="ttl">
     <a class="home-link" href="../../index.html" title="Torna alla Toolbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="home-label">Toolbox</span></a>
-    <h1>Citazioni in Immagine</h1>
+    <h1>Audiobook card</h1>
+    <nav class="abc-switch" aria-label="Sezione"><a href="../postcard-audiolibri/index.html">Postcard</a><a href="index.html" aria-current="page">Citazioni</a></nav>
     <p class="sub">Collega il Kobo e importa le evidenziazioni: ogni citazione diventa una carta collezionabile 63×88 mm, con la copertina presa da Notion. Scarica le carte una per una o in fogli A4 da stampare.</p>
   </div>
   <button class="tk-theme-btn" type="button" data-tk-theme></button>
@@ -241,8 +244,8 @@
           </select>
         </label>
         <div id="cardOpts" class="hidden">
-          <label class="check"><input type="checkbox" id="bleed"> Abbondanza 3 mm nel file della singola carta</label>
-          <p class="hint">Carta 744 × 1039 px a 300 dpi (con l’abbondanza 815 × 1110 px), sempre in PNG. Sui fogli A4 le carte sono sempre senza abbondanza.</p>
+          <label class="check"><input type="checkbox" id="bleed"> Abbondanza 2 mm nel file della singola carta</label>
+          <p class="hint">Carta con cornice avorio di 2,5 mm: 744 × 1039 px a 300 dpi al taglio (con l’abbondanza 792 × 1087 px), sempre in PNG. L’anteprima mostra la carta finita, con gli angoli già arrotondati dalla raggiatrice da 4 mm; i file da stampare hanno gli angoli dritti.</p>
         </div>
         <div class="row3" id="customRow">
           <label class="f">Larghezza <input type="number" id="cw" min="200" max="8000" step="10"></label>
@@ -263,8 +266,8 @@
     <details class="sec" open id="printSec">
       <summary>Stampa</summary>
       <div class="sec-body">
-        <p class="hint">Foglio A4 con 9 carte 63×88 mm (3×3), separate da un bordo bianco per tagliarle col taglierino. Stampa al 100%, senza «adatta alla pagina».</p>
-        <label class="f">Bordo bianco tra le carte
+        <p class="hint">Foglio A4 con 9 carte 63×88 mm (3×3) e segni di taglio. Il colore della cornice riempie lo spazio tra le carte (abbondanza), così un taglio un po’ fuori non lascia bordi bianchi. Stampa al 100%, senza «adatta alla pagina».</p>
+        <label class="f">Spazio tra le carte
           <select id="a4gap">
             <option value="0">Nessuno (carte a contatto)</option>
             <option value="2">2 mm</option>
@@ -285,6 +288,14 @@
           <button class="btn sm" id="dlA4" type="button">A4 con le selezionate</button>
         </div>
         <p class="hint">«A4 con le selezionate» usa le citazioni spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>Cornice</summary>
+      <div class="sec-body">
+        <div class="abc-pal" id="framePal"></div>
+        <p class="hint">Colore del filetto e della cornice per il libro corrente (la cornice delle citazioni è avorio, il filetto prende il colore). «Automatico» prende il colore della palette più vicino alla copertina. La scelta vale anche per la Postcard dello stesso libro.</p>
       </div>
     </details>
 
@@ -688,7 +699,7 @@ function hslToHex(h, s, l) {
   return '#' + f(0) + f(8) + f(4);
 }
 function sizeOf(s) {
-  if (isCard(s)) { const t = s.bleed ? CARD.bleedTot : 0; return [CARD.tw + t, CARD.th + t]; }
+  if (isCard(s)) return [CARD.tw, CARD.th];
   if (s.size === 'custom') return [Math.max(200, Math.min(8000, Math.round(+s.cw || 1080))), Math.max(200, Math.min(8000, Math.round(+s.ch || 1080)))];
   return s.size.split('x').map(Number);
 }
@@ -858,8 +869,9 @@ function prepareText(q, s) {
   return paras;
 }
 
-async function renderCard(canvas, item, s, scale = 1) {
-  if (isCard(s)) return renderQuoteCard(canvas, item, s, scale);
+/* o (solo carta): { bleed: abbondanza 2 mm, round: angoli arrotondati come dopo la raggiatrice, solo a schermo } */
+async function renderCard(canvas, item, s, scale = 1, o = {}) {
+  if (isCard(s)) return renderFramed(canvas, item, s, scale, o);
   const [W0, H0] = sizeOf(s);
   const W = Math.round(W0 * scale), H = Math.round(H0 * scale);
   const m = Math.min(W, H), u = m / 1080;
@@ -1072,13 +1084,22 @@ async function renderCard(canvas, item, s, scale = 1) {
    che ci sta, e il piede con miniatura, filetto (allineato al bordo alto della copertina), autore e titolo.
    Seguono le impostazioni di tipografia, colori e composizione (tranne la firma, che finirebbe nel taglio).
    Il numero è quello del nome del file (ordine di creazione): diverso dalle postcard, che lo hanno in un cerchio. */
-const CARD = { id: 'card63x88', tw: 744, th: 1039, bleedOff: 35, bleedTot: 71 };   // 3 mm ≈ 35 px
+/* Con la cornice (assets/js/audiobook-card.js) qui si disegna solo la finestra interna, ABCard.WIN = 684 × 979 px,
+   sempre senza abbondanza: cornice avorio, filetto colorato, abbondanza e foglio A4 li aggiunge ABCard. */
+const CARD = { id: 'card63x88', tw: ABCard.WIN.w, th: ABCard.WIN.h, bleedOff: 0, bleedTot: 0 };
 const isCard = s => s.size === CARD.id;
 /* numero da stampare sulla carta: quello assegnato alla creazione; se non c'è ancora, quello che prenderà */
 function cardNumber(item) {
   if (item.nf != null) return item.nf;
   if (!item.c && window.CitCloud && CitCloud.active) return CitCloud.nextNumber();   // solo le citazioni ancora da creare
   return item.n || null;                                                               // create prima della numerazione: il loro numero di sempre
+}
+async function renderFramed(canvas, item, s, scale, o) {
+  const inner = document.createElement('canvas');
+  const r = await renderQuoteCard(inner, item, Object.assign({}, s, { bleed: false }), scale);
+  const img = s.coverOn ? covers.get(bookKey(item.t)) : null;
+  ABCard.frame(inner, { kind: 'citazione', color: ABCard.colorFor(item.t, img), bleed: !!o.bleed, round: !!o.round, scale, canvas });
+  return { overflow: r.overflow, W: canvas.width, H: canvas.height };
 }
 async function renderQuoteCard(canvas, item, s, scale = 1) {
   const B = s.bleed ? CARD.bleedOff : 0, W = Math.round((CARD.tw + (B ? CARD.bleedTot : 0)) * scale), H = Math.round((CARD.th + (B ? CARD.bleedTot : 0)) * scale);
@@ -1223,7 +1244,6 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
 
 /* ================= stampa: fogli A4 (stessa impaginazione delle Postcard) ================= */
 const MM = 300 / 25.4;                                   // pixel per millimetro a 300 dpi
-const MARK = { len: Math.round(4 * MM), w: 3, off: Math.round(MM), color: '#333333' };   // segni: 4 mm, ~0,25 mm, a 1 mm dalla carta
 const dpiBytes = async blob => {                         // scrive 300 dpi (11811 px/m) nel PNG, così si stampa a misura
   const b = new Uint8Array(await blob.arrayBuffer());
   const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
@@ -1232,31 +1252,9 @@ const dpiBytes = async blob => {                         // scrive 300 dpi (1181
   const out = new Uint8Array(b.length + 21); out.set(b.subarray(0, 33)); out.set(chunk, 33); out.set(b.subarray(33), 54);
   return out;
 };
-/* A4 verticale (2480×3508 px a 300 dpi): griglia 3×3 centrata, bordo bianco tra le carte (predefinito 4 mm):
-   si taglia nel bianco e un errore di 1–2 mm della lama non intacca la carta. Segni di taglio nel margine esterno. */
-const A4 = { W: 2480, H: 3508, cols: 3, rows: 3 };
-const A4_GAPS = [0, 2, 3, 4, 5];
+/* Fogli A4 3×3 con segni di taglio: impaginazione comune in assets/js/audiobook-card.js (ABCard.sheet) */
+const A4 = ABCard.A4;
 const PER_SHEET = A4.cols * A4.rows;
-function layoutA4(gapMm) {
-  const g = A4_GAPS.includes(+gapMm) ? +gapMm : 4, gap = Math.round(g * MM);
-  const gw = A4.cols * CARD.tw + (A4.cols - 1) * gap, gh = A4.rows * CARD.th + (A4.rows - 1) * gap;
-  return { gap, gapMm: g, x0: Math.floor((A4.W - gw) / 2), y0: Math.floor((A4.H - gh) / 2), gw, gh };
-}
-function sheetA4(cvs, L) {
-  const c = document.createElement('canvas'); c.width = A4.W; c.height = A4.H; const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, A4.W, A4.H);
-  const px = i => L.x0 + i * (CARD.tw + L.gap), py = j => L.y0 + j * (CARD.th + L.gap);
-  cvs.forEach((cv, i) => ctx.drawImage(cv, px(i % A4.cols), py(Math.floor(i / A4.cols))));
-  const cols = Math.min(A4.cols, cvs.length), rows = Math.ceil(cvs.length / A4.cols), xs = [], ys = [];
-  for (let i = 0; i < cols; i++) xs.push(px(i), px(i) + CARD.tw);
-  for (let j = 0; j < rows; j++) ys.push(py(j), py(j) + CARD.th);
-  ctx.fillStyle = MARK.color; const a = MARK.off, t = MARK.w, x1 = L.x0 + L.gw, y1 = L.y0 + L.gh;
-  const lenV = Math.max(Math.round(MM), Math.min(MARK.len, L.y0 - a - Math.round(2.5 * MM)));
-  const lenH = Math.max(Math.round(MM), Math.min(MARK.len, L.x0 - a - Math.round(2.5 * MM)));
-  xs.forEach(x => { ctx.fillRect(x - 1, L.y0 - a - lenV, t, lenV); ctx.fillRect(x - 1, y1 + a, t, lenV); });
-  ys.forEach(y => { ctx.fillRect(L.x0 - a - lenH, y - 1, lenH, t); ctx.fillRect(x1 + a, y - 1, lenH, t); });
-  return c;
-}
 /* PDF minimo senza librerie: una pagina A4 per foglio, immagine a pagina intera (2480 px a 300 dpi = 210 mm, scala 100%) */
 async function deflate(u8) {
   return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
@@ -1301,16 +1299,16 @@ async function runPrint(btn, job, pick) {
   catch (e) { printStatus('Esportazione non riuscita: ' + e.message, true); }
   finally { all.forEach(b => b.disabled = false); btn.textContent = label; }
 }
-/* le carte dei fogli usano sempre il formato carta, senza abbondanza, qualunque sia il formato scelto */
+/* le carte dei fogli usano sempre il formato carta con cornice e abbondanza, qualunque sia il formato scelto */
 async function cardCanvas(item) {
-  const c = document.createElement('canvas'), r = await renderQuoteCard(c, item, Object.assign({}, S, { size: CARD.id, bleed: false }));
+  const c = document.createElement('canvas'), r = await renderCard(c, item, Object.assign({}, S, { size: CARD.id }), 1, { bleed: true });
   return { c, over: r.overflow };
 }
 const pngDpi = async c => dpiBytes(await new Promise(res => c.toBlob(res, 'image/png')));
 const sheetName = n => 'foglio_citazioni_' + String(n).padStart(3, '0') + '.png';
 /* groups: [{ n: numero del foglio, idx: [indici in items] }] → ZIP con un PNG per foglio e un PDF unico */
 async function buildA4(groups, say, zipName) {
-  const L = layoutA4(S.a4gap), files = [], pdfPages = [], canPdf = typeof CompressionStream === 'function'; let over = 0;
+  const L = ABCard.layout(S.a4gap), files = [], pdfPages = [], canPdf = typeof CompressionStream === 'function'; let over = 0;
   if (window.CitCloud && CitCloud.ensureCovers) { say('Copertine da Notion…'); await CitCloud.ensureCovers(groups.flatMap(g => g.idx).map(i => items[i] && items[i].t), say); }
   for (let k = 0; k < groups.length; k++) {
     const g = groups[k], cvs = [];
@@ -1318,13 +1316,13 @@ async function buildA4(groups, say, zipName) {
       say('Foglio ' + (k + 1) + ' di ' + groups.length + ' · carta ' + (cvs.length + 1) + '…');
       const r = await cardCanvas(items[i]); if (r.over) over++; cvs.push(r.c);
     }
-    const sc = sheetA4(cvs, L);
+    const sc = ABCard.sheet(cvs, S.a4gap).canvas;
     files.push({ name: sheetName(g.n), data: await pngDpi(sc) });
     if (canPdf) { say('PDF: pagina ' + (k + 1) + ' di ' + groups.length + '…'); pdfPages.push(await pdfPage(sc)); }
   }
   if (canPdf) files.push({ name: zipName.replace(/\.zip$/, '.pdf'), data: new Uint8Array(await makePdf(pdfPages).arrayBuffer()) });
   saveBlob(makeZip(files), zipName);
-  printStatus('ZIP scaricato: ' + groups.length + (groups.length === 1 ? ' foglio' : ' fogli') + ' A4, bordo bianco ' + L.gapMm + ' mm'
+  printStatus('ZIP scaricato: ' + groups.length + (groups.length === 1 ? ' foglio' : ' fogli') + ' A4, spazio tra le carte ' + L.gapMm + ' mm'
     + (canPdf ? ', con il PDF a dimensione reale' : ' (il PDF non è disponibile in questo browser)')
     + (over ? '. ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : '.'), over);
 }
@@ -1413,9 +1411,10 @@ async function drawPreview() {
   const [W, H] = sizeOf(S);
   const scale = Math.min(1, 1800 / Math.max(W, H));
   const off = document.createElement('canvas');
-  const r = await renderCard(off, item, S, scale);
+  const r = await renderCard(off, item, S, scale, { round: true });
   if (token !== renderToken) return;
   const cv = $('preview'); cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
+  cv.classList.toggle('abc-round', isCard(S));
   $('counter').textContent = (pl.indexOf(current) + 1) + ' di ' + pl.length + ' · ' + (isCard(S) ? 'carta 63×88 mm' + (item.nf == null && !item.c && window.CitCloud && CitCloud.active ? ' · numero provvisorio ' + cardNumber(item) : '') : W + ' × ' + H + ' px');
   const st = $('status');
   if (r.overflow) { st.textContent = 'Citazione molto lunga: il testo è al minimo e potrebbe uscire dall\'area. Prova un formato più grande, margini ridotti o interlinea minore.'; st.className = 'hint warn'; lastOverflow = true; }
@@ -1554,14 +1553,14 @@ function makeZip(files) {
 $('dlOne').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
   if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
-  const c = document.createElement('canvas'); await renderCard(c, items[current], S);
+  const c = document.createElement('canvas'); await renderCard(c, items[current], S, 1, { bleed: S.bleed });
   saveBlob(await exportBlob(c), fileName(current));
   markDownloaded([current]);
 });
 $('copy').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
   try {
-    const c = document.createElement('canvas'); await renderCard(c, items[current], S);
+    const c = document.createElement('canvas'); await renderCard(c, items[current], S, 1, { round: true });
     const blob = await toBlob(c, 'image/png');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
@@ -1576,7 +1575,7 @@ $('dlZip').addEventListener('click', async () => {
   const btn = $('dlZip'); btn.disabled = true; const files = []; const c = document.createElement('canvas'); let over = 0;
   for (let k = 0; k < sel.length; k++) {
     btn.textContent = 'Creo immagine ' + (k + 1) + ' di ' + sel.length + '…';
-    const r = await renderCard(c, items[sel[k]], S); if (r.overflow) over++;
+    const r = await renderCard(c, items[sel[k]], S, 1, { bleed: S.bleed }); if (r.overflow) over++;
     const blob = await exportBlob(c);
     files.push({ name: fileName(sel[k]), data: new Uint8Array(await blob.arrayBuffer()) });
   }
@@ -1722,6 +1721,14 @@ function updateCoverUI() {
   else box.textContent = 'nessuna copertina';
   $('coverInfo').textContent = it.t ? '«' + it.t + '»' : 'Libro corrente';
   $('coverDel').disabled = !url;
+  refreshFramePal();
+}
+/* colori della cornice per il libro corrente (comuni con la sezione Postcard) */
+function refreshFramePal() {
+  const it = items[current], box = $('framePal');
+  if (!it) { box.textContent = 'Nessun libro selezionato.'; return; }
+  const img = S.coverOn ? covers.get(bookKey(it.t)) : null;
+  ABCard.picker(box, () => ({ title: it.t, img }), () => schedulePreview());
 }
 $('coverFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !items[current]) return;
