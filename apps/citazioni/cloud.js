@@ -145,10 +145,21 @@
     async put(v) { const db = await this.open(); if (!db) return; try { db.transaction("h", "readwrite").objectStore("h").put(v, "dir"); } catch (e) {} }
   };
 
+  /* Il database del Kobo è in modalità WAL: le modifiche recenti (evidenziazioni nuove comprese) possono stare ancora
+     in KoboReader.sqlite-wal, che qui non viene letto. Se quel file c'è e non è vuoto, l'import avvisa prima di partire. */
+  async function walSize(folder) {
+    try { const w = await (await folder.getFileHandle("KoboReader.sqlite-wal")).getFile(); return w.size; } catch (e) { return 0; }
+  }
   async function fileFromDir(dir) {
     // va bene sia il Kobo stesso sia la cartella .kobo
-    try { const fh = await dir.getFileHandle("KoboReader.sqlite"); return await fh.getFile(); } catch (e) {}
-    try { const k = await dir.getDirectoryHandle(".kobo"); const fh = await k.getFileHandle("KoboReader.sqlite"); return await fh.getFile(); } catch (e) {}
+    for (const get of [async () => dir, async () => dir.getDirectoryHandle(".kobo")]) {
+      try {
+        const folder = await get();
+        const f = await (await folder.getFileHandle("KoboReader.sqlite")).getFile();
+        f.koboWal = await walSize(folder);
+        return f;
+      } catch (e) {}
+    }
     return null;
   }
 
@@ -274,6 +285,10 @@
     try {
       const file = await getKoboFile();
       if (!file) { say("koboMsg", ""); return; }
+      if (file.koboWal > 0 && !confirm("Il Kobo non ha ancora salvato le ultime evidenziazioni nel suo database: le citazioni più recenti potrebbero non essere lette.\n\nConsiglio: scollega il Kobo, ricollegalo e premi di nuovo «Importa dal Kobo».\n\nVuoi importare comunque adesso?")) {
+        say("koboMsg", "Import annullato: il Kobo non aveva ancora salvato le ultime evidenziazioni. Scollegalo, ricollegalo e premi di nuovo «Importa dal Kobo».");
+        return;
+      }
       btn.disabled = true;
       say("koboMsg", "Leggo le evidenziazioni del Kobo…");
       const all = await readKobo(file);
