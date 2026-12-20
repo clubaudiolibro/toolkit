@@ -115,16 +115,6 @@ const APPS = [
     version: "1.0",
     tags: ["Pasti", "Telefono", "Cloud"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 4.5v3.5a1.5 1.5 0 0 0 3 0V4.5M5 9.5V19.5M20.5 19.5V4.5c-1.6.9-2.5 3-2.5 5.5h2.5"/></svg>'
-  },
-  {
-    id: "filmshelf",
-    title: "FilmShelf",
-    description: "I film che ho visto e la watchlist: ricerca su TMDB, voti, luoghi e statistiche.",
-    url: "./apps/filmshelf/index.html",
-    category: "film",
-    version: "1.8",
-    tags: ["TMDB", "Telefono", "Cloud"],
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 9l16.5-4M7 8l2-3.6M12 6.8l2-3.6M16.6 5.7l1.5-3.2"/></svg>'
   }
 ];
 
@@ -135,6 +125,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-20", app: "toolbox", version: "3.11", text: "FilmShelf tolto dalla Toolbox: ora è un'app Android a sé. Il vecchio indirizzo (e l'icona sulla Home) mostra solo un avviso; i dati su Supabase non sono stati toccati." },
   { date: "2026-12-19", app: "citazioni", version: "3.2", text: "Carte: il filetto parte dal bordo alto della copertina, con autore e titolo sotto a distanze uguali. Sulla carta ora funzionano anche posizione verticale, «Autore e titolo» (in fondo o subito sotto la citazione), margini, dimensione di autore e titolo, virgolette in filigrana, copertina sopra il testo o come sfondo sfocato con velatura; la firma si nasconde perché finirebbe nel taglio. Template in uso: «Ripristina template» torna alle sue impostazioni e «Salva nel template» lo sovrascrive con quelle attuali, dopo una conferma." },
   { date: "2026-12-19", app: "citazioni", version: "3.1", text: "«Elimina citazione» nasconde la citazione senza cancellarla dall'archivio, così l'import dal Kobo non la fa più rientrare (quelle scritte a mano si cancellano davvero). Le evidenziazioni del Kobo di 1 o 2 parole vengono ignorate." },
   { date: "2026-12-18", app: "citazioni", version: "3.0.1", text: "Le citazioni già create mostrano sulla carta il loro numero; il numero provvisorio compare solo su quelle ancora da creare." },

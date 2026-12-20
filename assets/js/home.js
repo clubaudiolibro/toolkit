@@ -63,6 +63,7 @@
     const names = {};
     ALL.forEach(a => { names[a.id] = a.title; });
     names.toolbox = "Toolbox";
+    names.filmshelf = "FilmShelf"; // strumento ritirato (ora app Android): resta solo nello storico
     list.textContent = "";
     const VISIBLE = 3;
     let expanded = false;

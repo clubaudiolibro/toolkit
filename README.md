@@ -15,7 +15,6 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
 | Benessere | **GymLog** — allenamenti e peso | `apps/gymlog/` | [gymlog](docs/strumenti/gymlog.md) | `gymlog.sql` |
 | Benessere | **NextMeal** — cosa mangiare al prossimo pasto | `apps/nextmeal/` | [nextmeal](docs/strumenti/nextmeal.md) | `nextmeal.sql` |
-| Film | **FilmShelf** — film visti e watchlist | `apps/filmshelf/` | [filmshelf](docs/strumenti/filmshelf.md) | `filmshelf.sql` |
 
 ## Struttura della repo
 
@@ -23,6 +22,7 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 index.html, manifest.webmanifest   la home
 apps/<strumento>/                  uno strumento per cartella, autonomo
 apps/tabshelf/, apps/guitar-trainer/   solo reindirizzamento a Total Guitar (vecchie icone sui dispositivi)
+apps/filmshelf/                    solo avviso: FilmShelf è ora un'app Android (vecchie icone sui dispositivi)
 assets/                            file comuni: stile, tema, login, elenco delle app, backup globale
 docs/IDENTITA-VISIVA.md            regole grafiche comuni
 docs/BACKUP.md                     backup e ripristino globale
