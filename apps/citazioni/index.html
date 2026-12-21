@@ -295,7 +295,7 @@
       <summary>Cornice</summary>
       <div class="sec-body">
         <div class="abc-pal" id="framePal"></div>
-        <p class="hint">Colore del filetto e della cornice per il libro corrente (la cornice delle citazioni è avorio, il filetto prende il colore). «Automatico» prende il colore della palette più vicino alla copertina. La scelta vale anche per la Postcard dello stesso libro.</p>
+        <p class="hint">Colore del libro corrente: filetto, sfondo, numero, virgolette e autore prendono tutti questa tinta (la cornice delle citazioni resta avorio). Se «Colori ricavati dalla copertina» è spento cambia solo il filetto. «Automatico» prende il colore della palette più vicino alla copertina. La scelta vale anche per la Postcard dello stesso libro.</p>
       </div>
     </details>
 
@@ -427,7 +427,7 @@
         <label class="f"><span class="lbl">Angoli arrotondati <span class="v" id="coverRadiusV"></span></span>
           <input type="range" id="coverRadius" min="0" max="8" step="0.5"></label>
         <label class="check"><input type="checkbox" id="coverShadow"> Ombra morbida</label>
-        <label class="check"><input type="checkbox" id="autoPal"> Colori ricavati dalla copertina</label>
+        <label class="check"><input type="checkbox" id="autoPal"> Colori ricavati dalla copertina (stessa tinta della cornice)</label>
         <label class="f" id="palToneWrap">Tono palette
           <div class="seg" data-key="palTone"><button type="button" data-v="dark">Scuro</button><button type="button" data-v="light">Chiaro</button></div>
         </label>
@@ -708,7 +708,6 @@ function sizeOf(s) {
 let coversReady; const coversLoaded = new Promise(r => { coversReady = r; });   // copertine del browser pronte (le aspetta cloud.js)
 const covers = new Map();       // chiave libro -> canvas (immagine ridimensionata)
 const coverURLs = new Map();    // chiave libro -> objectURL per miniature UI
-const palCache = new Map();
 const bookKey = t => slugFull(t) || '_';
 const IDB = {
   db: null,
@@ -748,7 +747,7 @@ async function setCover(key, blob, persist, fromNotion) {
   const c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
-  covers.set(key, c); palCache.delete(key + ':dark'); palCache.delete(key + ':light');
+  covers.set(key, c);
   if (coverURLs.has(key)) URL.revokeObjectURL(coverURLs.get(key));
   const small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   coverURLs.set(key, URL.createObjectURL(small));
@@ -762,35 +761,23 @@ function saveAuto() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(autoCo
 function manualCover(key) { if (key in autoCovers) { delete autoCovers[key]; saveAuto(); } }
 function removeCover(key) {
   manualCover(key);
-  covers.delete(key); palCache.delete(key + ':dark'); palCache.delete(key + ':light');
+  covers.delete(key);
   if (coverURLs.has(key)) { URL.revokeObjectURL(coverURLs.get(key)); coverURLs.delete(key); }
   IDB.del(key);
 }
-function coverPalette(key, img, tone) {
-  const ck = key + ':' + tone; if (palCache.has(ck)) return palCache.get(ck);
-  const n = 56, c = document.createElement('canvas'); c.width = n; c.height = n;
-  const x = c.getContext('2d'); x.drawImage(img, 0, 0, n, n);
-  const d = x.getImageData(0, 0, n, n).data; const buckets = new Map();
-  for (let i = 0; i < d.length; i += 4) {
-    const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4);
-    const b = buckets.get(k) || { n: 0, r: 0, g: 0, b: 0 };
-    b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; buckets.set(k, b);
-  }
-  const list = Array.from(buckets.values()).map(b => { const r = b.r / b.n, g = b.g / b.n, bl = b.b / b.n; return { n: b.n, hsl: rgbToHsl(r, g, bl) }; })
-    .sort((a, b) => b.n - a.n);
-  const dom = list[0].hsl;
-  let best = null, bestScore = -1;
-  list.slice(0, 40).forEach(c => {
-    const [h, s, l] = c.hsl; if (l < 0.18 || l > 0.88) return;
-    const score = s * Math.sqrt(c.n) * (1 - Math.abs(l - 0.55));
-    if (score > bestScore) { bestScore = score; best = c.hsl; }
-  });
-  const acc = best && best[1] > 0.18 ? best : [(dom[0] + 0.08) % 1, 0.5, 0.6];
-  const hs = Math.min(dom[1], 0.45);
-  const p = tone === 'light'
-    ? { bg: hslToHex(dom[0], Math.min(hs, 0.35), 0.93), bg2: hslToHex(dom[0], Math.min(hs, 0.35), 0.84), fg: hslToHex(dom[0], 0.3, 0.13), accent: hslToHex(acc[0], Math.max(acc[1], 0.45), 0.38) }
-    : { bg: hslToHex(dom[0], hs, 0.1), bg2: hslToHex(dom[0], hs, 0.2), fg: hslToHex(dom[0], 0.18, 0.93), accent: hslToHex(acc[0], Math.max(acc[1], 0.45), 0.7) };
-  palCache.set(ck, p); return p;
+/* Colori della citazione: tutti dalla stessa tinta, quella della cornice del libro (ABCard.colorFor: la più vicina
+   alla copertina, o quella scelta nel riquadro «Cornice»). Cambiano solo chiarezza e intensità:
+   sfondo = velatura, numero (pill) = tono medio, virgolette/filetto/autore (accent) = tono pieno, testo (fg) = quasi nero o quasi bianco. */
+function bookPalette(title, img, tone) {
+  const [h, s, l] = rgbToHsl(...hexToRgb(ABCard.colorFor(title, img).hex)), light = tone === 'light';
+  const soft = Math.min(s, 0.35), mid = Math.min(s, 0.45);
+  const p = light
+    ? { bg: hslToHex(h, soft, 0.93), bg2: hslToHex(h, soft, 0.84), fg: hslToHex(h, Math.min(s, 0.3), 0.13), pill: hslToHex(h, mid, 0.72) }
+    : { bg: hslToHex(h, mid, 0.1), bg2: hslToHex(h, mid, 0.2), fg: hslToHex(h, Math.min(s, 0.18), 0.93), pill: hslToHex(h, mid, 0.3) };
+  /* l'accento parte dal colore pieno e si scurisce (o schiarisce) quanto basta perché l'autore si legga: contrasto ≥ 4,5 */
+  let al = l; p.accent = hslToHex(h, s, al);
+  while (contrast(p.accent, p.bg2) < 4.5 && al > 0.05 && al < 0.95) { al += light ? -0.01 : 0.01; p.accent = hslToHex(h, s, al); }
+  return p;
 }
 
 /* ================= disegno ================= */
@@ -884,7 +871,7 @@ async function renderCard(canvas, item, s, scale = 1, o = {}) {
   const ctx = canvas.getContext('2d');
   const key = bookKey(item.t);
   const cover = s.coverOn ? covers.get(key) : null;
-  const col = (cover && s.autoPal) ? coverPalette(key, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
+  const col = (cover && s.autoPal) ? bookPalette(item.t, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
 
   /* --- sfondo --- */
   ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
@@ -1110,9 +1097,9 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const key = bookKey(item.t), cover = s.coverOn ? covers.get(key) : null;
-  const col = (cover && s.autoPal) ? coverPalette(key, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
+  const col = (cover && s.autoPal) ? bookPalette(item.t, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
   const [ph, ps, pl] = rgbToHsl(...hexToRgb(col.bg2));
-  const pill = hslToHex(ph, Math.min(0.55, ps + 0.05), pl > 0.5 ? pl - 0.12 : pl + 0.08);   // riempimento del numero
+  const pill = col.pill || hslToHex(ph, Math.min(0.55, ps + 0.05), pl > 0.5 ? pl - 0.12 : pl + 0.08);   // riempimento del numero
   const layout = cover ? s.coverLayout : 'none';
 
   /* sfondo (anche nell'abbondanza) */
