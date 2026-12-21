@@ -50,7 +50,7 @@ const APPS = [
     description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 da stampare.",
     url: "./apps/audiobook-card/index.html",
     category: "audiolibri",
-    version: "1.0",
+    version: "1.1",
     tags: ["Postcard", "Citazioni", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="8" rx="1"/><path d="M8.5 17.5h7"/></svg>'
   },
@@ -61,7 +61,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.3",
+    version: "3.4",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -137,6 +137,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-21", app: "audiobook-card", version: "1.1", text: "Citazioni: colori coerenti su ogni carta. Sfondo, numero, virgolette, autore e filetto usano tutti la tinta della cornice del libro, automatica o scelta nel riquadro «Cornice»." },
+  { date: "2026-12-21", app: "citazioni", version: "3.4", text: "Colori coerenti su ogni carta. Sfondo, numero, virgolette, autore e filetto usano tutti la tinta della cornice del libro, automatica o scelta nel riquadro «Cornice»." },
   { date: "2026-12-20", app: "audiobook-card", version: "1.0", text: "Postcard e Citazioni diventano un unico strumento con due sezioni. Carte con cornice di 2,5 mm (piena e colorata per le Postcard, avorio con filetto colorato per le Citazioni) e raggio interno di 1,5 mm per la raggiatrice da 4 mm; colore da una palette fissa di 10, il più vicino alla copertina o scelto per libro. Fogli A4 con abbondanza di 2 mm e segni di taglio." },
   { date: "2026-12-20", app: "citazioni", version: "3.3", text: "Diventa la sezione Citazioni di Audiobook card: cornice avorio con filetto colorato e fogli A4 con abbondanza." },
   { date: "2026-12-20", app: "postcard-audiolibri", version: "1.7", text: "Diventa la sezione Postcard di Audiobook card: cornice colorata e fogli A4 con abbondanza." },
