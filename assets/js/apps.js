@@ -30,7 +30,7 @@ const APPS = [
     description: "Analizza il tuo archivio di audiolibri con statistiche, grafici e filtri.",
     url: "./apps/audiolibri/index.html",
     category: "audiolibri",
-    version: "1.6",
+    version: "1.7",
     tags: ["Notion · cloud", "Grafici", "Filtri"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>'
   },
@@ -127,6 +127,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-22", app: "audiolibri", version: "1.7", text: "Pulsante «Sincronizza ora» in fondo; copertine nella scheda del libro e nel mese scelto in «Continuità di ascolto»; gli aggiornamenti non azzerano più i filtri; avviso visibile se il cloud non risponde; ritocchi su telefono e tema scuro." },
   { date: "2026-12-22", app: "audiolibri", version: "1.6", text: "Più snello: tolti gli Indicatori principali, le Ore in un intervallo e dieci grafici non usati." },
   { date: "2026-12-22", app: "toolbox", version: "3.12", text: "GymLog tolto dalla Toolbox (i dati restano nel database). La home si apre anche senza rete, il carattere è nella repo e le pagine non aspettano più Google, con la connessione instabile non compare più «Sessione scaduta» per errore." },
   { date: "2026-12-22", app: "audiobook-card", version: "1.2", text: "Si collega da sola anche sui dispositivi nuovi, si apre più in fretta (carica solo i font usati), numeri delle citazioni mai doppi anche da due dispositivi insieme." },

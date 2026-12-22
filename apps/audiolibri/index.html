@@ -327,7 +327,7 @@ footer.app-footer{max-width:1440px;margin:0 auto;padding:24px;border-top:1px sol
 .column-filters th{padding:5px!important;position:static!important}.column-filters input{width:100%;min-width:80px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:6px;font-size:.78rem;text-transform:none;letter-spacing:normal}
 #grid-favorites>.favorite-archive{grid-column:span 12}
 .chart-values{margin-top:12px;max-height:210px}.chart-values table{font-size:.75rem}.chart-values th{font-size:.7rem}
-@media(max-width:680px){.card-head{flex-wrap:wrap}.card-tools{max-width:100%}.seg{flex-wrap:wrap}}
+@media(max-width:680px){.card-head{flex-wrap:wrap}.card-head .titles{flex-basis:100%}.card-head .card-tools{margin-left:auto}.card-tools{max-width:100%}.seg{flex-wrap:wrap}}
 
 /* =========================================================
    Stile comune della Toolbox («Ciottolo»): superfici morbide senza bordi, angoli ampi,
@@ -412,6 +412,28 @@ table.data th{background:var(--surface-2)}
 .toast{border-radius:16px}
 footer.app-footer{border-top:0}
 </style>
+<style>
+#cloud-loading{display:flex;align-items:center;justify-content:center;gap:var(--tk-s3);min-height:50vh;color:var(--tk-muted);font-weight:700}
+#cloud-loading.hidden{display:none}
+.giro{width:22px;height:22px;border-radius:50%;border:3px solid var(--tk-accent-soft);border-top-color:var(--tk-accent-fill);animation:giro 1s linear infinite;flex:none}
+@keyframes giro{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.giro{animation-duration:4s}}
+.cov-box{display:grid;place-items:center;overflow:hidden;border-radius:var(--tk-radius-sm);background:var(--tk-surface-2)}
+.cov-box img{display:block;max-width:100%;max-height:100%;border-radius:var(--tk-radius-sm)}
+.cov-mese{margin-top:var(--tk-s4)}
+.cov-mese h4{margin:0 0 var(--tk-s2);font-size:1rem;font-weight:700}
+.cov-fila{display:flex;gap:var(--tk-s3);overflow-x:auto;padding:4px 4px var(--tk-s2)}
+.cov-libro{flex:0 0 104px;padding:0;border:0;background:none;color:var(--tk-text);font:inherit;text-align:center;cursor:pointer;border-radius:var(--tk-radius-sm)}
+.cov-libro .cov-box{height:148px;margin-bottom:6px}
+.cov-libro:focus-visible{outline:3px solid var(--tk-accent-fill);outline-offset:2px}
+.cov-titolo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.85rem;line-height:1.3}
+.cov-scheda{display:flex;justify-content:center;margin:0 0 var(--tk-s4)}
+.cov-scheda .cov-box{height:min(320px,42vh);min-width:200px;max-width:100%}
+.cov-scheda .cov-box img{max-height:min(320px,42vh)}
+.sync-stato{align-self:center;font-size:.88rem;color:var(--tk-muted)}
+.sync-stato:empty{display:none}
+@media(max-width:680px){.import-strip .actions{margin-left:0;width:100%}.import-strip .actions>[data-sync]{width:100%;justify-content:center}.sync-stato{width:100%}}
+</style>
 </head>
 <body>
 <a class="sr-only" href="#main">Vai al contenuto</a>
@@ -448,7 +470,8 @@ footer.app-footer{border-top:0}
 
 <main id="main" tabindex="-1">
   <!-- Stato vuoto / importazione iniziale -->
-  <section id="empty-state" aria-labelledby="empty-title">
+  <div id="cloud-loading" role="status"><span class="giro" aria-hidden="true"></span>Carico i tuoi ascolti…</div>
+  <section id="empty-state" class="hidden" aria-labelledby="empty-title">
     <div class="hero">
       <div class="hero-copy">
         <div class="eyebrow">Archivio personale</div>
@@ -552,8 +575,9 @@ footer.app-footer{border-top:0}
    5. Stato applicazione, filtri, statistiche (calc rules centralizzate)
    6. UI: grafici, tabella, diagnostica, impostazioni
    ===================================================================== */
-const APP_VERSION = "1.1.0";
-const LS_KEYS = { prefs: "adb.prefs.v1", mapping: "adb.mapping.v1", filters: "adb.filters.v1", data: "adb.dataset.v1" };
+const APP_VERSION = "1.7";   // uguale a quella in assets/js/apps.js
+const CLOUD_NAME = "Notion · sincronizzazione automatica";
+const LS_KEYS = { prefs: "adb.prefs.v1", mapping: "adb.mapping.v1", filters: "adb.filters.v1", data: "adb.dataset.v1", covers: "adb.covers.v1" };
 
 /* ---------------------------------------------------------------------
    1. CONFIGURAZIONE DEI CAMPI
@@ -985,7 +1009,7 @@ function parseText(text) {
 /* ---------------------------------------------------------------------
    5. STATO, PREFERENZE, FILTRI
    --------------------------------------------------------------------- */
-const DEFAULT_PREFS = { theme: "auto", accent: "#2f6f62", reduceMotion: false, density: "comfortable", durFmt: "hm", dateFmt: "dmy", saveData: false, rememberFilters: false, topN: 12 };
+const DEFAULT_PREFS = { theme: "auto", accent: "#2f6f62", reduceMotion: false, density: "comfortable", durFmt: "hm", dateFmt: "dmy", saveData: true, rememberFilters: false, topN: 12 };
 const ACCENTS = [ ["#2f6f62", "Salvia"], ["#2f5a8f", "Inchiostro"], ["#8e3b46", "Bordeaux"], ["#a8741a", "Ocra"], ["#6d4c7d", "Prugna"], ["#4a5568", "Ardesia"] ];
 const PALETTE = ["#3d7f72", "#d19a3c", "#5f7fb8", "#c0645b", "#8a6bb5", "#5aa39a", "#b07c47", "#6e9a45", "#c77aa0", "#4a8bb3", "#9a9a45", "#7d8494"];
 const PALETTE_DARK = ["#5fb3a3", "#e6b25c", "#86a5dc", "#e08a80", "#b096d8", "#7fcac0", "#d4a06c", "#93c46a", "#e39cc0", "#73b2d9", "#c4c46a", "#a3aab8"];
@@ -1529,6 +1553,14 @@ RENDER.heat = ({ L }) => {
     const tot = MONTHS.reduce((s, _, m) => s + val(cell.get(y + "-" + m)), 0);
     return `<tr><th scope="row">${y}</th>${MONTHS.map((_, m) => { const it = cell.get(y + "-" + m); const v = val(it); const t = max ? v / max : 0; const lbl = hours ? (v ? fmt1(v) : "0") : String(v);
       return `<td class="${v ? "" : "zero"}" tabindex="0" data-heat="${y}-${m}" style="background:${v ? alpha(a, .12 + t * .88) : "var(--surface-2)"};color:${t > .55 ? ink : txt}" title="${MONTHS_LONG[m]} ${y}: ${hours ? fmtDur(v * 60) : v + " libri"}${it ? " — " + esc(it.slice(0, 5).map(r => r.title).join(", ")) + (it.length > 5 ? "…" : "") : ""}">${lbl}</td>`; }).join("")}<td class="num"><b>${hours ? fmt1(tot) : tot}</b></td></tr>`; }).join("")}</tbody></table>`;
+  // Scelto un solo mese: i suoi libri, con la copertina
+  const f = S.filters;
+  if (f.years.size === 1 && f.months.size === 1) {
+    const mese = [...D].sort((x, y) => x.completion.date - y.completion.date);
+    box.insertAdjacentHTML("beforeend", `<div class="cov-mese"><h4>${mese.length === 1 ? "1 libro finito" : mese.length + " libri finiti"} in ${MONTHS_LONG[mese[0].completion.month]} ${mese[0].completion.year}</h4><div class="cov-fila">${mese.map(r => { const c = Copertine.di(r);
+      return `<button type="button" class="cov-libro" data-open="${r.id}">${c ? Copertine.riquadro(c, "mini") : '<span class="cov-box"></span>'}<span class="cov-titolo">${esc(r.title)}</span></button>`; }).join("")}</div></div>`);
+    setSummary("heat", ""); return;
+  }
   // Continuità: mesi consecutivi con almeno un completamento
   const minD = new Date(Math.min(...D.map(r => r.completion.date))), maxD = new Date(Math.max(...D.map(r => r.completion.date)));
   let longest = 0, run = 0, months = 0, activeM = 0, bestEnd = null;
@@ -1725,8 +1757,9 @@ function openDetail(id) {
   const r = S.data.records.find(x => x.id === +id) || S.data.allRecords.find(x => x.id === +id); if (!r) return;
   const row = (l, v) => `<dt>${l}</dt><dd>${v == null || v === "" ? '<span class="miss-mark">non indicato</span>' : v}</dd>`;
   const yn = b => b == null ? null : b ? "Sì" : "No";
-  const has = f => hasField(f);
+  const has = f => hasField(f), cop = Copertine.di(r);
   openLayer(`<div class="modal-head"><div style="flex:1"><div class="eyebrow">${r.status ? esc(statusLabel(r.status)) : "Record"}</div><h2 id="layer-title">${esc(r.title)}</h2>${r.authors.length ? `<div class="muted">${esc(r.authors.join(", "))}</div>` : ""}</div>${closeBtn}</div>
+    ${cop ? `<div class="cov-scheda">${Copertine.riquadro(cop, "media", "Copertina di " + r.title)}</div>` : ""}
     <dl class="details">
       ${has("narrators") ? row("Narratore", esc(r.narrators.join(", "))) : ""}
       ${has("duration") ? row("Durata", r.duration != null ? fmtDur(r.duration) : null) : ""}
@@ -1749,6 +1782,7 @@ function openDetail(id) {
     <h3 style="margin-top:18px">Anomalie e correzioni</h3>
     ${r.issues.length ? r.issues.map(i => `<div class="issue"><span class="lvl ${i.level}">${LVL_LABEL[i.level]}</span><span>${esc(i.msg)}</span></div>`).join("") : `<p class="muted small">Nessuna anomalia rilevata.</p>`}
     <details class="diag" style="margin-top:14px"><summary>Valori originali nel CSV</summary><dl class="details">${S.parsed.headers.map((h, i) => `<dt>${esc(h)}</dt><dd><code style="font-size:.8rem">${esc(r.rawRow[i]) || '<span class="faint">(vuoto)</span>'}</code></dd>`).join("")}</dl></details>`, "drawer");
+  Copertine.mostra($("#layer"));
 }
 
 function openSettings() {
@@ -1765,8 +1799,8 @@ function openSettings() {
       <div class="setting"><span class="lbl">Animazioni e memoria</span>
         <label class="toggle"><input type="checkbox" id="s-motion" ${p.reduceMotion ? "checked" : ""}> Riduci animazioni</label>
         <label class="toggle"><input type="checkbox" id="s-filters" ${p.rememberFilters ? "checked" : ""}> Ricorda i filtri</label>
-        <label class="toggle"><input type="checkbox" id="s-data" ${p.saveData ? "checked" : ""}> Memorizza il CSV in questo browser</label>
-        <span class="tiny muted">Se attivo, il contenuto del CSV viene salvato solo nel localStorage di questo browser per riaprirlo automaticamente. Non viene mai inviato altrove.</span></div>
+        <label class="toggle"><input type="checkbox" id="s-data" ${p.saveData ? "checked" : ""}> Tieni una copia dei dati in questo browser</label>
+        <span class="tiny muted">Così il Diario si apre subito, anche con poca rete.</span></div>
     </div>
     <h3 style="margin-top:22px">Cancella dati salvati</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" type="button" data-wipe="prefs">Preferenze</button><button class="btn sm" type="button" data-wipe="mapping">Mappature colonne</button><button class="btn sm" type="button" data-wipe="filters">Filtri</button><button class="btn sm" type="button" data-wipe="data">CSV memorizzato</button><button class="btn sm danger" type="button" data-wipe="all">Cancella tutto</button></div>`);
@@ -1781,13 +1815,13 @@ function openSettings() {
   $("#s-top", dlg).onchange = e => { upd("topN", +e.target.value); refresh(); };
   $("#s-motion", dlg).onchange = e => { upd("reduceMotion", e.target.checked); rerender(); };
   $("#s-filters", dlg).onchange = e => { upd("rememberFilters", e.target.checked); if (!e.target.checked) localStorage.removeItem(LS_KEYS.filters); else saveJSON(LS_KEYS.filters, serializeFilters(S.filters)); };
-  $("#s-data", dlg).onchange = e => { upd("saveData", e.target.checked); if (e.target.checked) persistDataset(); else localStorage.removeItem(LS_KEYS.data); toast(e.target.checked ? "Il CSV sarà ricaricato automaticamente in questo browser" : "CSV memorizzato rimosso"); };
+  $("#s-data", dlg).onchange = e => { upd("saveData", e.target.checked); if (e.target.checked) persistDataset(); else [LS_KEYS.data, LS_KEYS.covers].forEach(k => localStorage.removeItem(k)); toast(e.target.checked ? "Il CSV sarà ricaricato automaticamente in questo browser" : "CSV memorizzato rimosso"); };
   $$("[data-wipe]", dlg).forEach(b => b.onclick = () => {
     const w = b.dataset.wipe;
     if (w === "prefs" || w === "all") { localStorage.removeItem(LS_KEYS.prefs); S.prefs = { ...DEFAULT_PREFS }; }
     if (w === "mapping" || w === "all") localStorage.removeItem(LS_KEYS.mapping);
     if (w === "filters" || w === "all") localStorage.removeItem(LS_KEYS.filters);
-    if (w === "data" || w === "all") { localStorage.removeItem(LS_KEYS.data); S.prefs.saveData = false; savePrefs(); }
+    if (w === "data" || w === "all") { [LS_KEYS.data, LS_KEYS.covers].forEach(k => localStorage.removeItem(k)); S.prefs.saveData = false; savePrefs(); }
     toast("Dati salvati cancellati"); closeLayer(); applyTheme(); if (S.data) { destroyAllCharts(); buildFilterUI(); refresh(); } if (w !== "data" && w !== "filters") openSettings();
   });
 }
@@ -1869,15 +1903,15 @@ function showImportError(msg) {
   if (S.data) { $("#import-notices").insertAdjacentHTML("afterbegin", html.replace("</span></div>", " I dati precedenti sono stati mantenuti.</span></div>")); toast("Importazione non riuscita"); }
   else $("#empty-msg").innerHTML = html;
 }
-function importText(text, name, when, extraNotes = [], restored = false) {
+/** mantieni: aggiornamento degli stessi dati dal cloud → restano filtri, ricerca e pagina della tabella */
+function importText(text, name, when, extraNotes = [], restored = false, mantieni = false) {
   const p = parseText(text);
   if (!p.ok) { showImportError(p.error); return false; }
   S.parsed = p; S.fileName = name; S.importedAt = when; S.rawText = text; S.restored = restored;
   S.importNotes = [...extraNotes, ...p.notes];
   S.mappingInfo = autoMapColumns(p.headers, loadJSON(LS_KEYS.mapping, null));
-  S.ui.columnFilters={};S.ui.tableQuery="";if($("#tbl-q"))$("#tbl-q").value="";
-  S.ui.tablePage = 1;
-  rebuild(false);
+  if (!mantieni) { S.ui.columnFilters = {}; S.ui.tableQuery = ""; if ($("#tbl-q")) $("#tbl-q").value = ""; S.ui.tablePage = 1; }
+  rebuild(mantieni);
   if (S.prefs.saveData && !restored) persistDataset();
   $("#empty-msg").innerHTML = "";
   $("#sr-live").textContent = `Importati ${S.data.records.length} record da ${name}`;
@@ -1894,21 +1928,22 @@ function rebuild(keepFilters) {
   S.diagRendered = S.colsRendered = null;
   buildLabelIndex(); buildColorMaps();
   S.filters = deserializeFilters(prevFilters); S.quick = null;
-  $("#empty-state").classList.add("hidden"); $("#dashboard").classList.remove("hidden"); $("#section-nav").classList.remove("hidden");
+  $("#cloud-loading").classList.add("hidden"); $("#empty-state").classList.add("hidden"); $("#dashboard").classList.remove("hidden"); $("#section-nav").classList.remove("hidden");
   destroyAllCharts();
   buildFilterUI(); renderImportStrip(); renderFooter();
   refresh();
 }
 function renderImportStrip() {
   const d = S.data, partial = d.records.filter(r => r.quality === "partial").length;
-  $("#hdr-sub").textContent = `${S.fileName} · ${d.records.length} record`;
+  const ora = S.importedAt.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#hdr-sub").textContent = S.fileName === CLOUD_NAME ? `Aggiornato ${ora} · ${fmtInt(d.records.length)} libri` : `${S.fileName} · ${d.records.length} record`;
   $("#import-strip").innerHTML = `<span class="file">${IC.file}<span title="${esc(S.fileName)}">${esc(S.fileName)}</span></span>
-    <span class="stat-pill">Importato <b>${S.importedAt.toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</b>${S.restored ? " (dalla memoria del browser)" : ""}</span>
+    <span class="stat-pill">${S.fileName === CLOUD_NAME ? "Aggiornato" : "Importato"} <b>${S.importedAt.toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</b>${S.restored ? " (dalla memoria del browser)" : ""}</span>
     <span class="stat-pill">Righe <b>${fmtInt(S.parsed.rows.length)}</b></span>
     <span class="stat-pill">Valide <b>${fmtInt(d.records.length - partial)}</b></span>
     <span class="stat-pill">Parziali <b>${fmtInt(partial)}</b></span>
     <span class="stat-pill">Escluse <b>${fmtInt(d.excluded.length)}</b></span>
-    <span class="actions"><button class="btn sm" type="button" data-act="import">Sostituisci CSV</button><button class="btn sm" type="button" data-act="mapping">Mappatura colonne</button><a class="btn sm" href="#sec-quality">Diagnostica</a><button class="btn sm danger" type="button" data-act="remove">Rimuovi dati</button></span>`;
+    <span class="actions">${window.Sync ? Sync.pulsante() : ""}<button class="btn sm" type="button" data-act="import">Sostituisci CSV</button><button class="btn sm" type="button" data-act="mapping">Mappatura colonne</button><a class="btn sm" href="#sec-quality">Diagnostica</a><button class="btn sm danger" type="button" data-act="remove">Rimuovi dati</button></span>`;
   const notes = [];
   const missingEss = FIELD_KEYS.filter(f => FIELDS[f].tier === "essential" && !hasField(f));
   const missingRec = FIELD_KEYS.filter(f => FIELDS[f].tier === "recommended" && !hasField(f));
@@ -1928,7 +1963,7 @@ function removeData() {
   destroyAllCharts();
   Object.assign(S, { parsed: null, data: null, filtered: [], fileName: null, rawText: null, mappingInfo: null });
   S.filters = emptyFilters();
-  localStorage.removeItem(LS_KEYS.data);
+  [LS_KEYS.data, LS_KEYS.covers].forEach(k => localStorage.removeItem(k));
   $("#dashboard").classList.add("hidden"); $("#section-nav").classList.add("hidden"); $("#empty-state").classList.remove("hidden");
   $("#hdr-sub").textContent = "Nessun archivio caricato"; renderFooter(); toast("Dati rimossi dalla dashboard");
 }
@@ -2044,7 +2079,7 @@ function syncFavorites(){
  }
  const empty=!grid.children.length;$("#sec-favorites").classList.toggle("hidden",empty);$("#nav-favorites").classList.toggle("hidden",empty);
 }
-const originalRefresh=refresh;refresh=function(){originalRefresh();if(S.data)syncFavorites();};
+const originalRefresh=refresh;refresh=function(){originalRefresh();if(S.data){syncFavorites();Copertine.mostra();}};
 const originalRenderTable=renderTable;renderTable=function(){originalRenderTable();if(S.data&&favorites.has("archive"))syncFavorites();};
 ["input","change","click"].forEach(type=>document.addEventListener(type,e=>{
  const root=e.target.closest("[data-favorite-copy]");if(!root)return;const control=e.target.closest("[data-original-id]");if(!control||!control.matches("input,select,button"))return;const original=document.getElementById(control.dataset.originalId);if(!original)return;e.stopImmediatePropagation();
@@ -2060,9 +2095,9 @@ upsertChart=function(id,cfg){
  if(chartUsesHours(id)){const axis=cfg.options.indexAxis==="y"?"x":"y";cfg.options.scales[axis]||={};cfg.options.scales[axis].ticks||={};cfg.options.scales[axis].ticks.callback=v=>fmtDur(v*60);}
  cfg.options.layout||={};cfg.options.layout.padding={top:22,right:58,bottom:4,left:4};
  if(cfg.type==="bar"&&cfg.options.indexAxis!=="y"){const y=cfg.options.scales?.y;if(y&&y.max==null)y.grace="14%";}
- if(cfg.type==="doughnut"){cfg.options.plugins.legend.labels.generateLabels=chart=>chart.data.labels.map((label,i)=>({text:label+": "+fmtInt(chart.data.datasets[0].data[i]),fillStyle:chart.data.datasets[0].backgroundColor[i],strokeStyle:chart.data.datasets[0].backgroundColor[i],hidden:!chart.getDataVisibility(i),index:i}));}
+ if(cfg.type==="doughnut"){cfg.options.plugins.legend.labels.generateLabels=chart=>chart.data.labels.map((label,i)=>({text:label+": "+fmtInt(chart.data.datasets[0].data[i]),fontColor:cssVar("--text"),fillStyle:chart.data.datasets[0].backgroundColor[i],strokeStyle:chart.data.datasets[0].backgroundColor[i],hidden:!chart.getDataVisibility(i),index:i}));}
  const card=document.getElementById("card-"+id);let values=card?.querySelector(".chart-values");
- const stacked=cfg.type==="bar"&&Object.values(cfg.options.scales||{}).some(axis=>axis.stacked);
+ const stacked=cfg.type==="bar"&&cfg.data.datasets.length>1&&Object.values(cfg.options.scales||{}).some(axis=>axis.stacked);
  if(stacked&&card){if(!values){values=document.createElement("div");values.className="chart-values scroll-x";card.querySelector(".chart-box").after(values);}
  const fmt=v=>chartUsesHours(id)?fmtDur(Number(v)*60):fmt1(Number(v));
  values.innerHTML=`<table class="mini"><caption class="sr-only">Valori del grafico ${esc(CARD[id].title)}</caption><thead><tr><th>Voce</th>${cfg.data.datasets.map(ds=>`<th>${esc(ds.label)}</th>`).join("")}</tr></thead><tbody>${cfg.data.labels.map((label,i)=>`<tr><th scope="row">${esc(label)}</th>${cfg.data.datasets.map(ds=>`<td>${fmt(ds.data[i]??0)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -2089,6 +2124,7 @@ document.addEventListener("DOMContentLoaded", init);
 </script>
 <script src="../../assets/js/toolbox-config.js"></script>
 <script src="../../assets/js/toolbox-auth.js"></script>
+<script src="copertine.js"></script>
 <script src="cloud.js"></script>
 </body>
 </html>
