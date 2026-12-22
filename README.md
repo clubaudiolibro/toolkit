@@ -8,7 +8,7 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 
 | Categoria | Strumento | Cartella | Guida | Database |
 |---|---|---|---|---|
-| Audiolibri | **Diario degli Audiolibri** — statistiche, grafici e filtri sull'archivio | `apps/audiolibri/` | «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql` |
+| Audiolibri | **Diario degli Audiolibri** — statistiche, grafici e filtri sull'archivio | `apps/audiolibri/` | [audiolibri.md](docs/strumenti/audiolibri.md) | `audiolibri.sql`, `audiolibri-sync.sql` |
 | Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `libreria.sql`, `libreria-preferiti.sql` |
 | Audiolibri | **Audiobook card** — carte collezionabili 63×88 mm con cornice, in due sezioni: **Postcard** (cartoline degli ascolti) e **Citazioni** (dalle evidenziazioni del Kobo o da CSV/Excel). Parti comuni (cornice, palette, fogli A4) in `assets/js/audiobook-card.js` e `assets/css/audiobook-card.css` | `apps/audiobook-card/` (ingresso), `apps/postcard-audiolibri/`, `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md); Postcard: «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql`, `citazioni.sql` |
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
@@ -44,6 +44,7 @@ supabase/                          script del database, uno per strumento (si es
 
 Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. La Libreria (`apps/libreria/dati.js`), il Diario degli Audiolibri (`apps/audiolibri/cloud.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura; Diario e Postcard usano la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
 Preparazione del database: `supabase/audiolibri.sql` (una volta sola, nel SQL Editor di Supabase).
+L'orario di GitHub è solo indicativo (spesso parte ore dopo): `supabase/audiolibri-sync.sql` aggiunge l'avvio puntuale alle 03:00 e il pulsante «Sincronizza ora» del Diario. Guida: `docs/strumenti/audiolibri.md`.
 
 ## Pubblicazione su GitHub Pages
 
