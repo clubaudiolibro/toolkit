@@ -4,7 +4,7 @@
  * File JSON: { app: 'nextmeal', format: 1, created_at, app_version, schema_version, counts, data }
  * con data = { foods, templates, meals, settings } (id originali, senza user_id).
  * Il ripristino passa per la funzione del database nm_restore(payload): un'unica operazione,
- * se si interrompe non cambia niente. Il peso corporeo sta in GymLog e non è incluso.
+ * se si interrompe non cambia niente. Il peso corporeo non è incluso.
  * TABLES è lo specchio di quello in assets/js/backup/adapters/nextmeal.js: se si aggiunge una tabella,
  * va aggiunta anche lì.
  */

@@ -562,17 +562,25 @@ const FONTS = [
 ];
 function fontInfo(name) { return FONTS.find(f => f.n === name) || FONTS[0]; }
 function fam(name) { const f = fontInfo(name); return '"' + f.n + '", ' + f.fb; }
-// un <link> per famiglia: se una famiglia non si carica, le altre funzionano comunque
-const fontsReady = Promise.all(FONTS.map(f => new Promise(resolve => {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=' + f.n.replace(/ /g, '+') + (f.w ? ':' + f.w : '') + '&display=swap';
-  link.onload = link.onerror = () => resolve();
-  document.head.appendChild(link);
-  setTimeout(resolve, 8000);
-})));
+// Un <link> per famiglia, caricato solo quando serve: all'avvio il font scelto, gli altri quando si apre l'elenco dei font.
+const fontLoads = new Map();
+function loadFamily(name) {
+  if (fontLoads.has(name)) return fontLoads.get(name);
+  const f = fontInfo(name);
+  const p = new Promise(resolve => {
+    let late = false;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + f.n.replace(/ /g, '+') + (f.w ? ':' + f.w : '') + '&display=swap';
+    link.onload = () => { resolve(); if (late) schedulePreview(); };                    // arrivato in ritardo: ridisegna
+    link.onerror = () => { fontLoads.delete(name); link.remove(); resolve(); };         // si riprova al prossimo disegno
+    document.head.appendChild(link);
+    setTimeout(() => { late = true; resolve(); }, 8000);
+  });
+  fontLoads.set(name, p); return p;
+}
 async function ensureFonts(list) {
-  await fontsReady;
+  await Promise.all(FONTS.filter(f => list.some(x => x.includes('"' + f.n + '"'))).map(f => loadFamily(f.n)));
   try { await Promise.all(list.map(f => document.fonts.load(f, 'Aa“«'))); } catch (e) {}
 }
 
@@ -706,7 +714,9 @@ function sizeOf(s) {
 
 /* ================= copertine ================= */
 let coversReady; const coversLoaded = new Promise(r => { coversReady = r; });   // copertine del browser pronte (le aspetta cloud.js)
-const covers = new Map();       // chiave libro -> canvas (immagine ridimensionata)
+const covers = new Map();       // chiave libro -> canvas pronto (solo le ultime COVER_CACHE usate, per non riempire la memoria)
+const coverBlobs = new Map();   // chiave libro -> immagine compressa (tutte le copertine)
+const COVER_CACHE = 24;
 const coverURLs = new Map();    // chiave libro -> objectURL per miniature UI
 const bookKey = t => slugFull(t) || '_';
 const IDB = {
@@ -740,16 +750,38 @@ function loadImage(blob) {
     img.onerror = rej; img.src = url;
   });
 }
-async function setCover(key, blob, persist, fromNotion) {
-  if (persist && !fromNotion) manualCover(key);
+async function decodeCover(blob) {
   const img = await loadImage(blob);
   const max = 1600, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
-  covers.set(key, c);
+  return c;
+}
+function keepCover(key, c) {
+  covers.delete(key); covers.set(key, c);
+  while (covers.size > COVER_CACHE) covers.delete(covers.keys().next().value);
+}
+/* copertina pronta per il disegno: la prepara solo quando serve */
+async function coverFor(key) {
+  if (covers.has(key)) { const c = covers.get(key); keepCover(key, c); return c; }
+  const b = coverBlobs.get(key); if (!b) return null;
+  try {
+    const c = await decodeCover(b);
+    if (coverBlobs.get(key) === b) keepCover(key, c);      // cambiata nel frattempo: non si tiene
+    return c;
+  } catch (e) { return null; }
+}
+/* raw = true: l'immagine è già leggera (da Notion o già salvata) e si tiene così com'è */
+async function setCover(key, blob, persist, raw) {
+  let small = blob;
+  if (raw) covers.delete(key);
+  else {
+    if (persist) manualCover(key);
+    const c = await decodeCover(blob); keepCover(key, c); small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  }
+  coverBlobs.set(key, small);
   if (coverURLs.has(key)) URL.revokeObjectURL(coverURLs.get(key));
-  const small = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
   coverURLs.set(key, URL.createObjectURL(small));
   if (persist) IDB.put(key, small);
 }
@@ -761,7 +793,7 @@ function saveAuto() { try { localStorage.setItem(AUTO_KEY, JSON.stringify(autoCo
 function manualCover(key) { if (key in autoCovers) { delete autoCovers[key]; saveAuto(); } }
 function removeCover(key) {
   manualCover(key);
-  covers.delete(key);
+  covers.delete(key); coverBlobs.delete(key);
   if (coverURLs.has(key)) { URL.revokeObjectURL(coverURLs.get(key)); coverURLs.delete(key); }
   IDB.del(key);
 }
@@ -870,7 +902,7 @@ async function renderCard(canvas, item, s, scale = 1, o = {}) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const key = bookKey(item.t);
-  const cover = s.coverOn ? covers.get(key) : null;
+  const cover = s.coverOn ? await coverFor(key) : null;
   const col = (cover && s.autoPal) ? bookPalette(item.t, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
 
   /* --- sfondo --- */
@@ -1084,7 +1116,7 @@ function cardNumber(item) {
 async function renderFramed(canvas, item, s, scale, o) {
   const inner = document.createElement('canvas');
   const r = await renderQuoteCard(inner, item, Object.assign({}, s, { bleed: false }), scale);
-  const img = s.coverOn ? covers.get(bookKey(item.t)) : null;
+  const img = s.coverOn ? await coverFor(bookKey(item.t)) : null;
   ABCard.frame(inner, { kind: 'citazione', color: ABCard.colorFor(item.t, img), bleed: !!o.bleed, round: !!o.round, scale, canvas });
   return { overflow: r.overflow, W: canvas.width, H: canvas.height };
 }
@@ -1096,7 +1128,7 @@ async function renderQuoteCard(canvas, item, s, scale = 1) {
   await ensureFonts([qStyle + '400 40px ' + qf, '400 40px ' + qf, '700 30px ' + mf, tStyle + '400 30px ' + mf]);
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
-  const key = bookKey(item.t), cover = s.coverOn ? covers.get(key) : null;
+  const key = bookKey(item.t), cover = s.coverOn ? await coverFor(key) : null;
   const col = (cover && s.autoPal) ? bookPalette(item.t, cover, s.palTone) : { bg: s.bg, bg2: s.bg2, fg: s.fg, accent: s.accent };
   const [ph, ps, pl] = rgbToHsl(...hexToRgb(col.bg2));
   const pill = col.pill || hslToHex(ph, Math.min(0.55, ps + 0.05), pl > 0.5 ? pl - 0.12 : pl + 0.08);   // riempimento del numero
@@ -1539,27 +1571,35 @@ function makeZip(files) {
 }
 $('dlOne').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
-  if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
-  const c = document.createElement('canvas'); await renderCard(c, items[current], S, 1, { bleed: S.bleed });
-  saveBlob(await exportBlob(c), fileName(current));
-  markDownloaded([current]);
+  const i = current, btn = $('dlOne'); btn.disabled = true;
+  try {
+    if (window.CitCloud) await CitCloud.assignNumbers([items[i]]);
+    const c = document.createElement('canvas'); await renderCard(c, items[i], S, 1, { bleed: S.bleed });
+    saveBlob(await exportBlob(c), fileName(i));
+    markDownloaded([i]);
+  } catch (e) { printStatus('Carta non creata: ' + e.message + '.', true); }
+  finally { btn.disabled = false; }
 });
 $('copy').addEventListener('click', async () => {
   if (!isVisible(items[current])) return;
+  const i = current;
+  if (window.CitCloud && navigator.clipboard && window.ClipboardItem) {
+    try { await CitCloud.assignNumbers([items[i]]); } catch (e) { printStatus('Carta non copiata: ' + e.message + '.', true); return; }
+  }
   try {
-    const c = document.createElement('canvas'); await renderCard(c, items[current], S, 1, { round: true });
+    const c = document.createElement('canvas'); await renderCard(c, items[i], S, 1, { round: true });
     const blob = await toBlob(c, 'image/png');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    if (window.CitCloud) CitCloud.assignNumbers([items[current]]);
     $('status').textContent = 'Immagine copiata negli appunti.'; $('status').className = 'hint';
-    markDownloaded([current]);
+    markDownloaded([i]);
   } catch (e) { $('status').textContent = 'Il browser non consente di copiare immagini: usa “Scarica”.'; $('status').className = 'hint warn'; }
 });
 $('dlZip').addEventListener('click', async () => {
   const sel = Array.from(checked).filter(i => i < items.length && isVisible(items[i])).sort((a, b) => a - b);
   if (!sel.length) { $('status').textContent = 'Seleziona almeno una citazione.'; return; }
-  if (window.CitCloud) CitCloud.assignNumbers(sel.map(i => items[i]));
   const btn = $('dlZip'); btn.disabled = true; const files = []; const c = document.createElement('canvas'); let over = 0;
+  try {
+  if (window.CitCloud) { btn.textContent = 'Assegno i numeri…'; await CitCloud.assignNumbers(sel.map(i => items[i])); }
   for (let k = 0; k < sel.length; k++) {
     btn.textContent = 'Creo immagine ' + (k + 1) + ' di ' + sel.length + '…';
     const r = await renderCard(c, items[sel[k]], S, 1, { bleed: S.bleed }); if (r.overflow) over++;
@@ -1568,10 +1608,11 @@ $('dlZip').addEventListener('click', async () => {
   }
   const [W, H] = sizeOf(S);
   saveBlob(makeZip(files), isCard(S) ? 'citazioni-carte-63x88.zip' : 'citazioni-' + W + 'x' + H + '.zip');
-  btn.disabled = false; updateZipLabel();
   $('status').textContent = 'ZIP scaricato: ' + sel.length + ' immagini' + (over ? ' (' + over + ' con testo al limite: controllale)' : '') + '.';
   $('status').className = over ? 'hint warn' : 'hint';
   markDownloaded(sel);
+  } catch (e) { printStatus('ZIP non creato: ' + e.message + '.', true); }
+  finally { btn.disabled = false; updateZipLabel(); }
 });
 
 /* ================= CSV ================= */
@@ -1684,7 +1725,7 @@ function loadRows(rows, fileName) {
   if (!out.length) { $('csvMsg').textContent = 'Non ho trovato la colonna Citazione.'; return; }
   setItems(out, true); if (window.CitCloud) CitCloud.csvLoaded();
   const books = new Set(items.map(i => bookKey(i.t)));
-  const withCover = Array.from(books).filter(k => covers.has(k)).length;
+  const withCover = Array.from(books).filter(k => coverBlobs.has(k)).length;
   const nDone = out.filter(x => x.c).length;
   $('csvMsg').textContent = 'Caricate ' + out.length + ' citazioni (' + books.size + ' libri, ' + withCover + ' con copertina) da ' + fileName + ': ' + (out.length - nDone) + ' da creare, ' + nDone + ' già create' + (nDone && !showCreated ? ' (nascoste)' : '') + '.';
   renderList(); syncEditor(); drawPreview();
@@ -1711,10 +1752,11 @@ function updateCoverUI() {
   refreshFramePal();
 }
 /* colori della cornice per il libro corrente (comuni con la sezione Postcard) */
-function refreshFramePal() {
+async function refreshFramePal() {
   const it = items[current], box = $('framePal');
   if (!it) { box.textContent = 'Nessun libro selezionato.'; return; }
-  const img = S.coverOn ? covers.get(bookKey(it.t)) : null;
+  const img = S.coverOn ? await coverFor(bookKey(it.t)) : null;
+  if (items[current] !== it) return;
   ABCard.picker(box, () => ({ title: it.t, img }), () => schedulePreview());
 }
 $('coverFile').addEventListener('change', async e => {
@@ -1758,6 +1800,7 @@ stage.addEventListener('drop', async e => {
 
 /* ================= comandi ================= */
 function fillFontSelect(sel) {
+  ['pointerenter', 'pointerdown', 'focus'].forEach(ev => sel.addEventListener(ev, () => FONTS.forEach(f => loadFamily(f.n)), { once: true }));
   const groups = {};
   FONTS.forEach(f => { (groups[f.g] = groups[f.g] || []).push(f); });
   Object.keys(groups).forEach(g => {
@@ -1909,15 +1952,16 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
 
 /* ================= avvio ================= */
 (async () => {
+  loadFamily(S.qFont); loadFamily(S.mFont);
   syncInputs(); fillTpls(); renderList(); syncEditor(); drawPreview();
   await IDB.open();
   const all = await IDB.all();
-  for (const [k, blob] of all) { try { await setCover(k, blob, false); } catch (e) {} }
+  for (const [k, blob] of all) { try { await setCover(k, blob, false, true); } catch (e) {} }
   coversReady();
   if (all.length) { $('coverMsg').textContent = all.length + ' copertine recuperate dalla sessione precedente.'; renderList(); drawPreview(); }
-  fontsReady.then(() => schedulePreview());
 })();
 </script>
+<script src="../../assets/js/toolbox-config.js"></script>
 <script src="../../assets/js/toolbox-auth.js"></script>
 <script src="cloud.js"></script>
 </body>

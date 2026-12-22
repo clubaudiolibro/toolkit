@@ -1,6 +1,6 @@
 /**
  * Elenco degli adattatori del backup globale, nell'ordine in cui compaiono nella home.
- * Per includere un NUOVO strumento: crea un adattatore (vedi gymlog.js come modello) con lo stesso `id`
+ * Per includere un NUOVO strumento: crea un adattatore (vedi nextmeal.js come modello) con lo stesso `id`
  * dello strumento in assets/js/apps.js e aggiungilo qui.
  *
  * Ogni adattatore ha:
@@ -17,9 +17,8 @@ import { audiolibri, postcard } from './local-apps.js';
 import citazioni from './citazioni.js';
 import libreria from './libreria.js';
 import tabshelf from './tabshelf.js';
-import gymlog from './gymlog.js';
 import guitarTrainer from './guitar-trainer.js';
 import nextmeal from './nextmeal.js';
 import totalGuitar from './total-guitar.js';
 
-export const ADAPTERS = [audiolibri, libreria, citazioni, postcard, tabshelf, guitarTrainer, totalGuitar, gymlog, nextmeal];
+export const ADAPTERS = [audiolibri, libreria, citazioni, postcard, tabshelf, guitarTrainer, totalGuitar, nextmeal];

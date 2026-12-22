@@ -12,15 +12,16 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 | Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `libreria.sql`, `libreria-preferiti.sql` |
 | Audiolibri | **Audiobook card** — carte collezionabili 63×88 mm con cornice, in due sezioni: **Postcard** (cartoline degli ascolti) e **Citazioni** (dalle evidenziazioni del Kobo o da CSV/Excel). Parti comuni (cornice, palette, fogli A4) in `assets/js/audiobook-card.js` e `assets/css/audiobook-card.css` | `apps/audiobook-card/` (ingresso), `apps/postcard-audiolibri/`, `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md); Postcard: «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql`, `citazioni.sql` |
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
-| Benessere | **GymLog** — allenamenti e peso | `apps/gymlog/` | [gymlog](docs/strumenti/gymlog.md) | `gymlog.sql` |
 | Benessere | **NextMeal** — cosa mangiare al prossimo pasto | `apps/nextmeal/` | [nextmeal](docs/strumenti/nextmeal.md) | `nextmeal.sql` |
 
 ## Struttura della repo
 
 ```
 index.html, manifest.webmanifest   la home
+service-worker.js                  copia della home per aprirla anche senza rete (elenco CORE da aggiornare se si aggiungono file)
 apps/<strumento>/                  uno strumento per cartella, autonomo
 apps/tabshelf/, apps/guitar-trainer/   solo reindirizzamento a Total Guitar (vecchie icone sui dispositivi)
+apps/gymlog/                       solo avviso: strumento ritirato (vecchie icone sui dispositivi)
 apps/filmshelf/                    solo avviso: FilmShelf è ora un'app Android (vecchie icone sui dispositivi)
 assets/                            file comuni: stile, tema, login, elenco delle app, backup globale
 docs/IDENTITA-VISIVA.md            regole grafiche comuni
@@ -82,6 +83,6 @@ In breve:
 
 1. Crea `apps/<id>/index.html`.
 2. Aggiungi una voce in `assets/js/apps.js` (id, title, description, url, icon, tags, version `"1.0"`) e una riga in `CHANGELOG`.
-3. Per richiedere l'accesso dalla home, nell'`<head>` aggiungi `<script src="../../assets/js/toolbox-guard.js"></script>`. Se lo strumento ha dati online: crea la tabella in `supabase/<nome>.sql` con RLS attiva, nessun permesso ad `anon` e una policy per `authenticated`; nel frontend usa `await Toolbox.getClient()` (`assets/js/toolbox-auth.js`).
+3. Per richiedere l'accesso dalla home, nell'`<head>` aggiungi `<script src="../../assets/js/toolbox-guard.js"></script>`. Se lo strumento ha dati online: carica `toolbox-config.js` prima di `toolbox-auth.js` (senza, sui dispositivi nuovi non si collega); crea la tabella in `supabase/<nome>.sql` con RLS attiva, nessun permesso ad `anon` e una policy per `authenticated`; nel frontend usa `await Toolbox.getClient()` (`assets/js/toolbox-auth.js`).
 4. Stile comune: segui la checklist di [`docs/IDENTITA-VISIVA.md`](docs/IDENTITA-VISIVA.md) (categoria su `<html data-cat>`, file comuni nell'`<head>`, `.home-link` e pulsante tema nell'header, solo variabili `--tk-*` e componenti `.tk-*`, prova in chiaro e in scuro). Includi anche manifest e icone.
 5. Aggiungi lo strumento alla tabella in cima a questo file e scrivi la sua guida in `docs/strumenti/<id>.md`.

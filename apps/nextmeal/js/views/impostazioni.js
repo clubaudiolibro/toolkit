@@ -1,5 +1,5 @@
 /**
- * impostazioni.js — profilo, peso (condiviso con GymLog), obiettivo con i valori giornalieri,
+ * impostazioni.js — profilo, peso, obiettivo con i valori giornalieri,
  * collegamenti a frequenze settimanali e backup, informazioni sull'app.
  */
 import { el, icon, toast, fmtNum, fmtDate, parseNum } from '../ui.js';
@@ -50,13 +50,11 @@ function weightCard(ctx) {
     btn.disabled = true;
     try { await saveWeight(Math.round(v * 10) / 10); toast('Peso salvato.', 'ok'); ctx.rerender(); } catch (e) { btn.disabled = false; }
   } } }, 'Salva');
-  const where = state.gymlog ? 'Il peso è lo stesso di GymLog: quello che salvi qui compare anche lì (con la data di oggi).' : 'GymLog non è attivo su questo database: il peso resta salvato solo in NextMeal.';
   return el('section', { class: 'card pad' },
     el('h2', { class: 'card-title', text: 'Peso' }),
     el('p', { class: 'big-line', text: w ? fmtNum(w.kg) + ' kg' : 'Non ancora inserito' }),
-    w && w.day ? el('p', { class: 'hint flush', text: 'Ultimo inserito il ' + fmtDate(w.day) + (w.source === 'gymlog' ? ' (da GymLog).' : '.') }) : null,
-    el('div', { class: 'inline top-gap' }, input, btn),
-    el('p', { class: 'hint flush', text: where }));
+    w && w.day ? el('p', { class: 'hint flush', text: 'Ultimo inserito il ' + fmtDate(w.day) + '.' }) : null,
+    el('div', { class: 'inline top-gap' }, input, btn));
 }
 
 /* ---- Profilo ---- */

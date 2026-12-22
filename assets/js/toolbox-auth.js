@@ -91,6 +91,17 @@
     return data.session ? data.session.user : null;
   }
 
+  /** Stato dell'accesso: "ok" | "rete" (non si riesce a verificare: la sessione salvata resta valida) | "scaduta" | "config".
+      Se il rinnovo fallisce per la connessione, Supabase dà un errore ma NON cancella la sessione salvata;
+      la cancella solo quando non è davvero più valida. */
+  async function checkSession() {
+    const c = await getClient();
+    if (!c) return "config";
+    const { data, error } = await c.auth.getSession();
+    if (data && data.session) return "ok";
+    return !navigator.onLine || (error && hasLocalSession()) ? "rete" : "scaduta";
+  }
+
   async function signIn(email, password) {
     const c = await getClient();
     if (!c) throw new Error("Collegamento a Supabase non configurato.");
@@ -113,5 +124,5 @@
     return me ? me.src.replace(/assets\/js\/toolbox-auth\.js.*$/, "index.html") : "index.html";
   }
 
-  window.Toolbox = { validateConfig, loadConfig, saveConfig, hasLocalSession, getClient, getUser, signIn, signOut, homeUrl };
+  window.Toolbox = { validateConfig, loadConfig, saveConfig, hasLocalSession, getClient, getUser, checkSession, signIn, signOut, homeUrl };
 })();

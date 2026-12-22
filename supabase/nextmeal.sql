@@ -14,8 +14,8 @@
 --   * sicurezza a livello di riga (RLS): ognuno vede solo le proprie righe
 --   * nessun accesso al ruolo "anon" (chi non ha fatto login)
 --
--- Il peso corporeo NON è qui: NextMeal usa quello di GymLog (tabella gym_measurements).
--- Se GymLog non è stato preparato, l'app salva il peso in nm_settings.weight_kg.
+-- Il peso corporeo NON è qui: NextMeal usa la tabella gym_measurements (creata da GymLog, ora ritirato).
+-- Se quella tabella non c'è, l'app salva il peso in nm_settings.weight_kg.
 --
 -- I pasti fuori casa predefiniti (Pizza, Ristorante, Mensa, Pasto libero) li inserisce
 -- l'app al primo avvio, perché qui nel SQL Editor non c'è un utente collegato.
@@ -81,7 +81,7 @@ create table if not exists public.nm_settings (
   height_cm       numeric(4,1),
   activity        numeric(4,3) not null default 1.375,
   goal            text not null default 'mantenimento',
-  weight_kg       numeric(4,1),               -- solo se GymLog non c'è
+  weight_kg       numeric(4,1),               -- solo se gym_measurements non c'è
   freq            jsonb,                      -- { categoria: [min, max] }; null = valori predefiniti
   fruit           jsonb,                      -- [min, max] frutti al giorno; null = predefinito
   last_backup_at  timestamptz,

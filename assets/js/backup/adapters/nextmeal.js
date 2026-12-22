@@ -4,7 +4,7 @@
  * Nel file «nextmeal/nextmeal.json» dello zip c'è lo STESSO formato del backup JSON di NextMeal
  * (app 'nextmeal', format 1): si può quindi usare anche con «Impostazioni → Backup → Ripristina» dell'app.
  * Il ripristino passa dalla funzione del database nm_restore(payload): un'unica operazione,
- * se si interrompe non cambia niente. Il peso corporeo sta in GymLog e va nel suo backup.
+ * se si interrompe non cambia niente. Il peso corporeo non è incluso: si riscrive in Impostazioni.
  *
  * Non importa codice di NextMeal (solo le costanti di config.js). TABLES è lo specchio di quello in
  * apps/nextmeal/js/backup.js: se lì si aggiunge una tabella, va aggiunta anche qui.

@@ -4,7 +4,7 @@
  * SCHEMA_VERSION deve corrispondere a nm_schema_version() in supabase/nextmeal.sql.
  * Nessun modulo qui dentro usa il DOM: lo importano anche i test (node) e il backup globale.
  */
-export const APP_VERSION = '1.0';
+export const APP_VERSION = '1.1';
 export const SCHEMA_VERSION = 1;
 
 /**
