@@ -28,7 +28,7 @@ create table if not exists public.citazioni (
   testo            text not null default '',
   creata           boolean not null default false,
   creata_il        timestamptz,
-  origine          text not null default 'manuale',      -- kobo | csv | manuale
+  origine          text not null default 'manuale',      -- kobo | csv | manuale | epub (Lettore ePub) | scartata
   ordine           double precision not null default 0,  -- posizione nel libro (per l'ordinamento)
   evidenziata_il   timestamptz,                          -- data dell'evidenziazione sul Kobo
   aggiunta_il      timestamptz not null default now(),
