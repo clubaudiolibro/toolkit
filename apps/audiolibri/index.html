@@ -200,24 +200,9 @@ select.mini,input.mini{border:1px solid var(--border);background:var(--surface);
 .filters.collapsed{background:transparent;border:0;box-shadow:none;padding:0;margin-top:12px}
 .filters.collapsed .active-filters:empty{display:none}
 
-/* ---------- KPI ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--gap)}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
-.kpi .k-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:6px}
-.kpi .k-value{font-family:var(--font-serif);font-size:2.05rem;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
-.kpi .k-value.sm{font-size:1.25rem;line-height:1.25}
-.kpi .k-sub{font-size:.8rem;color:var(--muted)}
-.kpi .k-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
-.kpi canvas.spark{width:96px;height:34px}
+/* ---------- Variazioni ed elenchi ---------- */
 .delta{display:inline-flex;align-items:center;gap:3px;font-size:.78rem;font-weight:650;padding:.1em .45em;border-radius:6px;background:var(--surface-2);color:var(--text)}
 .delta.na{color:var(--faint);font-weight:500}
-.kpi.featured{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.kpi.featured .k-label,.kpi.featured .k-sub{color:color-mix(in srgb,var(--accent-ink) 82%,transparent)}
-.kpi.featured .delta{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);color:var(--accent-ink)}
-.kpi-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
-.kpi-list li{display:flex;justify-content:space-between;gap:10px;min-width:0}
-.kpi-list li span:first-child{color:var(--muted);flex:none}
-.kpi-list li b{font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
 
 /* YoY & tabelle piccole */
@@ -234,20 +219,13 @@ table.mini th{font-weight:650;color:var(--muted);font-size:.74rem;text-transform
 .heat td.zero{color:var(--faint)}
 .heat td:hover{outline:2px solid var(--accent)}
 
-/* Period card */
-.period-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+/* Riquadri con un valore */
 .period-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
 .pr{background:var(--surface-2);border-radius:12px;padding:12px 14px}
 .pr .v{font-family:var(--font-serif);font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
 .pr .l{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:650}
 .pr .c{font-size:.78rem;color:var(--muted);margin-top:2px}
 
-/* Bars in list */
-.barlist{display:flex;flex-direction:column;gap:7px}
-.barlist .row{display:grid;grid-template-columns:minmax(0,1.4fr) 2fr auto;gap:10px;align-items:center;font-size:.85rem}
-.barlist .track{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-.barlist .fill{display:block;height:100%;border-radius:99px;background:var(--accent)}
-.barlist .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- Tabella dati ---------- */
 .table-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -330,7 +308,6 @@ footer.app-footer{max-width:1440px;margin:0 auto;padding:24px;border-top:1px sol
   .section-nav{padding:0 14px 8px}
   .hero-copy h2{font-size:1.8rem}
   .feature-list{grid-template-columns:1fr}
-  .kpi .k-value{font-size:1.7rem}
   .chart-box{height:260px}
   .btn .lbl-txt{display:none}
 }
@@ -339,19 +316,18 @@ footer.app-footer{max-width:1440px;margin:0 auto;padding:24px;border-top:1px sol
 @media print{
   .app-header,.filters .filters-grid,.filters-top .quick,.card-tools,.table-tools,.pager,.import-strip .actions,#empty-state,.section-nav,.no-print{display:none!important}
   body{background:#fff;color:#000}
-  .card,.kpi{box-shadow:none;break-inside:avoid}
+  .card{box-shadow:none;break-inside:avoid}
   .section{break-before:auto}
   main{padding:0}
 }
 
 
 .favorite-btn[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.favorite-btn svg{width:17px;height:17px}.kpi{position:relative}.kpi>.favorite-btn{position:absolute;right:8px;top:8px}.kpi .k-label{padding-right:23px}
+.favorite-btn svg{width:17px;height:17px}
 .column-filters th{padding:5px!important;position:static!important}.column-filters input{width:100%;min-width:80px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:6px;font-size:.78rem;text-transform:none;letter-spacing:normal}
-#grid-favorites>.kpi{grid-column:span 3}#grid-favorites>.favorite-archive{grid-column:span 12}
+#grid-favorites>.favorite-archive{grid-column:span 12}
 .chart-values{margin-top:12px;max-height:210px}.chart-values table{font-size:.75rem}.chart-values th{font-size:.7rem}
-@media(max-width:1100px){#grid-favorites>.kpi{grid-column:span 6}}
-@media(max-width:680px){#grid-favorites>.kpi{grid-column:span 12}.card-head{flex-wrap:wrap}.card-tools{max-width:100%}.seg{flex-wrap:wrap}.kpi-list li b{white-space:normal}}
+@media(max-width:680px){.card-head{flex-wrap:wrap}.card-tools{max-width:100%}.seg{flex-wrap:wrap}}
 
 /* =========================================================
    Stile comune della Toolbox («Ciottolo»): superfici morbide senza bordi, angoli ampi,
@@ -394,15 +370,11 @@ h3{font-weight:800}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(28,36,48,.18)}
 select.mini,input.mini{border:1.5px solid var(--tk-line-strong);border-radius:12px;min-height:38px}
 
-/* Card, KPI e pannelli: superfici bianche senza bordo */
+/* Card e pannelli: superfici bianche senza bordo */
 .card{border:0;box-shadow:none;border-radius:var(--radius)}
 .card.filtering{box-shadow:inset 0 0 0 2px var(--accent)}
 .card-head .desc{font-size:.88rem}
 .card-foot{font-family:var(--font-sans);font-size:.82rem;color:var(--muted)}
-.kpi{border:0;box-shadow:none;border-radius:var(--radius);padding:20px 22px}
-.kpi .k-label{font:700 .9rem/1.3 var(--font-sans);letter-spacing:0;text-transform:none}
-.kpi .k-value,.pr .v{font-family:var(--font-sans);font-weight:800;letter-spacing:0}
-.kpi .k-value{font-size:2.3rem}
 .delta{border-radius:999px;padding:.15em .6em;font-weight:700}
 .filters{border:0;box-shadow:none;border-radius:var(--radius);padding:18px 20px}
 .import-strip{border:0;border-radius:20px;padding:14px 20px}
@@ -470,7 +442,7 @@ footer.app-footer{border-top:0}
     <input type="file" id="file-input" accept=".csv,text/csv,text/plain" class="sr-only" aria-label="Seleziona file CSV">
   </div>
   <nav class="section-nav hidden" id="section-nav" aria-label="Sezioni della dashboard">
-    <a href="#sec-favorites" id="nav-favorites" class="hidden">Preferiti</a><a href="#sec-overview">Panoramica</a><a href="#sec-time">Andamento</a><a href="#sec-period">Periodo</a><a href="#sec-people">Generi e persone</a><a href="#sec-ratings">Voti e durate</a><a href="#sec-catalog">Serie e catalogo</a><a href="#sec-advanced">Approfondimenti</a><a href="#sec-table">Archivio</a><a href="#sec-quality">Qualità dati</a>
+    <a href="#sec-favorites" id="nav-favorites" class="hidden">Preferiti</a><a href="#sec-time">Andamento</a><a href="#sec-people">Generi e persone</a><a href="#sec-ratings">Voti</a><a href="#sec-catalog">Catalogo</a><a href="#sec-advanced">Continuità</a><a href="#sec-table">Archivio</a><a href="#sec-quality">Qualità dati</a>
   </nav>
 </header>
 
@@ -483,7 +455,7 @@ footer.app-footer{border-top:0}
         <h2 id="empty-title">Ogni ascolto, raccontato dai tuoi dati.</h2>
         <p>Importa l’esportazione CSV del tuo database Notion di audiolibri: la dashboard riconosce le colonne, normalizza i valori, segnala le anomalie e costruisce statistiche, grafici e filtri interattivi.</p>
         <div class="feature-list">
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Andamento per anno, mese e periodo</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Andamento per anno e continuità mese per mese</div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtri combinabili e click sui grafici</div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>Colonne riconosciute anche se rinominate</div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>Diagnostica chiara della qualità dei dati</div>
@@ -522,29 +494,10 @@ footer.app-footer{border-top:0}
     </section>
 
     <section class="section hidden" id="sec-favorites" aria-labelledby="h-favorites"><div class="section-head"><div><div class="eyebrow">La tua dashboard</div><h2 id="h-favorites">Preferiti</h2><p>Copie sincronizzate delle schede selezionate con la stellina.</p></div></div><div class="grid g-12" id="grid-favorites"></div></section>
-    <section class="section" id="sec-overview" aria-labelledby="h-overview">
-      <div class="section-head">
-        <div><div class="eyebrow">Panoramica</div><h2 id="h-overview">Indicatori principali</h2>
-          <p>Valori calcolati sui record che rispettano i filtri attivi.</p></div>
-        <div class="card-tools no-print">
-          <label class="small muted" for="kpi-year">Anno di riferimento</label>
-          <select class="mini" id="kpi-year"></select>
-          <button class="btn sm" id="btn-copy-kpi" type="button">Copia KPI</button>
-          <button class="btn sm" id="btn-print" type="button">Stampa</button>
-        </div>
-      </div>
-      <div class="kpis" id="kpis"></div>
-    </section>
-
     <section class="section" id="sec-time" aria-labelledby="h-time">
       <div class="section-head"><div><div class="eyebrow">Andamento temporale</div><h2 id="h-time">Quando ascolti</h2>
         <p>Gli audiolibri completati sono collocati nel tempo con la data di <em>Fine ascolto</em>; se manca, si usa <em>Anno ascolto</em> solo a livello annuale.</p></div></div>
       <div class="grid g-12" id="grid-time"></div>
-    </section>
-
-    <section class="section" id="sec-period" aria-labelledby="h-period">
-      <div class="section-head"><div><div class="eyebrow">Periodo personalizzato</div><h2 id="h-period">Ore ascoltate in un intervallo</h2></div></div>
-      <div class="grid g-12" id="grid-period"></div>
     </section>
 
     <section class="section" id="sec-people" aria-labelledby="h-people">
@@ -554,12 +507,12 @@ footer.app-footer{border-top:0}
     </section>
 
     <section class="section" id="sec-ratings" aria-labelledby="h-ratings">
-      <div class="section-head"><div><div class="eyebrow">Voti e durate</div><h2 id="h-ratings">Quanto ti è piaciuto, quanto è durato</h2></div></div>
+      <div class="section-head"><div><div class="eyebrow">Voti</div><h2 id="h-ratings">Quanto ti è piaciuto</h2></div></div>
       <div class="grid g-12" id="grid-ratings"></div>
     </section>
 
     <section class="section" id="sec-catalog" aria-labelledby="h-catalog">
-      <div class="section-head"><div><div class="eyebrow">Serie e catalogo</div><h2 id="h-catalog">Il tuo archivio</h2></div></div>
+      <div class="section-head"><div><div class="eyebrow">Catalogo</div><h2 id="h-catalog">Il tuo archivio</h2></div></div>
       <div class="grid g-12" id="grid-catalog"></div>
     </section>
 
@@ -597,7 +550,7 @@ footer.app-footer{border-top:0}
    3. CSV PARSER (RFC 4180, BOM, delimitatore, multilinea)
    4. DATA IMPORT LAYER (riconoscimento colonne → normalizzazione → validazione)
    5. Stato applicazione, filtri, statistiche (calc rules centralizzate)
-   6. UI: KPI, grafici, tabella, diagnostica, impostazioni
+   6. UI: grafici, tabella, diagnostica, impostazioni
    ===================================================================== */
 const APP_VERSION = "1.1.0";
 const LS_KEYS = { prefs: "adb.prefs.v1", mapping: "adb.mapping.v1", filters: "adb.filters.v1", data: "adb.dataset.v1" };
@@ -650,13 +603,9 @@ const RULES = {
   ratingMin: 0, ratingMax: 5,
   minYear: 1900,
   minBooksForAvg: 2,          // minimo libri per mostrare un voto medio per autore/narratore/genere
-  durationBuckets: [ [0,180,"< 3 h"], [180,360,"3–6 h"], [360,600,"6–10 h"], [600,900,"10–15 h"], [900,1200,"15–20 h"], [1200,1800,"20–30 h"], [1800,Infinity,"> 30 h"] ],
-  lengthClasses: { short: 360, long: 900 },   // breve < 6 h, medio 6–15 h, lungo > 15 h
-  daysBuckets: [ [1,1,"1 g"], [2,3,"2–3 g"], [4,7,"4–7 g"], [8,14,"8–14 g"], [15,30,"15–30 g"], [31,Infinity,"> 30 g"] ]
 };
 const MONTHS = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
 const MONTHS_LONG = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-const WEEKDAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
 const MONTH_NAMES_PARSE = {
   gen:1,gennaio:1,jan:1,january:1, feb:2,febbraio:2,february:2, mar:3,marzo:3,march:3, apr:4,aprile:4,april:4,
   mag:5,maggio:5,may:5, giu:6,giugno:6,jun:6,june:6, lug:7,luglio:7,jul:7,july:7, ago:8,agosto:8,aug:8,august:8,
@@ -1036,7 +985,7 @@ function parseText(text) {
 /* ---------------------------------------------------------------------
    5. STATO, PREFERENZE, FILTRI
    --------------------------------------------------------------------- */
-const DEFAULT_PREFS = { theme: "auto", accent: "#2f6f62", reduceMotion: false, density: "comfortable", durFmt: "hm", dateFmt: "dmy", refDate: "today", saveData: false, rememberFilters: false, topN: 12 };
+const DEFAULT_PREFS = { theme: "auto", accent: "#2f6f62", reduceMotion: false, density: "comfortable", durFmt: "hm", dateFmt: "dmy", saveData: false, rememberFilters: false, topN: 12 };
 const ACCENTS = [ ["#2f6f62", "Salvia"], ["#2f5a8f", "Inchiostro"], ["#8e3b46", "Bordeaux"], ["#a8741a", "Ocra"], ["#6d4c7d", "Prugna"], ["#4a5568", "Ardesia"] ];
 const PALETTE = ["#3d7f72", "#d19a3c", "#5f7fb8", "#c0645b", "#8a6bb5", "#5aa39a", "#b07c47", "#6e9a45", "#c77aa0", "#4a8bb3", "#9a9a45", "#7d8494"];
 const PALETTE_DARK = ["#5fb3a3", "#e6b25c", "#86a5dc", "#e08a80", "#b096d8", "#7fcac0", "#d4a06c", "#93c46a", "#e39cc0", "#73b2d9", "#c4c46a", "#a3aab8"];
@@ -1044,9 +993,8 @@ const PALETTE_DARK = ["#5fb3a3", "#e6b25c", "#86a5dc", "#e08a80", "#b096d8", "#7
 const S = {
   parsed: null, fileName: null, importedAt: null, mappingInfo: null, data: null, filtered: [],
   filters: null, prefs: loadJSON(LS_KEYS.prefs, DEFAULT_PREFS), charts: {}, colorMaps: {}, quick: null, restored: false, importNotes: [],
-  ui: { yearMetric: "count", monthMode: "compare", monthMetric: "count", monthYears: null, chronGran: "month", genreMetric: "count", genrePop: "listened", authorMetric: "count", authorPop: "listened", narratorMetric: "count", narratorPop: "listened", evoMode: "pct", heatMetric: "count", topN: null, kpiYear: null,
-        tableSort: { key: "completion", dir: -1 }, tablePage: 1, tableSize: 25, tableQuery: "", seriesSort: "listened",
-        period: { from: null, to: null, compare: true } }
+  ui: { yearMetric: "count", genreMetric: "count", genrePop: "listened", authorMetric: "count", authorPop: "listened", narratorMetric: "count", narratorPop: "listened", heatMetric: "count", topN: null,
+        tableSort: { key: "completion", dir: -1 }, tablePage: 1, tableSize: 25, tableQuery: "" }
 };
 S.prefs = Object.assign({}, DEFAULT_PREFS, S.prefs);
 
@@ -1134,11 +1082,6 @@ function toggleFilter(fk, k, exclusive = false) {
 }
 function resetFilters() { S.filters = emptyFilters(); S.quick = null; syncFilterUI(); scheduleRefresh(); }
 
-/* Data di riferimento per "Ultimi 12 mesi": oggi (browser) o data massima del dataset */
-function referenceDate() {
-  if (S.prefs.refDate === "max") { const ds = S.data.records.filter(r => r.completion.precision === "day").map(r => r.completion.date); if (ds.length) return new Date(Math.max(...ds)); }
-  return stripTime(new Date());
-}
 
 function serializeFilters(f) { const o = {}; for (const [k, v] of Object.entries(f)) o[k] = v instanceof Set ? [...v] : v instanceof Date ? v.toISOString() : v; return o; }
 function deserializeFilters(o) {
@@ -1174,12 +1117,6 @@ function byYear(L) {
 }
 function yearRange(rows) { if (!rows.length) return []; const out = []; for (let y = rows[0].year; y <= rows[rows.length - 1].year; y++) out.push(y); return out; }
 function delta(cur, prev) { if (cur == null || prev == null) return null; return { abs: cur - prev, pct: prev ? (cur - prev) / prev * 100 : null }; }
-function pearson(xs, ys) {
-  const n = xs.length; if (n < 3) return null;
-  const mx = mean(xs), my = mean(ys); let a = 0, b = 0, c = 0;
-  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; a += dx * dy; b += dx * dx; c += dy * dy; }
-  return b && c ? a / Math.sqrt(b * c) : null;
-}
 
 /* ---------------------------------------------------------------------
    FORMATTAZIONE DIPENDENTE DALLE PREFERENZE
@@ -1257,7 +1194,6 @@ function catColor(map, label) {
   if (i == null) { let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; i = h; }
   return p[i % p.length];
 }
-const yearColor = y => palette()[(S.colorMaps.years.get(String(y)) ?? 0) % palette().length];
 
 /* ---------------------------------------------------------------------
    GRAFICI — helper comuni (Chart.js)
@@ -1339,21 +1275,10 @@ const CARDS = [
     info: { how: "Anno della data di Fine ascolto; se assente si usa Anno ascolto (barra chiara “solo anno”). Le ore sommano la durata intera di ciascun audiolibro nell’anno di completamento.", incl: "Record con Stato equivalente ad «Ascoltato».", excl: "Ascoltati senza data né anno; nelle ore, record con durata non valida." } },
   { id: "yoy", grid: "time", span: 5, title: "Confronto con l’anno precedente", desc: "Variazione assoluta e percentuale di libri e ore.", body: '<div class="scroll-x" id="yoy-body"></div>', requires: ["status|endDate", "endDate|listeningYear"],
     info: { how: "Δ = valore dell’anno − valore dell’anno precedente; Δ% = Δ / anno precedente. Non calcolabile per il primo anno o quando l’anno precedente vale zero.", incl: "Ascoltati con anno di completamento.", excl: "Ascoltati senza anno; nelle ore, durate non valide." } },
-  { id: "month", grid: "time", span: 12, title: "Andamento mensile", desc: "Confronta i mesi tra più anni oppure segui la sequenza cronologica. In vista cronologica un clic su una barra imposta quel periodo come filtro.",
-    requires: ["status|endDate", "endDate"], filterKeys: ["months", "date"], height: "tall",
-    tools: () => seg("monthMode", [["compare", "Confronto anni"], ["chron", "Cronologico"]]) + seg("monthMetric", [["count", "Libri"], ["hours", "Ore"]]) + `<span id="month-extra"></span>`,
-    info: { how: "Mese della data di Fine ascolto. Le ore attribuiscono l’intera durata al mese di completamento.", incl: "Ascoltati con data di fine completa (giorno/mese/anno).", excl: "Record con solo Anno ascolto: il mese non viene mai inventato." } },
-  /* ---- Periodo ---- */
-  { id: "period", grid: "period", span: 12, title: "Ore ascoltate nel periodo", desc: "Scegli data iniziale e finale. Rispetta tutti i filtri attivi tranne quelli temporali (periodo, anno, mese).",
-    requires: ["status|endDate", "endDate"], body: "", footless: true,
-    info: { how: "Somma delle durate degli audiolibri completati con Fine ascolto compresa tra le due date (estremi inclusi). Il periodo precedente ha la stessa lunghezza e termina il giorno prima della data iniziale.", incl: "Ascoltati con data di fine completa.", excl: "Record con solo Anno ascolto; nelle ore e nella media, durate non valide. Il confronto è mostrato solo se il periodo precedente è coperto dai dati." } },
   /* ---- Generi e persone ---- */
-  { id: "genres", grid: "people", span: 6, title: "Generi", desc: "Clic su un genere per filtrare tutta la dashboard.", requires: ["genres"], filterKeys: ["genres"], height: "tall",
+  { id: "genres", grid: "people", span: 12, title: "Generi", desc: "Clic su un genere per filtrare tutta la dashboard.", requires: ["genres"], filterKeys: ["genres"], height: "tall",
     tools: () => METRIC_SEG("genreMetric") + POP_SEG("genrePop"),
     info: { how: "Un audiolibro con più generi contribuisce a ciascuno dei generi associati: il totale delle barre (associazioni libro‑genere) può superare il numero di libri unici. Voto medio: media dei voti validi, mostrata solo con almeno " + RULES.minBooksForAvg + " voti.", incl: "Ascoltati oppure tutti i record filtrati (selettore).", excl: "Record senza genere; per il voto, record senza voto valido." } },
-  { id: "genre-evo", grid: "people", span: 6, title: "Evoluzione dei generi nel tempo", desc: "Quota dei generi principali per anno di completamento.", requires: ["genres", "status|endDate", "endDate|listeningYear"], filterKeys: ["genres"], height: "tall",
-    tools: () => seg("evoMode", [["pct", "%"], ["abs", "Valori"]]),
-    info: { how: "Per ogni anno si contano le associazioni libro‑genere degli 8 generi più frequenti nel set filtrato; gli altri confluiscono in «Altri». In modalità % ogni anno somma a 100.", incl: "Ascoltati con anno di completamento e almeno un genere.", excl: "Ascoltati senza anno o senza genere." } },
   { id: "authors", grid: "people", span: 6, title: "Autori", desc: "Clic su un autore per filtrare.", requires: ["authors"], filterKeys: ["authors"], height: "tall",
     tools: () => METRIC_SEG("authorMetric") + POP_SEG("authorPop"),
     info: { how: "Libri: numero di audiolibri per autore (un libro con più autori conta per ciascuno). Ore: somma delle durate valide. Voto medio solo con almeno " + RULES.minBooksForAvg + " voti.", incl: "Ascoltati oppure tutti i record filtrati.", excl: "Record senza autore." } },
@@ -1361,14 +1286,10 @@ const CARDS = [
     tools: () => METRIC_SEG("narratorMetric") + POP_SEG("narratorPop"),
     info: { how: "Come per gli autori; i record con più narratori contribuiscono a ciascuno.", incl: "Ascoltati oppure tutti i record filtrati.", excl: "Record senza narratore." } },
   /* ---- Voti e durate ---- */
-  { id: "rating-dist", grid: "ratings", span: 4, title: "Distribuzione dei voti", desc: "Quanti audiolibri per ciascun voto. Clic per filtrare.", requires: ["rating"], filterKeys: ["rating"],
+  { id: "rating-dist", grid: "ratings", span: 6, title: "Distribuzione dei voti", desc: "Quanti audiolibri per ciascun voto. Clic per filtrare.", requires: ["rating"], filterKeys: ["rating"],
     info: { how: "Conteggio degli audiolibri ascoltati per valore di voto (passo 0,5).", incl: "Ascoltati con voto valido (" + RULES.ratingMin + "–" + RULES.ratingMax + ").", excl: "Voti mancanti, non numerici o fuori scala." } },
-  { id: "rating-year", grid: "ratings", span: 4, title: "Voto medio per anno", desc: "Media dei voti degli audiolibri completati in ciascun anno.", requires: ["rating", "endDate|listeningYear"],
+  { id: "rating-year", grid: "ratings", span: 6, title: "Voto medio per anno", desc: "Media dei voti degli audiolibri completati in ciascun anno.", requires: ["rating", "endDate|listeningYear"],
     info: { how: "Media aritmetica dei voti validi per anno di completamento; il tooltip indica su quanti voti è calcolata.", incl: "Ascoltati con voto valido e anno.", excl: "Record senza voto valido o senza anno." } },
-  { id: "dur-dist", grid: "ratings", span: 4, title: "Distribuzione delle durate", desc: "Ascoltati e possibili ascolti per fascia di durata. Clic per filtrare la fascia.", requires: ["duration"], filterKeys: ["duration"],
-    info: { how: "Fasce: " + RULES.durationBuckets.map(b => b[2]).join(", ") + ". Estremo inferiore incluso.", incl: "Record con durata valida, separati per stato.", excl: "Durate mancanti o non riconosciute." } },
-  { id: "length", grid: "ratings", span: 12, title: "Brevi, medi e lunghi", desc: "Ripartizione degli ascoltati per lunghezza.", requires: ["duration"], body: '<div id="length-body"></div>',
-    info: { how: "Breve < 6 h; medio 6–15 h; lungo > 15 h. Il voto medio di ogni classe usa solo i voti validi.", incl: "Ascoltati con durata valida.", excl: "Durate mancanti o non valide." } },
   /* ---- Serie e catalogo ---- */
   { id: "status", grid: "catalog", span: 4, title: "Stato del catalogo", desc: "Clic su una voce per filtrare.", requires: ["status"], filterKeys: ["status"],
     info: { how: "Conteggio dei record per stato normalizzato (es. «completato» e «Ascoltato» confluiscono nella stessa categoria).", incl: "Tutti i record filtrati.", excl: "Duplicati e righe vuote (esclusi in importazione)." } },
@@ -1376,29 +1297,17 @@ const CARDS = [
     info: { how: "Distribuzione dei valori così come compaiono nel CSV (es. Posseduto, Wishlist, No). Le celle vuote sono mostrate come «non indicato».", incl: "Tutti i record filtrati.", excl: "Nessuna." } },
   { id: "avail", grid: "catalog", span: 4, title: "Disponibilità", desc: "OneDrive, epub e Hype: Sì / No / non indicato.", requires: ["oneDrive|epub|hype"], filterKeys: ["oneDrive", "epub", "hype"],
     info: { how: "Conteggio dei valori Sì/No riconosciuti (Yes, Sì, True, ✓… / No, False…). I valori non riconosciuti contano come «non indicato».", incl: "Tutti i record filtrati.", excl: "Nessuna." } },
-  { id: "series", grid: "catalog", span: 8, title: "Serie", desc: "Stato delle serie presenti nel catalogo. Clic su una riga per filtrarla.", requires: ["series"], filterKeys: ["series"], body: '<div id="series-body"></div>',
-    info: { how: "Iniziata: almeno un volume ascoltato. «Completa nel catalogo»: tutti i volumi presenti nel CSV (esclusi gli scartati) sono ascoltati — non garantisce che la serie reale sia conclusa. Volumi mancanti: numeri assenti tra 1 e il volume massimo registrato.", incl: "Record filtrati con campo Serie valorizzato («/» non è una serie).", excl: "Record senza serie." } },
-  { id: "backlog", grid: "catalog", span: 4, title: "Backlog e in ascolto", desc: "Possibili ascolti e audiolibri in corso.", requires: ["status"], body: '<div id="backlog-body"></div>',
-    info: { how: "Ore totali = somma delle durate dei possibili ascolti. Stima indicativa = ore di backlog ÷ media mensile di ore completate negli ultimi 12 mesi (riferimento indicato nelle impostazioni). È una proiezione aritmetica, non una previsione.", incl: "Record filtrati con stato «Possibile ascolto» o «In ascolto».", excl: "Nella somma ore, durate non valide." } },
   { id: "recommend", grid: "catalog", span: 12, title: "Provenienza dei consigli", desc: "Per ciascuna fonte, quanti titoli sono stati ascoltati, sono in corso, in attesa o scartati.", requires: ["recommendedBy"], filterKeys: ["recommendedBy"], height: "tall",
     info: { how: "Un titolo con più fonti contribuisce a ciascuna. Tasso di ascolto = ascoltati ÷ titoli della fonte.", incl: "Record filtrati con «Consigliato da» valorizzato.", excl: "Record senza fonte (indicati sotto il grafico)." } },
   /* ---- Approfondimenti ---- */
   { id: "heat", grid: "advanced", span: 12, title: "Continuità di ascolto", desc: "Mappa anno × mese degli audiolibri completati. Clic su una cella per filtrare quel mese.", requires: ["status|endDate", "endDate"], filterKeys: ["years", "months"],
     tools: () => seg("heatMetric", [["count", "Libri"], ["hours", "Ore"]]), body: '<div class="scroll-x" id="heat-body"></div><p class="summary" id="sum-heat"></p>',
     info: { how: "Ogni cella riporta il valore numerico; l’intensità del colore è proporzionale al massimo della tabella. Serie più lunga = mesi consecutivi con almeno un completamento.", incl: "Ascoltati con data di fine completa.", excl: "Record con solo Anno ascolto." } },
-  { id: "weekday", grid: "advanced", span: 4, title: "Giorno di completamento", desc: "Giorno della settimana in cui termini gli ascolti.", requires: ["status|endDate", "endDate"],
-    info: { how: "Giorno della settimana della data di Fine ascolto.", incl: "Ascoltati con data di fine completa.", excl: "Record senza data completa." } },
-  { id: "days", grid: "advanced", span: 4, title: "Tempo per completare", desc: "Giorni tra inizio e fine ascolto.", requires: ["startDate", "endDate"],
-    info: { how: "Giorni = Fine − Inizio + 1 (stesso giorno = 1). Ritmo = durata ÷ giorni, in ore al giorno.", incl: "Ascoltati con entrambe le date valide e coerenti.", excl: "Date mancanti, non valide o con fine precedente all’inizio." } },
-  { id: "discovery", grid: "advanced", span: 4, title: "Nuovi autori e varietà", desc: "Autori ascoltati per la prima volta e generi distinti per anno.", requires: ["authors", "endDate|listeningYear"],
-    info: { how: "Nuovo autore: autore il cui primo ascolto (nel set filtrato) cade in quell’anno. Varietà: numero di generi distinti tra gli ascoltati dell’anno.", incl: "Ascoltati con anno di completamento.", excl: "Record senza anno; per la varietà, senza genere." } },
   /* ---- Qualità ---- */
   { id: "diag", grid: "quality", span: 7, title: "Diagnostica dell’importazione", desc: "Righe lette, correzioni automatiche e anomalie rilevate.", body: '<div id="diag-body"></div>', footless: true,
     info: { how: "Valida: nessun avviso. Parzialmente valida: almeno un avviso (es. data o durata non riconosciuta), comunque inclusa con i campi validi. Esclusa: riga vuota o duplicato.", incl: "Intero file importato (non dipende dai filtri).", excl: "—" } },
   { id: "columns", grid: "quality", span: 5, title: "Colonne", desc: "Come sono state associate le colonne del CSV.", body: '<div id="columns-body"></div>', footless: true,
     info: { how: "Riconoscimento per nome dell’intestazione (mai per posizione), ignorando maiuscole, accenti, spazi e punteggiatura. Le associazioni per somiglianza sono segnalate come «probabile».", incl: "Intestazioni del file.", excl: "—" } },
-  { id: "complete", grid: "quality", span: 12, title: "Completezza dei campi", desc: "Percentuale di record filtrati con il campo valorizzato e valido.",
-    info: { how: "Record con valore valido ÷ record filtrati. I segnaposto («/», «N/A», vuoto) e i valori non riconosciuti contano come mancanti.", incl: "Record filtrati.", excl: "Campi non presenti nel CSV (elencati sotto)." } }
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
@@ -1421,7 +1330,7 @@ const reqOK = c => !c.requires || c.requires.every(r => r.split("|").some(f => h
 const missingReq = c => (c.requires || []).filter(r => !r.split("|").some(f => hasField(f))).map(r => r.split("|").map(f => "«" + FIELDS[f].label + "»").join(" o "));
 
 function buildCards() {
-  ["time", "period", "people", "ratings", "catalog", "advanced", "quality"].forEach(g => {
+  ["time", "people", "ratings", "catalog", "advanced", "quality"].forEach(g => {
     document.getElementById("grid-" + g).innerHTML = CARDS.filter(c => c.grid === g).map(cardHTML).join("");
   });
   CARDS.forEach(c => { const b = document.querySelector(`#card-${c.id} .card-body`); c._bodyHTML = b.innerHTML; });
@@ -1496,101 +1405,6 @@ RENDER.yoy = ({ L }) => {
   setBase("yoy", "«s.d.» = record con solo Anno ascolto. Δ% non calcolabile se l’anno precedente vale zero.");
 };
 
-RENDER.month = ({ L }) => {
-  const D = L.filter(r => r.completion.precision === "day");
-  const yearOnly = L.filter(r => r.completion.precision === "year").length;
-  const hours = S.ui.monthMetric === "hours";
-  const v = items => hours ? sum(items.filter(r => r.duration != null).map(r => r.duration)) / 60 : items.length;
-  setBase("month", `Base: ${fmtInt(D.length)} ascoltati con data completa` + (yearOnly ? ` · ${yearOnly} con solo l’anno esclusi (mese non noto)` : ""));
-  const extra = $("#month-extra");
-  if (!D.length) { extra.innerHTML = ""; setSummary("month", ""); return setNoData("month", noDataMsg("Nessun audiolibro con data di fine completa.")); }
-  setNoData("month", null);
-  const yearsAvail = [...new Set(D.map(r => r.completion.year))].sort((a, b) => a - b);
-  if (S.ui.monthMode === "compare") {
-    if (!S.ui.monthYears || !S.ui.monthYears.some(y => yearsAvail.includes(y))) S.ui.monthYears = yearsAvail.slice(-3);
-    const selYears = S.ui.monthYears.filter(y => yearsAvail.includes(y));
-    extra.innerHTML = `<span class="quick" role="group" aria-label="Anni da confrontare">${yearsAvail.map(y => `<button type="button" class="chip" data-month-year="${y}" aria-pressed="${selYears.includes(y)}">${y}</button>`).join("")}</span>`;
-    const cell = new Map(); D.forEach(r => { const k = r.completion.year + "-" + r.completion.month; (cell.get(k) || cell.set(k, []).get(k)).push(r); });
-    const type = selYears.length <= 3 ? "bar" : "line";
-    const ds = selYears.map(y => { const c = yearColor(y); return { label: String(y), data: MONTHS.map((_, m) => v(cell.get(y + "-" + m) || [])), backgroundColor: type === "bar" ? c : alpha(c, .15), borderColor: c, borderWidth: type === "line" ? 2.5 : 0, borderRadius: 5, tension: .3, cubicInterpolationMode: "monotone", pointRadius: 3.5, pointHoverRadius: 6, maxBarThickness: 28, fill: false }; });
-    upsertChart("month", { type, data: { labels: MONTHS, datasets: ds },
-      options: baseOptions({ interaction: { mode: "index", intersect: false }, scales: { x: { grid: { display: false } }, y: { title: { display: true, text: hours ? "ore" : "audiolibri" } } },
-        plugins: { legend: { position: "bottom" }, tooltip: { callbacks: {
-          title: it => MONTHS_LONG[it[0].dataIndex],
-          label: c => `${c.dataset.label}: ${hours ? fmtDur(c.raw * 60) : fmtInt(c.raw) + " libri"}`,
-          footer: it => { const out = []; it.forEach(c => { const items = cell.get(c.dataset.label + "-" + c.dataIndex) || []; if (items.length) out.push(`${c.dataset.label}: ` + items.slice(0, 4).map(r => r.title).join(", ") + (items.length > 4 ? ` +${items.length - 4}` : "")); }); return out; } } } },
-        onHover: pointer, onClick: (e, els) => { if (els.length) toggleFilter("months", String(els[0].index)); } }) });
-    const totals = MONTHS.map((_, m) => sum(selYears.map(y => v(cell.get(y + "-" + m) || []))));
-    const mx = Math.max(...totals);
-    setSummary("month", selYears.length ? `In sintesi: negli anni selezionati (${selYears.join(", ")}) il mese con ${hours ? "più ore" : "più audiolibri"} è <b>${MONTHS_LONG[totals.indexOf(mx)]}</b> (${hours ? fmtDur(mx * 60) : fmtInt(mx) + " libri"} in totale).` : "Seleziona almeno un anno da confrontare.");
-  } else {
-    const gran = S.ui.chronGran;
-    extra.innerHTML = `<label class="sr-only" for="chron-gran">Granularità</label><select class="mini" id="chron-gran"><option value="month">Mese</option><option value="quarter">Trimestre</option><option value="year">Anno</option></select>`;
-    $("#chron-gran").value = gran;
-    const keyOfD = d => gran === "year" ? String(d.getFullYear()) : gran === "quarter" ? `${d.getFullYear()} T${Math.floor(d.getMonth() / 3) + 1}` : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    const minD = new Date(Math.min(...D.map(r => r.completion.date))), maxD = new Date(Math.max(...D.map(r => r.completion.date)));
-    const buckets = []; const idx = new Map();
-    let cur = new Date(minD.getFullYear(), gran === "year" ? 0 : gran === "quarter" ? Math.floor(minD.getMonth() / 3) * 3 : minD.getMonth(), 1);
-    const step = gran === "year" ? 12 : gran === "quarter" ? 3 : 1;
-    while (cur <= maxD) { const end = new Date(cur.getFullYear(), cur.getMonth() + step, 0); const b = { label: keyOfD(cur), from: new Date(cur), to: end, items: [] }; idx.set(b.label, b); buckets.push(b); cur = new Date(cur.getFullYear(), cur.getMonth() + step, 1); }
-    D.forEach(r => { const b = idx.get(keyOfD(r.completion.date)); if (b) b.items.push(r); });
-    const a = accent();
-    upsertChart("month", { type: "bar", data: { labels: buckets.map(b => b.label), datasets: [{ label: hours ? "Ore" : "Audiolibri", data: buckets.map(b => v(b.items)), backgroundColor: alpha(a, .85), hoverBackgroundColor: a, borderRadius: 4, maxBarThickness: 36 }] },
-      options: baseOptions({ scales: { x: { grid: { display: false }, ticks: { maxRotation: 60, autoSkip: true } }, y: { title: { display: true, text: hours ? "ore" : "audiolibri" } } },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => hours ? fmtDur(c.raw * 60) : `${fmtInt(c.raw)} libri`, footer: it => titlesFooter(buckets[it[0].dataIndex].items, 6) } } },
-        onHover: pointer, onClick: (e, els) => { if (!els.length) return; const b = buckets[els[0].index]; const f = S.filters;
-          if (f.dateFrom && f.dateTo && +f.dateFrom === +b.from && +f.dateTo === +b.to) { f.dateFrom = f.dateTo = null; } else { f.dateFrom = b.from; f.dateTo = b.to; }
-          S.quick = null; syncFilterUI(); scheduleRefresh(); } }) });
-    const active = buckets.filter(b => b.items.length).length;
-    setSummary("month", `In sintesi: ${active} ${gran === "year" ? "anni" : gran === "quarter" ? "trimestri" : "mesi"} con almeno un completamento su ${buckets.length} nell’intervallo ${fmtDate(minD)} – ${fmtDate(maxD)}.`);
-  }
-};
-
-RENDER.period = ({}) => {
-  const body = $("#card-period .card-body");
-  if (!body.querySelector("#p-from")) {
-    body.innerHTML = `<div class="period-controls">
-      <div class="f-field"><label for="p-from">Dal</label><input type="date" id="p-from"></div>
-      <div class="f-field"><label for="p-to">Al</label><input type="date" id="p-to"></div>
-      <div class="quick" role="group" aria-label="Periodi predefiniti">
-        <button class="chip" type="button" data-preset="year">Anno corrente</button><button class="chip" type="button" data-preset="12m">Ultimi 12 mesi</button>
-        <button class="chip" type="button" data-preset="90d">Ultimi 90 giorni</button><button class="chip" type="button" data-preset="all">Intero archivio</button></div>
-      <label class="toggle"><input type="checkbox" id="p-compare"> Confronta con il periodo precedente</label></div>
-      <div id="period-msg"></div><div class="period-results" id="period-results"></div>
-      <details class="diag" id="period-list"><summary></summary><ul></ul></details>`;
-  }
-  const P = S.ui.period;
-  if (!P.from || !P.to) { const ref = referenceDate(); P.to = ref; P.from = new Date(ref.getFullYear(), 0, 1); }
-  $("#p-from").value = toInputDate(P.from); $("#p-to").value = toInputDate(P.to); $("#p-compare").checked = P.compare;
-  const base = S.data.records.filter(r => isListened(r) && r.completion.precision === "day" && recordMatches(r, S.filters, new Set(["date", "years", "months"])));
-  const msg = $("#period-msg"), res = $("#period-results"), list = $("#period-list");
-  if (P.from > P.to) { msg.innerHTML = `<div class="notice warn">${IC.warn}<span>La data iniziale è successiva alla data finale.</span></div>`; res.innerHTML = ""; list.classList.add("hidden"); return; }
-  msg.innerHTML = "";
-  const inRange = (a, b) => base.filter(r => r.completion.date >= a && r.completion.date <= b);
-  const stats = items => { const d = items.filter(r => r.duration != null).map(r => r.duration); const rt = items.filter(r => r.rating != null).map(r => r.rating); return { n: items.length, min: sum(d), nDur: d.length, avg: mean(d), avgR: mean(rt), nR: rt.length }; };
-  const cur = stats(inRange(P.from, P.to));
-  const days = Math.round((P.to - P.from) / dayMs) + 1;
-  let prev = null, prevNote = "";
-  if (P.compare) {
-    const pTo = new Date(P.from.getFullYear(), P.from.getMonth(), P.from.getDate() - 1), pFrom = new Date(pTo.getFullYear(), pTo.getMonth(), pTo.getDate() - days + 1);
-    const minData = base.length ? new Date(Math.min(...base.map(r => r.completion.date))) : null;
-    if (minData && minData <= pFrom) { prev = stats(inRange(pFrom, pTo)); prevNote = `vs ${fmtDate(pFrom)} – ${fmtDate(pTo)}`; }
-    else prevNote = "Periodo precedente non interamente coperto dai dati: confronto non mostrato.";
-  }
-  const cmp = (c, p, isDur) => P.compare ? (prev ? `<div class="c">${fmtDelta(delta(c, p), "", isDur)}</div>` : "") : "";
-  res.innerHTML = `
-    <div class="pr"><div class="l">Ore ascoltate</div><div class="v num">${fmtDur(cur.min, true)}</div>${cmp(cur.min, prev && prev.min, true)}<div class="c">${cur.nDur} durate valide</div></div>
-    <div class="pr"><div class="l">Libri completati</div><div class="v num">${fmtInt(cur.n)}</div>${cmp(cur.n, prev && prev.n)}</div>
-    <div class="pr"><div class="l">Durata media</div><div class="v num">${fmtDur(cur.avg, true)}</div>${cmp(cur.avg, prev && prev.avg, true)}</div>
-    <div class="pr"><div class="l">Ore al giorno</div><div class="v num">${fmtDur(cur.min / days)}</div><div class="c">media su ${fmtInt(days)} giorni</div></div>
-    <div class="pr"><div class="l">Voto medio</div><div class="v num">${fmt2(cur.avgR)}</div><div class="c">${cur.nR} voti</div></div>
-    ${P.compare ? `<div class="pr"><div class="l">Periodo precedente</div><div class="c" style="margin-top:6px">${prev ? `${prevNote}<br>${prev.n} libri · ${fmtDur(prev.min, true)}` : prevNote}</div></div>` : ""}`;
-  const items = inRange(P.from, P.to).sort((a, b) => a.completion.date - b.completion.date);
-  list.classList.toggle("hidden", !items.length);
-  list.querySelector("summary").innerHTML = `Audiolibri completati nel periodo <span class="count">${items.length}</span>`;
-  list.querySelector("ul").innerHTML = items.map(r => `<li><a href="#" data-open="${r.id}">${esc(r.title)}</a> — ${fmtDate(r.completion.date)} · ${fmtDur(r.duration, true)}</li>`).join("");
-};
-
 /* Classifiche generiche (generi, autori, narratori) */
 function renderRank(id, getVals, metricKey, popKey, filterKey, colorMap) {
   return ({ F, L }) => {
@@ -1620,25 +1434,6 @@ RENDER.genres = renderRank("genres", r => r.genres, "genreMetric", "genrePop", "
 RENDER.authors = renderRank("authors", r => r.authors, "authorMetric", "authorPop", "authors", null);
 RENDER.narrators = renderRank("narrators", r => r.narrators, "narratorMetric", "narratorPop", "narrators", null);
 
-RENDER["genre-evo"] = ({ L }) => {
-  const Y = L.filter(r => r.completion.year != null && r.genres.length);
-  setBase("genre-evo", `Base: ${fmtInt(Y.length)} ascoltati con anno e genere`);
-  if (!Y.length) return setNoData("genre-evo", noDataMsg());
-  setNoData("genre-evo", null);
-  const topG = countBy(Y, r => r.genres).sort((a, b) => b.n - a.n).slice(0, 8);
-  const topKeys = new Set(topG.map(g => g.key));
-  const years = yearRange(byYear(Y));
-  const tab = years.map(y => { const it = Y.filter(r => r.completion.year === y); const o = { total: 0, other: 0 }; topG.forEach(g => o[g.key] = 0); it.forEach(r => r.genres.forEach(g => { const k = groupKey(g); o.total++; topKeys.has(k) ? o[k]++ : o.other++; })); return o; });
-  const pct = S.ui.evoMode === "pct";
-  const v = (o, k) => pct ? (o.total ? o[k] / o.total * 100 : 0) : o[k];
-  const ds = topG.map(g => ({ label: g.label, data: tab.map(o => v(o, g.key)), backgroundColor: catColor("genres", g.label), borderRadius: 2, maxBarThickness: 48 }));
-  ds.push({ label: "Altri", data: tab.map(o => v(o, "other")), backgroundColor: isDarkTheme() ? "#4a5058" : "#cfd3d9", borderRadius: 2, maxBarThickness: 48 });
-  upsertChart("genre-evo", { type: "bar", data: { labels: years.map(String), datasets: ds },
-    options: baseOptions({ interaction: { mode: "index", intersect: false }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: pct ? 100 : undefined, ticks: { callback: x => pct ? x + "%" : x } } },
-      plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${pct ? fmt1(c.raw) + "%" : fmtInt(c.raw)}`, footer: it => `Associazioni nell’anno: ${tab[it[0].dataIndex].total}` } } },
-      onHover: pointer, onClick: (e, els) => { if (!els.length) return; const g = topG[els[0].datasetIndex]; if (g) toggleFilter("genres", g.key); } }) });
-};
-
 RENDER["rating-dist"] = ({ L }) => {
   const R = L.filter(r => r.rating != null);
   setBase("rating-dist", `Base: ${fmtInt(R.length)} ascoltati con voto · ${fmtInt(L.length - R.length)} senza voto valido`);
@@ -1665,51 +1460,6 @@ RENDER["rating-year"] = ({ L }) => {
   const a = accent();
   upsertChart("rating-year", { type: "line", data: { labels: years.map(String), datasets: [{ label: "Voto medio", data, borderColor: a, backgroundColor: alpha(a, .12), fill: true, tension: .3, cubicInterpolationMode: "monotone", pointRadius: 4, pointHoverRadius: 6, spanGaps: true }] },
     options: baseOptions({ scales: { y: { min: 0, max: RULES.ratingMax, beginAtZero: true }, x: { grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Voto medio ${fmt2(c.raw)} · su ${map.get(years[c.dataIndex])?.n || 0} voti` } } } }) });
-};
-
-RENDER["dur-dist"] = ({ F, L }) => {
-  const B = RULES.durationBuckets;
-  const inB = (r, b) => r.duration >= b[0] && r.duration < b[1];
-  const LD = L.filter(r => r.duration != null);
-  const PD = hasField("status") ? F.filter(r => r.status === "possible" && r.duration != null) : [];
-  setBase("dur-dist", `Base: ${fmtInt(LD.length)} ascoltati e ${fmtInt(PD.length)} possibili ascolti con durata valida`);
-  if (!LD.length && !PD.length) return setNoData("dur-dist", noDataMsg());
-  setNoData("dur-dist", null);
-  const p = palette(); const f = S.filters;
-  const ds = [{ label: "Ascoltati", data: B.map(b => LD.filter(r => inB(r, b)).length), backgroundColor: statusColor("listened"), borderRadius: 4 }];
-  if (PD.length) ds.push({ label: "Possibili ascolti", data: B.map(b => PD.filter(r => inB(r, b)).length), backgroundColor: statusColor("possible"), borderRadius: 4 });
-  upsertChart("dur-dist", { type: "bar", data: { labels: B.map(b => b[2]), datasets: ds },
-    options: baseOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { precision: 0 } } }, plugins: { legend: { position: "bottom" } },
-      onHover: pointer, onClick: (e, els) => { if (!els.length) return; const b = B[els[0].index]; const lo = b[0] / 60, hi = isFinite(b[1]) ? (b[1] - 1) / 60 : null;
-        if (f.durMin === lo && f.durMax === hi) { f.durMin = f.durMax = null; } else { f.durMin = lo; f.durMax = hi; } S.quick = null; syncFilterUI(); scheduleRefresh(); } }) });
-};
-
-RENDER.scatter = ({ L }) => {
-  const R = L.filter(r => r.rating != null && r.duration != null);
-  setBase("scatter", `Base: ${fmtInt(R.length)} ascoltati con durata e voto`);
-  if (R.length < 2) { setSummary("scatter", ""); return setNoData("scatter", noDataMsg("Servono almeno 2 audiolibri con durata e voto.")); }
-  setNoData("scatter", null);
-  const groups = new Map(); R.forEach(r => { const k = r.completion.year != null ? String(r.completion.year) : "Senza anno"; (groups.get(k) || groups.set(k, []).get(k)).push(r); });
-  const keys = [...groups.keys()].sort();
-  const ds = keys.map(k => { const c = k === "Senza anno" ? "#9aa0a8" : yearColor(k); return { label: k, data: groups.get(k).map(r => ({ x: +(r.duration / 60).toFixed(2), y: r.rating, rec: r })), backgroundColor: alpha(c, .7), borderColor: c, pointRadius: 5, pointHoverRadius: 8 }; });
-  upsertChart("scatter", { type: "scatter", data: { datasets: ds },
-    options: baseOptions({ scales: { x: { title: { display: true, text: "durata (ore)" }, beginAtZero: true }, y: { min: 0, max: RULES.ratingMax + .25, title: { display: true, text: "voto" }, ticks: { stepSize: .5, callback: v => v <= RULES.ratingMax ? fmt1(v) : "" } } },
-      plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { title: it => it[0].raw.rec.title, label: c => [`Durata: ${fmtDur(c.raw.rec.duration)}`, `Voto: ${fmt1(c.raw.y)}`, `Anno: ${c.dataset.label}`] } } },
-      onHover: pointer, onClick: (e, els) => { if (els.length) openDetail(ds[els[0].datasetIndex].data[els[0].index].rec.id); } }) });
-  const r = pearson(R.map(x => x.duration), R.map(x => x.rating));
-  const strength = r == null ? "" : Math.abs(r) < .1 ? "trascurabile" : Math.abs(r) < .3 ? "debole" : Math.abs(r) < .5 ? "moderata" : "marcata";
-  setSummary("scatter", r == null ? "Dati insufficienti per calcolare la correlazione." : `In sintesi: r di Pearson = <b>${fmt2(r)}</b> su ${R.length} audiolibri — associazione lineare ${strength}${Math.abs(r) >= .1 ? (r > 0 ? " positiva (durate maggiori tendono a voti più alti)" : " negativa (durate maggiori tendono a voti più bassi)") : ""}. È una descrizione dei dati, non un rapporto di causa‑effetto.`);
-};
-
-RENDER.length = ({ L }) => {
-  const D = L.filter(r => r.duration != null); const box = $("#length-body");
-  setBase("length", `Base: ${fmtInt(D.length)} ascoltati con durata valida`);
-  if (!D.length) { box.innerHTML = `<div class="unavailable">${noDataMsg()}</div>`; return; }
-  const { short, long } = RULES.lengthClasses;
-  const cls = [["Brevi (< 6 h)", D.filter(r => r.duration < short)], ["Medi (6–15 h)", D.filter(r => r.duration >= short && r.duration <= long)], ["Lunghi (> 15 h)", D.filter(r => r.duration > long)]];
-  const longest = D.reduce((a, b) => b.duration > a.duration ? b : a), shortest = D.reduce((a, b) => b.duration < a.duration ? b : a);
-  box.innerHTML = `<div class="barlist">${cls.map(([l, it]) => { const rt = it.filter(r => r.rating != null).map(r => r.rating); return `<div class="row"><span class="name">${l}</span><span class="track"><span class="fill" style="width:${it.length / D.length * 100}%"></span></span><span class="num small">${it.length} · ${fmtPct(it.length / D.length * 100)}</span></div><div class="tiny muted" style="margin:-4px 0 4px">Voto medio ${rt.length ? fmt2(mean(rt)) + ` (${rt.length})` : "n.d."} · ${fmtDur(sum(it.map(r => r.duration)), true)}</div>`; }).join("")}</div>
-    <ul class="kpi-list" style="margin-top:14px"><li><span>Più lungo</span><b title="${esc(longest.title)}"><a href="#" data-open="${longest.id}">${esc(longest.title)}</a> · ${fmtDur(longest.duration, true)}</b></li><li><span>Più breve</span><b title="${esc(shortest.title)}"><a href="#" data-open="${shortest.id}">${esc(shortest.title)}</a> · ${fmtDur(shortest.duration, true)}</b></li><li><span>Mediana</span><b>${fmtDur(median(D.map(r => r.duration)), true)}</b></li></ul>`;
 };
 
 function doughnut(id, entries, onPick, total) {
@@ -1743,57 +1493,6 @@ RENDER.avail = ({ F }) => {
   upsertChart("avail", { type: "bar", data: { labels: fields.map(f => FIELDS[f].label), datasets: ds },
     options: baseOptions({ indexAxis: "y", scales: { x: { stacked: true, ticks: { precision: 0 } }, y: { stacked: true, grid: { display: false } } }, plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw} (${fmtPct(c.raw / F.length * 100)})` } } },
       onHover: pointer, onClick: (e, els) => { if (els.length) toggleFilter(fields[els[0].index], cats[els[0].datasetIndex][0]); } }) });
-};
-
-RENDER.series = ({ F, L }) => {
-  const box = $("#series-body");
-  const withS = F.filter(r => r.series);
-  setBase("series", `Base: ${fmtInt(withS.length)} record con serie su ${fmtInt(F.length)}`);
-  if (!withS.length) { box.innerHTML = `<div class="unavailable">${noDataMsg("Nessun record appartiene a una serie.")}</div>`; return; }
-  const m = new Map();
-  withS.forEach(r => { const k = groupKey(r.series); const e = m.get(k) || { key: k, label: r.series, items: [] }; e.items.push(r); m.set(k, e); });
-  const rows = [...m.values()].map(e => {
-    const by = s => e.items.filter(r => r.status === s);
-    const lis = by("listened"), pend = e.items.filter(r => r.status === "possible" || r.status === "listening"), disc = by("discarded");
-    const vols = [...new Set(e.items.map(r => r.volume).filter(v => v != null && Number.isInteger(v) && v > 0))].sort((a, b) => a - b);
-    const gaps = []; if (vols.length) for (let i = 1; i <= vols[vols.length - 1]; i++) if (!vols.includes(i)) gaps.push(i);
-    const rt = lis.filter(r => r.rating != null).map(r => r.rating);
-    const lastD = lis.filter(r => r.completion.date).map(r => r.completion.date);
-    let state = !lis.length ? "Non iniziata" : (e.items.filter(r => r.status !== "discarded").every(isListened) ? "Completa nel catalogo" : "Con volumi da ascoltare");
-    return { ...e, total: e.items.length, lis: lis.length, pend: pend.length, disc: disc.length, avg: mean(rt), nr: rt.length, last: lastD.length ? new Date(Math.max(...lastD)) : null, gaps, state };
-  });
-  const started = rows.filter(r => r.lis), complete = rows.filter(r => r.state === "Completa nel catalogo"), open = rows.filter(r => r.state === "Con volumi da ascoltare");
-  const sortKey = S.ui.seriesSort;
-  rows.sort((a, b) => sortKey === "name" ? a.label.localeCompare(b.label, "it") : sortKey === "total" ? b.total - a.total || b.lis - a.lis : sortKey === "avg" ? (b.avg ?? -1) - (a.avg ?? -1) : b.lis - a.lis || b.total - a.total);
-  const sel = S.filters.series;
-  box.innerHTML = `<div class="period-results" style="margin-top:0;margin-bottom:14px">
-      <div class="pr"><div class="l">Serie nel catalogo</div><div class="v">${rows.length}</div></div>
-      <div class="pr"><div class="l">Iniziate</div><div class="v">${started.length}</div></div>
-      <div class="pr"><div class="l">Complete nel catalogo</div><div class="v">${complete.length}</div><div class="c">tutti i volumi registrati ascoltati</div></div>
-      <div class="pr"><div class="l">Con volumi da ascoltare</div><div class="v">${open.length}</div></div>
-      <div class="pr"><div class="l">Ascoltati in serie</div><div class="v">${L.length ? fmtPct(L.filter(r => r.series).length / L.length * 100) : "—"}</div><div class="c">${L.filter(r => r.series).length} di ${L.length} ascoltati</div></div></div>
-    <div class="table-tools"><label class="small muted" for="series-sort">Ordina per</label><select class="mini" id="series-sort"><option value="listened">Volumi ascoltati</option><option value="total">Volumi nel catalogo</option><option value="avg">Voto medio</option><option value="name">Nome</option></select></div>
-    <div class="table-wrap" style="max-height:380px"><table class="data"><caption class="sr-only">Serie presenti nel catalogo</caption><thead><tr><th scope="col"><button type="button" tabindex="-1">Serie</button></th><th scope="col"><button type="button" tabindex="-1">Catalogo</button></th><th scope="col"><button type="button" tabindex="-1">Ascoltati</button></th><th scope="col"><button type="button" tabindex="-1">Da ascoltare</button></th><th scope="col"><button type="button" tabindex="-1">Voto medio</button></th><th scope="col"><button type="button" tabindex="-1">Stato</button></th></tr></thead>
-    <tbody>${rows.map(r => `<tr tabindex="0" data-series="${esc(r.key)}" ${sel.has(r.key) ? 'style="background:color-mix(in srgb,var(--accent) 10%,transparent)"' : ""}><td class="t-title">${esc(r.label)}${r.gaps.length ? `<div class="tiny faint" title="Numeri di volume assenti nel CSV">Volumi assenti nel CSV: ${r.gaps.slice(0, 6).join(", ")}${r.gaps.length > 6 ? "…" : ""}</div>` : ""}</td><td class="num">${r.total}</td><td class="num">${r.lis}</td><td class="num">${r.pend}${r.disc ? ` <span class="tiny faint">(+${r.disc} scart.)</span>` : ""}</td><td class="num">${r.nr ? fmt2(r.avg) : '<span class="miss-mark">—</span>'}</td><td><span class="status-tag">${r.state}</span></td></tr>`).join("")}</tbody></table></div>`;
-  $("#series-sort").value = sortKey;
-};
-
-RENDER.backlog = ({ F, L }) => {
-  const box = $("#backlog-body");
-  const P = F.filter(r => r.status === "possible"), Cur = F.filter(r => r.status === "listening");
-  const PD = P.filter(r => r.duration != null);
-  const ref = referenceDate(); const from = new Date(ref.getFullYear() - 1, ref.getMonth(), ref.getDate() + 1);
-  const last12 = L.filter(r => r.completion.precision === "day" && r.completion.date >= from && r.completion.date <= ref && r.duration != null);
-  const pace = sum(last12.map(r => r.duration)) / 12;
-  const totMin = sum(PD.map(r => r.duration));
-  const shortest = [...PD].sort((a, b) => a.duration - b.duration).slice(0, 5);
-  setBase("backlog", `Riferimento ultimi 12 mesi: ${S.prefs.refDate === "max" ? "data più recente nel dataset" : "data odierna"} (${fmtDate(ref)})`);
-  box.innerHTML = `<div class="period-results" style="margin-top:0">
-     <div class="pr"><div class="l">Possibili ascolti</div><div class="v">${fmtInt(P.length)}</div><div class="c">${fmtDur(totMin, true)} totali</div></div>
-     <div class="pr"><div class="l">Durata media</div><div class="v">${fmtDur(mean(PD.map(r => r.duration)), true)}</div><div class="c">${PD.length} con durata</div></div></div>
-     <p class="small muted" style="margin:10px 0 4px">${pace > 0 && totMin ? `Stima indicativa: al ritmo degli ultimi 12 mesi (${fmtDur(pace, true)} al mese) servirebbero circa <b>${fmt1(totMin / pace)} mesi</b> per esaurire il backlog attuale.` : "Stima non calcolabile: nessun ascolto con durata negli ultimi 12 mesi o backlog vuoto."}</p>
-     ${Cur.length ? `<h4 style="margin:12px 0 4px;font-size:.85rem">In ascolto (${Cur.length})</h4><ul class="kpi-list">${Cur.slice(0, 6).map(r => `<li><span><a href="#" data-open="${r.id}">${esc(r.title)}</a></span><b>${r.startDate ? "dal " + fmtDate(r.startDate) : fmtDur(r.duration, true)}</b></li>`).join("")}</ul>` : ""}
-     ${shortest.length ? `<h4 style="margin:12px 0 4px;font-size:.85rem">I più brevi in attesa</h4><ul class="kpi-list">${shortest.map(r => `<li><span><a href="#" data-open="${r.id}">${esc(r.title)}</a></span><b>${fmtDur(r.duration, true)}</b></li>`).join("")}</ul>` : ""}`;
 };
 
 RENDER.recommend = ({ F }) => {
@@ -1841,115 +1540,6 @@ RENDER.heat = ({ L }) => {
   const [ty, tm] = top[0].split("-").map(Number);
   setSummary("heat", `In sintesi: ${activeM} mesi attivi su ${months} (${fmtPct(activeM / months * 100)}) tra ${MONTHS_LONG[minD.getMonth()]} ${minD.getFullYear()} e ${MONTHS_LONG[maxD.getMonth()]} ${maxD.getFullYear()}. Serie più lunga: <b>${longest} mesi consecutivi</b>${bestEnd ? ` (fino a ${MONTHS_LONG[bestEnd.getMonth()]} ${bestEnd.getFullYear()})` : ""}. Mese più intenso: ${MONTHS_LONG[tm]} ${ty} (${hours ? fmtDur(top[1] * 60) : top[1] + " libri"}).`);
 };
-
-RENDER.weekday = ({ L }) => {
-  const D = L.filter(r => r.completion.precision === "day");
-  setBase("weekday", `Base: ${fmtInt(D.length)} ascoltati con data completa`);
-  if (!D.length) return setNoData("weekday", noDataMsg());
-  setNoData("weekday", null);
-  const c = WEEKDAYS.map(() => 0); D.forEach(r => c[(r.completion.date.getDay() + 6) % 7]++);
-  const a = accent(), mx = Math.max(...c);
-  upsertChart("weekday", { type: "bar", data: { labels: WEEKDAYS, datasets: [{ label: "Completamenti", data: c, backgroundColor: c.map(v => v === mx ? a : alpha(a, .55)), borderRadius: 5 }] },
-    options: baseOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { precision: 0 } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => `${x.raw} libri (${fmtPct(x.raw / D.length * 100)})` } } } }) });
-  setSummary("weekday", `In sintesi: il giorno con più completamenti è ${["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"][c.indexOf(mx)]} (${mx}).`);
-};
-
-RENDER.days = ({ L }) => {
-  const D = L.filter(r => r.daysToComplete != null);
-  setBase("days", `Base: ${fmtInt(D.length)} ascoltati con inizio e fine validi`);
-  if (!D.length) { setSummary("days", ""); return setNoData("days", noDataMsg()); }
-  setNoData("days", null);
-  const B = RULES.daysBuckets; const a = accent();
-  upsertChart("days", { type: "bar", data: { labels: B.map(b => b[2]), datasets: [{ label: "Audiolibri", data: B.map(b => D.filter(r => r.daysToComplete >= b[0] && r.daysToComplete <= b[1]).length), backgroundColor: a, borderRadius: 5 }] },
-    options: baseOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }) });
-  const speed = D.filter(r => r.duration != null).map(r => r.duration / 60 / r.daysToComplete);
-  setSummary("days", `In sintesi: in media ${fmt1(mean(D.map(r => r.daysToComplete)))} giorni per audiolibro (mediana ${fmt1(median(D.map(r => r.daysToComplete)))}); ritmo medio ${speed.length ? fmtDur(mean(speed)*60) + " al giorno" : "n.d."}.`);
-};
-
-RENDER.discovery = ({ L }) => {
-  const Y = L.filter(r => r.completion.year != null).sort((a, b) => a.completion.year - b.completion.year || (a.completion.date || 0) - (b.completion.date || 0));
-  setBase("discovery", `Base: ${fmtInt(Y.length)} ascoltati con anno`);
-  if (!Y.length) return setNoData("discovery", noDataMsg());
-  setNoData("discovery", null);
-  const seen = new Set(); const newA = new Map(); const gen = new Map();
-  Y.forEach(r => { const y = r.completion.year; r.authors.forEach(a => { const k = groupKey(a); if (!seen.has(k)) { seen.add(k); newA.set(y, (newA.get(y) || 0) + 1); } }); if (!gen.has(y)) gen.set(y, new Set()); r.genres.forEach(g => gen.get(y).add(groupKey(g))); });
-  const years = yearRange(byYear(Y)); const p = palette();
-  const ds = [{ type: "bar", label: "Nuovi autori", data: years.map(y => newA.get(y) || 0), backgroundColor: alpha(accent(), .8), borderRadius: 5, order: 2 }];
-  if (hasField("genres")) ds.push({ type: "line", label: "Generi distinti", data: years.map(y => gen.has(y) ? gen.get(y).size : 0), borderColor: p[1], backgroundColor: p[1], tension: .3, cubicInterpolationMode: "monotone", pointRadius: 4, order: 1 });
-  upsertChart("discovery", { type: "bar", data: { labels: years.map(String), datasets: ds }, options: baseOptions({ interaction: { mode: "index", intersect: false }, scales: { x: { grid: { display: false } }, y: { ticks: { precision: 0 } } }, plugins: { legend: { position: "bottom" } } }) });
-};
-
-RENDER.complete = ({ F }) => {
-  const mapped = FIELD_KEYS.filter(f => hasField(f)); const unm = FIELD_KEYS.filter(f => !hasField(f));
-  setBase("complete", `Base: ${fmtInt(F.length)} record filtrati` + (unm.length ? ` · campi assenti nel CSV: ${unm.map(f => FIELDS[f].label).join(", ")}` : ""));
-  if (!F.length) return setNoData("complete", noDataMsg());
-  setNoData("complete", null);
-  const data = mapped.map(f => ({ f, pct: F.filter(r => Array.isArray(r[f]) ? r[f].length : r[f] != null).length / F.length * 100 }));
-  const a = accent();
-  const box = $("#card-complete .chart-box"); box.style.height = Math.max(240, data.length * 24 + 40) + "px";
-  upsertChart("complete", { type: "bar", data: { labels: data.map(d => FIELDS[d.f].label), datasets: [{ label: "% compilato", data: data.map(d => +d.pct.toFixed(1)), backgroundColor: data.map(d => d.pct >= 90 ? a : d.pct >= 50 ? alpha(a, .6) : alpha(a, .3)), borderRadius: 4, maxBarThickness: 16 }] },
-    options: baseOptions({ indexAxis: "y", scales: { x: { min: 0, max: 100, ticks: { callback: v => v + "%" } }, y: { grid: { display: false }, ticks: { autoSkip: false } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmt1(c.raw)}% compilato (${TIER_LABEL[FIELDS[data[c.dataIndex].f].tier].toLowerCase()})` } } } }) });
-  setSummary("complete", "Nota: i campi come Voto o Fine ascolto sono naturalmente vuoti per i libri non ancora ascoltati.");
-};
-
-/* ---------------------------------------------------------------------
-   KPI
-   --------------------------------------------------------------------- */
-function drawSpark(cv, values, color) {
-  if (!cv || !values.length) return;
-  const dpr = window.devicePixelRatio || 1, w = 96, h = 34; cv.width = w * dpr; cv.height = h * dpr;
-  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-  const mx = Math.max(...values, 1), n = values.length, bw = Math.min(12, (w - (n - 1) * 3) / n);
-  values.forEach((v, i) => { const bh = Math.max(2, v / mx * (h - 4)); ctx.fillStyle = i === n - 1 ? color : alpha(color.startsWith("#") ? color : "#888888", .45); ctx.fillRect(w - (n - i) * (bw + 3) + 3, h - bh, bw, bh); });
-}
-function renderKPIs({ F, L }) {
-  const box = $("#kpis"); const kpiText = [];
-  const allYears = [...new Set(S.data.records.filter(isListened).map(r => r.completion.year).filter(y => y != null))].sort((a, b) => b - a);
-  const sel = $("#kpi-year");
-  if (!S.ui.kpiYear || !allYears.includes(S.ui.kpiYear)) S.ui.kpiYear = allYears[0] || null;
-  sel.innerHTML = allYears.length ? allYears.map(y => `<option value="${y}">${y}</option>`).join("") : `<option value="">—</option>`;
-  if (S.ui.kpiYear) sel.value = String(S.ui.kpiYear);
-  const Y = S.ui.kpiYear;
-  const by = new Map(byYear(L).map(e => [e.year, e]));
-  const cy = by.get(Y), py = by.get(Y - 1);
-  const minYear = by.size ? Math.min(...by.keys()) : null;
-  const prevAvail = Y && minYear != null && Y - 1 >= minYear;
-  const LD = L.filter(r => r.duration != null), R = L.filter(r => r.rating != null);
-  const totMin = sum(LD.map(r => r.duration));
-  const cnt = s => F.filter(r => r.status === s).length;
-  const top = (getVals) => { const a = rankEntities(L, getVals, "count"); return a.length ? a[0] : null; };
-  const tg = hasField("genres") ? top(r => r.genres) : null, ta = hasField("authors") ? top(r => r.authors) : null, tn = hasField("narrators") ? top(r => r.narrators) : null;
-  const D = L.filter(r => r.completion.precision === "day");
-  let pace = null;
-  if (D.length) { const ds = D.map(r => r.completion.date); const a = new Date(Math.min(...ds)), b = new Date(Math.max(...ds)); const months = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1; pace = { books: D.length / months, min: sum(D.filter(r => r.duration != null).map(r => r.duration)) / months, months }; }
-  const seriesStarted = new Set(L.filter(r => r.series).map(r => groupKey(r.series))).size;
-  const keyFields = ["title", "status", "endDate", "duration", "rating", "authors", "genres", "narrators"].filter(hasField);
-  const complete = F.filter(r => r.status === "listened" ? keyFields.every(f => Array.isArray(r[f]) ? r[f].length : r[f] != null) : keyFields.filter(f => !["endDate", "rating"].includes(f)).every(f => Array.isArray(r[f]) ? r[f].length : r[f] != null)).length;
-  const yearsSeries = (() => { const rows = byYear(L); return yearRange(rows).map(y => by.get(y)?.n || 0); })();
-  const longest = LD.length ? LD.reduce((a, b) => b.duration > a.duration ? b : a) : null, shortest = LD.length ? LD.reduce((a, b) => b.duration < a.duration ? b : a) : null;
-  const statusOn = hasField("status") || hasField("endDate");
-
-  const cards = [];
-  cards.push(`<div class="kpi featured"><div class="k-label">Audiolibri ascoltati</div><div class="k-row"><div class="k-value">${fmtInt(L.length)}</div><canvas class="spark" id="spark-books" aria-hidden="true"></canvas></div><div class="k-sub">su ${fmtInt(F.length)} record nel catalogo filtrato</div></div>`);
-  kpiText.push(`Audiolibri ascoltati: ${L.length} (su ${F.length} record)`);
-  if (hasField("duration")) { cards.push(`<div class="kpi"><div class="k-label">Ore ascoltate</div><div class="k-value">${fmtDur(totMin, true)}</div><div class="k-sub">${LD.length} libri con durata valida</div></div>`); kpiText.push(`Ore ascoltate: ${fmtDur(totMin)} (${LD.length} libri con durata)`); }
-  if (Y) {
-    cards.push(`<div class="kpi"><div class="k-label">Ascoltati nel ${Y}</div><div class="k-value">${fmtInt(cy ? cy.n : 0)}</div><div class="k-sub">${prevAvail ? fmtDelta(delta(cy ? cy.n : 0, py ? py.n : 0)) + ` vs ${Y - 1}` : "nessun anno precedente nei dati"}</div></div>`);
-    kpiText.push(`Ascoltati nel ${Y}: ${cy ? cy.n : 0}`);
-    if (hasField("duration")) { cards.push(`<div class="kpi"><div class="k-label">Ore nel ${Y}</div><div class="k-value">${fmtDur(cy ? cy.min : 0, true)}</div><div class="k-sub">${prevAvail ? fmtDelta(delta(cy ? cy.min : 0, py ? py.min : 0), "", true) + ` vs ${Y - 1}` : "nessun anno precedente nei dati"}</div></div>`); kpiText.push(`Ore nel ${Y}: ${fmtDur(cy ? cy.min : 0)}`); }
-  }
-  if (hasField("rating")) { const m = mean(R.map(r => r.rating)); cards.push(`<div class="kpi"><div class="k-label">Voto medio</div><div class="k-value">${fmt2(m)}</div><div class="k-sub">su ${R.length} voti · mediana ${fmt1(median(R.map(r => r.rating)))}</div></div>`); kpiText.push(`Voto medio: ${fmt2(m)} (${R.length} voti)`); }
-  if (hasField("duration")) { cards.push(`<div class="kpi"><div class="k-label">Durata media · mediana</div><div class="k-value sm">${fmtDur(mean(LD.map(r => r.duration)), true)} · ${fmtDur(median(LD.map(r => r.duration)), true)}</div><ul class="kpi-list"><li><span>Più lungo</span><b title="${esc(longest?.title)}">${longest ? esc(longest.title) + " · " + fmtDur(longest.duration, true) : "—"}</b></li><li><span>Più breve</span><b title="${esc(shortest?.title)}">${shortest ? esc(shortest.title) + " · " + fmtDur(shortest.duration, true) : "—"}</b></li></ul></div>`); kpiText.push(`Durata media: ${fmtDur(mean(LD.map(r => r.duration)))}`); }
-  if (pace) { cards.push(`<div class="kpi"><div class="k-label">Ritmo medio</div><div class="k-value">${fmt1(pace.books)}<span class="small muted"> libri/mese</span></div><div class="k-sub">${hasField("duration") ? fmtDur(pace.min, true) + " al mese · " : ""}su ${pace.months} mesi (dal primo all’ultimo completamento datato)</div></div>`); kpiText.push(`Ritmo medio: ${fmt1(pace.books)} libri al mese`); }
-  if (hasField("status")) { cards.push(`<div class="kpi"><div class="k-label">Catalogo</div><ul class="kpi-list">${["listened", "listening", "possible", "discarded"].map(s => `<li><span><i class="dot" style="background:${statusColor(s)}"></i>${STATUS_DEF[s].label}</span><b>${fmtInt(cnt(s))}</b></li>`).join("")}${F.some(r => r.status && r.status.startsWith("other:")) ? `<li><span>Altri stati</span><b>${F.filter(r => r.status && r.status.startsWith("other:")).length}</b></li>` : ""}</ul></div>`); kpiText.push(`In ascolto: ${cnt("listening")} · Possibili: ${cnt("possible")} · Scartati: ${cnt("discarded")}`); }
-  if (tg || ta || tn) { cards.push(`<div class="kpi"><div class="k-label">I più ascoltati</div><ul class="kpi-list">${tg ? `<li><span>Genere</span><b title="${esc(tg.label)}">${esc(tg.label)} (${tg.n})</b></li>` : ""}${ta ? `<li><span>Autore</span><b title="${esc(ta.label)}">${esc(ta.label)} (${ta.n})</b></li>` : ""}${tn ? `<li><span>Narratore</span><b title="${esc(tn.label)}">${esc(tn.label)} (${tn.n})</b></li>` : ""}</ul></div>`); if (tg) kpiText.push(`Genere più ascoltato: ${tg.label}`); if (ta) kpiText.push(`Autore più ascoltato: ${ta.label}`); if (tn) kpiText.push(`Narratore più ascoltato: ${tn.label}`); }
-  if (hasField("series")) { cards.push(`<div class="kpi"><div class="k-label">Serie iniziate</div><div class="k-value">${fmtInt(seriesStarted)}</div><div class="k-sub">con almeno un volume ascoltato · dettagli in «Serie»</div></div>`); kpiText.push(`Serie iniziate: ${seriesStarted}`); }
-  cards.push(`<div class="kpi"><div class="k-label">Record con dati completi</div><div class="k-value">${F.length ? fmtPct(complete / F.length * 100) : "—"}</div><div class="k-sub">${complete} di ${F.length} · campi chiave valorizzati</div></div>`);
-  if (!statusOn) cards.unshift(`<div class="notice warn" style="grid-column:1/-1">${IC.warn}<span>Senza colonne «Stato» o «Fine ascolto» non è possibile distinguere i libri ascoltati.</span></div>`);
-  box.innerHTML = cards.join("");
-  drawSpark($("#spark-books"), yearsSeries.slice(-8), cssVar("--accent-ink").startsWith("#") ? cssVar("--accent-ink") : "#ffffff");
-  S.kpiText = kpiText;
-}
 
 /* ---------------------------------------------------------------------
    UI DEI FILTRI
@@ -2171,7 +1761,6 @@ function openSettings() {
       <div class="setting"><label class="lbl" for="s-density">Densità</label><select id="s-density">${opt("comfortable", "Confortevole", p.density)}${opt("compact", "Compatta", p.density)}</select></div>
       <div class="setting"><label class="lbl" for="s-dur">Formato durata</label><select id="s-dur">${opt("hm", "Ore e minuti (12 h 05 min)", p.durFmt)}${opt("clock", "Ore e minuti (12:05)", p.durFmt)}</select></div>
       <div class="setting"><label class="lbl" for="s-date">Formato data</label><select id="s-date">${opt("dmy", "GG/MM/AAAA", p.dateFmt)}${opt("long", "15 ott 2026", p.dateFmt)}${opt("iso", "AAAA-MM-GG", p.dateFmt)}</select></div>
-      <div class="setting"><label class="lbl" for="s-ref">Riferimento «Ultimi 12 mesi»</label><select id="s-ref">${opt("today", "Data odierna del browser", p.refDate)}${opt("max", "Data più recente nel dataset", p.refDate)}</select></div>
       <div class="setting"><label class="lbl" for="s-top">Voci nelle classifiche</label><select id="s-top">${[8, 12, 15, 20, 30].map(n => opt(n, n, p.topN)).join("")}</select></div>
       <div class="setting"><span class="lbl">Animazioni e memoria</span>
         <label class="toggle"><input type="checkbox" id="s-motion" ${p.reduceMotion ? "checked" : ""}> Riduci animazioni</label>
@@ -2189,7 +1778,6 @@ function openSettings() {
   $("#s-density", dlg).onchange = e => { upd("density", e.target.value); applyTheme(); };
   $("#s-dur", dlg).onchange = e => { upd("durFmt", e.target.value); refresh(); };
   $("#s-date", dlg).onchange = e => { upd("dateFmt", e.target.value); syncFilterUI(); S.diagRendered = null; refresh(); };
-  $("#s-ref", dlg).onchange = e => { upd("refDate", e.target.value); S.ui.period.from = S.ui.period.to = null; buildFilterUI(); refresh(); };
   $("#s-top", dlg).onchange = e => { upd("topN", +e.target.value); refresh(); };
   $("#s-motion", dlg).onchange = e => { upd("reduceMotion", e.target.checked); rerender(); };
   $("#s-filters", dlg).onchange = e => { upd("rememberFilters", e.target.checked); if (!e.target.checked) localStorage.removeItem(LS_KEYS.filters); else saveJSON(LS_KEYS.filters, serializeFilters(S.filters)); };
@@ -2218,8 +1806,7 @@ function openMethod() {
       <li><b>Sì/No</b>: riconosciuti Yes/Sì/True/✓ e No/False solo nei campi OneDrive, epub e Hype. Il campo Fisico è trattato come categoria (es. Posseduto, Wishlist, No).</li>
       <li><b>Duplicati</b>: stesso titolo e stesso primo autore. Si mantiene la riga più completa; le altre sono escluse e segnalate.</li>
       <li><b>Giorni per completare</b>: Fine − Inizio + 1. Non calcolato se la fine precede l’inizio.</li>
-      <li><b>Variazioni</b>: mostrate come differenza quantitativa (▲/▼), senza giudizio positivo o negativo. Δ% non calcolabile quando il valore precedente è zero.</li>
-      <li><b>Correlazioni</b>: il coefficiente di Pearson descrive un’associazione lineare nei dati; non implica causalità.</li></ul>
+      <li><b>Variazioni</b>: mostrate come differenza quantitativa (▲/▼), senza giudizio positivo o negativo. Δ% non calcolabile quando il valore precedente è zero.</li></ul>
     <h3>Filtri</h3><ul>
       <li>All’interno dello stesso filtro i valori sono in OR (es. Thriller <i>o</i> Noir); filtri diversi sono in AND.</li>
       <li>Periodo, Anno e Mese si basano sulla data di completamento: escludono i record senza tale informazione.</li>
@@ -2289,7 +1876,7 @@ function importText(text, name, when, extraNotes = [], restored = false) {
   S.importNotes = [...extraNotes, ...p.notes];
   S.mappingInfo = autoMapColumns(p.headers, loadJSON(LS_KEYS.mapping, null));
   S.ui.columnFilters={};S.ui.tableQuery="";if($("#tbl-q"))$("#tbl-q").value="";
-  S.ui.kpiYear = null; S.ui.monthYears = null; S.ui.period = { from: null, to: null, compare: true }; S.ui.tablePage = 1;
+  S.ui.tablePage = 1;
   rebuild(false);
   if (S.prefs.saveData && !restored) persistDataset();
   $("#empty-msg").innerHTML = "";
@@ -2351,7 +1938,6 @@ function refresh() {
   S.filtered = S.data.records.filter(r => recordMatches(r, S.filters, null));
   const ctx = { F: S.filtered, L: listenedOf(S.filtered) };
   renderActiveFilters();
-  try { renderKPIs(ctx); } catch (e) { console.warn("KPI", e); }
   if (!S.cardsBuilt) { buildCards(); buildTable(); S.cardsBuilt = true; }
   CARDS.forEach(c => renderCard(c, ctx));
   renderTable();
@@ -2381,13 +1967,6 @@ function bindEvents() {
   $("#btn-settings").onclick = openSettings;
   $("#btn-method").onclick = openMethod;
   $("#btn-mapping2").onclick = openMapping;
-  $("#btn-print").onclick = () => window.print();
-  $("#btn-copy-kpi").onclick = async () => {
-    const txt = `Diario degli Audiolibri — ${S.fileName}\nFiltri attivi: ${activeFilterCount() ? $("#active-filters").innerText.replace(/\n+/g, " · ").replace("Rimuovi tutti i filtri", "").trim() : "nessuno"}\n` + (S.kpiText || []).join("\n");
-    try { await navigator.clipboard.writeText(txt); toast("KPI copiati negli appunti"); }
-    catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("KPI copiati negli appunti"); } catch { toast("Copia non consentita dal browser"); } ta.remove(); }
-  };
-  $("#kpi-year").onchange = e => { S.ui.kpiYear = +e.target.value || null; scheduleRefresh(); };
   $("#filters-toggle").onclick = e => { const f = $("#filters"); const c = f.classList.toggle("collapsed"); e.currentTarget.setAttribute("aria-expanded", String(!c)); };
   if (window.innerWidth <= 760) $("#filters").classList.add("collapsed");
 
@@ -2406,34 +1985,22 @@ function bindEvents() {
     const clr = t.closest("[data-clear]"); if (clr) { clearDims(CARD[clr.dataset.clear].filterKeys); return; }
     const cdim = t.closest("[data-clear-dim]"); if (cdim) { clearDims([cdim.dataset.clearDim]); return; }
     const sg = t.closest(".seg[data-ui] button"); if (sg) { const k = sg.parentElement.dataset.ui; S.ui[k] = sg.dataset.v; syncSegs(); scheduleRefresh(); return; }
-    const my = t.closest("[data-month-year]"); if (my) { const y = +my.dataset.monthYear; const a = new Set(S.ui.monthYears || []); a.has(y) ? a.delete(y) : a.add(y); S.ui.monthYears = [...a].sort(); if (!S.ui.monthYears.length) S.ui.monthYears = [y]; scheduleRefresh(); return; }
-    const pr = t.closest("[data-preset]"); if (pr) { const P = S.ui.period, ref = referenceDate(); const k = pr.dataset.preset;
-      if (k === "year") { P.from = new Date(ref.getFullYear(), 0, 1); P.to = ref; }
-      else if (k === "12m") { P.from = new Date(ref.getFullYear() - 1, ref.getMonth(), ref.getDate() + 1); P.to = ref; }
-      else if (k === "90d") { P.from = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 89); P.to = ref; }
-      else { const ds = S.data.records.filter(r => r.completion.precision === "day").map(r => r.completion.date); if (ds.length) { P.from = new Date(Math.min(...ds)); P.to = new Date(Math.max(...ds)); } }
-      RENDER.period({}); return; }
     const op = t.closest("[data-open]"); if (op) { e.preventDefault(); openDetail(op.dataset.open); return; }
     const so = t.closest("[data-sort]"); if (so) { const k = so.dataset.sort; S.ui.tableSort = { key: k, dir: S.ui.tableSort.key === k ? -S.ui.tableSort.dir : (["title", "authors", "genres", "series", "status"].includes(k) ? 1 : -1) }; renderTable(); return; }
     const pg = t.closest("[data-page]"); if (pg && !pg.disabled) { S.ui.tablePage = +pg.dataset.page; renderTable(); $("#sec-table").scrollIntoView({ block: "start" }); return; }
     const hc = t.closest("[data-heat]"); if (hc) { const [y, m] = hc.dataset.heat.split("-"); const f = S.filters; const same = f.years.size === 1 && f.years.has(y) && f.months.size === 1 && f.months.has(m); f.years.clear(); f.months.clear(); if (!same) { f.years.add(y); f.months.add(m); } S.quick = null; syncFilterUI(); scheduleRefresh(); return; }
-    const sr = t.closest("[data-series]"); if (sr) { toggleFilter("series", sr.dataset.series); return; }
     const act = t.closest("[data-act]");
     if (act) { const a = act.dataset.act; if (a === "reset-filters") resetFilters(); else if (a === "mapping") openMapping(); else if (a === "import") { fi.value = ""; fi.click(); } else if (a === "remove") { if (confirm("Rimuovere i dati caricati dalla dashboard?")) removeData(); } return; }
   });
   document.addEventListener("change", e => {
     const t = e.target;
     if (t.matches(".ms-list input[type=checkbox]")) { const w = t.closest(".ms"); const sel = S.filters[w.dataset.ms]; t.checked ? sel.add(t.value) : sel.delete(t.value); S.quick = null; const btnv = $(".val", w); syncFilterUI(); scheduleRefresh(); return; }
-    if (t.id === "chron-gran") { S.ui.chronGran = t.value; scheduleRefresh(); }
-    if (t.id === "series-sort") { S.ui.seriesSort = t.value; scheduleRefresh(); }
-    if (t.id === "p-from" || t.id === "p-to") { const d = fromInputDate(t.value); if (d) { S.ui.period[t.id === "p-from" ? "from" : "to"] = d; RENDER.period({}); } }
-    if (t.id === "p-compare") { S.ui.period.compare = t.checked; RENDER.period({}); }
   });
   document.addEventListener("input", e => { if (e.target.matches(".ms-pop input[type=search]")) fillMsList(e.target.closest(".ms")); });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") { if ($("#layer").innerHTML) closeLayer(); else closePopovers(); return; }
     if (e.key === "Enter" || e.key === " ") {
-      const el = e.target; if (el.matches && (el.matches("tr[data-open], tr[data-series], td[data-heat]"))) { e.preventDefault(); el.click(); }
+      const el = e.target; if (el.matches && (el.matches("tr[data-open], td[data-heat]"))) { e.preventDefault(); el.click(); }
     }
     if (e.key === "Tab" && $("#layer").innerHTML) { // focus trap semplice
       const dlg = $("#layer [role=dialog]"); const f = $$("button, select, input, a[href], summary, [tabindex]:not([tabindex='-1'])", dlg).filter(x => !x.disabled && x.offsetParent !== null);
@@ -2447,7 +2014,6 @@ function bindEvents() {
     $$("#dashboard .section").forEach(s => io.observe(s));
   }
   window.addEventListener("toolkit:theme", onSystemTheme);
-  window.addEventListener("resize", debounce(() => { if (S.data) $$("canvas.spark").length && renderKPIs({ F: S.filtered, L: listenedOf(S.filtered) }); }, 300));
 }
 function onSystemTheme() { applyTheme(); const t = $("#s-theme"); if (t) t.value = resolvedTheme(); if (S.data) { destroyAllCharts(); refresh(); } }
 
@@ -2456,7 +2022,7 @@ function onSystemTheme() { applyTheme(); const t = $("#s-theme"); if (t) t.value
    --------------------------------------------------------------------- */
 function init() {
   applyTheme(); renderFooter(); bindEvents();
-  if (!window.Chart) $("#empty-msg").innerHTML = `<div class="notice warn">${IC.warn}<span>La libreria dei grafici non è stata caricata (connessione assente?). KPI, tabella e diagnostica funzionano comunque; i grafici non saranno disponibili.</span></div>`;
+  if (!window.Chart) $("#empty-msg").innerHTML = `<div class="notice warn">${IC.warn}<span>La libreria dei grafici non è stata caricata (connessione assente?). Tabella e diagnostica funzionano comunque; i grafici non saranno disponibili.</span></div>`;
   if (S.prefs.saveData) {
     const saved = loadJSON(LS_KEYS.data, null);
     if (saved && saved.text) importText(saved.text, saved.name || "CSV memorizzato", saved.at ? new Date(saved.at) : new Date(), [{ level: "info", msg: "Dati ripristinati dalla memoria di questo browser." }], true);
@@ -2465,10 +2031,9 @@ function init() {
 /* Etichette visibili, filtri per colonna e preferiti. */
 const FAVORITES_KEY="adb.favorites.v1",favorites=new Set(loadJSON(FAVORITES_KEY,[])),favoriteCharts=[];
 function favoriteButton(id){const on=favorites.has(id);return `<button class="icon-btn favorite-btn" type="button" data-favorite="${esc(id)}" aria-pressed="${on}" aria-label="${on?"Rimuovi dai":"Aggiungi ai"} preferiti" title="${on?"Rimuovi dai":"Aggiungi ai"} preferiti"><svg viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.7 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg></button>`;}
-function markKPIs(){$$("#kpis>.kpi").forEach(el=>{const label=el.querySelector(".k-label").textContent.trim().replace(/\d{4}/g,"anno"),id="kpi-"+normKey(label).replace(/\s+/g,"-");el.dataset.favoriteSource=id;el.insertAdjacentHTML("afterbegin",favoriteButton(id));});}
 function syncFavorites(){
  favoriteCharts.splice(0).forEach(c=>c.destroy());const grid=$("#grid-favorites");grid.replaceChildren();
- const sources=[...CARDS.map(c=>[c.id,$("#card-"+c.id)]),...$$("#kpis>.kpi").map(el=>[el.dataset.favoriteSource,el]),["archive",$("#table-card")]];
+ const sources=[...CARDS.map(c=>[c.id,$("#card-"+c.id)]),["archive",$("#table-card")]];
  for(const [id,src] of sources){
   if(!src||!favorites.has(id))continue;const copy=src.cloneNode(true);copy.dataset.favoriteCopy=id;
   if(id==="archive"){copy.classList.add("favorite-archive");copy.insertAdjacentHTML("afterbegin",'<h3 style="margin-bottom:12px">Tutti i record</h3>');}
@@ -2480,9 +2045,7 @@ function syncFavorites(){
  const empty=!grid.children.length;$("#sec-favorites").classList.toggle("hidden",empty);$("#nav-favorites").classList.toggle("hidden",empty);
 }
 const originalRefresh=refresh;refresh=function(){originalRefresh();if(S.data)syncFavorites();};
-const originalKPIs=renderKPIs;renderKPIs=function(ctx){originalKPIs(ctx);markKPIs();};
 const originalRenderTable=renderTable;renderTable=function(){originalRenderTable();if(S.data&&favorites.has("archive"))syncFavorites();};
-const originalPeriodRender=RENDER.period;RENDER.period=function(ctx){originalPeriodRender(ctx);if(favorites.has("period"))syncFavorites();};
 ["input","change","click"].forEach(type=>document.addEventListener(type,e=>{
  const root=e.target.closest("[data-favorite-copy]");if(!root)return;const control=e.target.closest("[data-original-id]");if(!control||!control.matches("input,select,button"))return;const original=document.getElementById(control.dataset.originalId);if(!original)return;e.stopImmediatePropagation();
  if(type==="click"&&control.matches("button")){original.click();return;}if(type==="click")return;
@@ -2490,10 +2053,10 @@ const originalPeriodRender=RENDER.period;RENDER.period=function(ctx){originalPer
 },true));
 document.addEventListener("click",e=>{const star=e.target.closest("[data-favorite]");if(star){const id=star.dataset.favorite;favorites.has(id)?favorites.delete(id):favorites.add(id);saveJSON(FAVORITES_KEY,[...favorites]);$$('[data-favorite="'+id+'"]').forEach(b=>b.outerHTML=favoriteButton(id));syncFavorites();return;}if(e.target.closest("[data-reset-columns]")){S.ui.columnFilters={};S.ui.tablePage=1;renderTable();}});
 document.addEventListener("input",e=>{const input=e.target.closest("[data-column-filter]");if(!input)return;const key=input.dataset.columnFilter;S.ui.columnFilters||={};S.ui.columnFilters[key]=input.value;S.ui.tablePage=1;const start=input.selectionStart,copy=!!input.closest("[data-favorite-copy]");renderTable();const next=document.querySelector((copy?'#fav-tbl':'#tbl')+' [data-column-filter="'+key+'"]');if(next){next.focus();next.setSelectionRange(start,start);}});
-function chartUsesHours(id){return id==="year"?S.ui.yearMetric==="hours":id==="month"?S.ui.monthMetric==="hours":id==="genres"?S.ui.genreMetric==="hours":id==="authors"?S.ui.authorMetric==="hours":id==="narrators"?S.ui.narratorMetric==="hours":false;}
+function chartUsesHours(id){return id==="year"?S.ui.yearMetric==="hours":id==="genres"?S.ui.genreMetric==="hours":id==="authors"?S.ui.authorMetric==="hours":id==="narrators"?S.ui.narratorMetric==="hours":false;}
 const originalUpsertChart=upsertChart;
 upsertChart=function(id,cfg){
- cfg.options||={};cfg.options.plugins||={};cfg.options.plugins.visibleValues={hours:chartUsesHours(id),percent:id==="genre-evo"&&S.ui.evoMode==="pct"};
+ cfg.options||={};cfg.options.plugins||={};cfg.options.plugins.visibleValues={hours:chartUsesHours(id)};
  if(chartUsesHours(id)){const axis=cfg.options.indexAxis==="y"?"x":"y";cfg.options.scales[axis]||={};cfg.options.scales[axis].ticks||={};cfg.options.scales[axis].ticks.callback=v=>fmtDur(v*60);}
  cfg.options.layout||={};cfg.options.layout.padding={top:22,right:58,bottom:4,left:4};
  if(cfg.type==="bar"&&cfg.options.indexAxis!=="y"){const y=cfg.options.scales?.y;if(y&&y.max==null)y.grace="14%";}
@@ -2501,14 +2064,14 @@ upsertChart=function(id,cfg){
  const card=document.getElementById("card-"+id);let values=card?.querySelector(".chart-values");
  const stacked=cfg.type==="bar"&&Object.values(cfg.options.scales||{}).some(axis=>axis.stacked);
  if(stacked&&card){if(!values){values=document.createElement("div");values.className="chart-values scroll-x";card.querySelector(".chart-box").after(values);}
- const fmt=v=>chartUsesHours(id)?fmtDur(Number(v)*60):cfg.options.plugins.visibleValues.percent?fmt1(Number(v))+"%":fmt1(Number(v));
+ const fmt=v=>chartUsesHours(id)?fmtDur(Number(v)*60):fmt1(Number(v));
  values.innerHTML=`<table class="mini"><caption class="sr-only">Valori del grafico ${esc(CARD[id].title)}</caption><thead><tr><th>Voce</th>${cfg.data.datasets.map(ds=>`<th>${esc(ds.label)}</th>`).join("")}</tr></thead><tbody>${cfg.data.labels.map((label,i)=>`<tr><th scope="row">${esc(label)}</th>${cfg.data.datasets.map(ds=>`<td>${fmt(ds.data[i]??0)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
  }else if(values)values.remove();return originalUpsertChart(id,cfg);
 };
 const visibleValuesPlugin={id:"visibleValues",afterDatasetsDraw(chart,args,opts){const ctx=chart.ctx;ctx.save();ctx.font="600 11px system-ui";ctx.textBaseline="middle";
  chart.data.datasets.forEach((ds,di)=>{const meta=chart.getDatasetMeta(di);if(meta.hidden||!["bar","doughnut"].includes(meta.type))return;
  meta.data.forEach((el,i)=>{const value=Number(ds.data[i]);if(!Number.isFinite(value)||(value===0&&(meta.type==="doughnut"||Object.values(chart.options.scales||{}).some(axis=>axis.stacked)))||(meta.type==="doughnut"&&!chart.getDataVisibility(i)))return;
- const label=opts.hours?fmtDur(value*60):opts.percent?fmt1(value)+"%":fmt1(value);ctx.fillStyle=cssVar("--text");
+ const label=opts.hours?fmtDur(value*60):fmt1(value);ctx.fillStyle=cssVar("--text");
  if(meta.type==="doughnut"){const total=ds.data.reduce((a,b)=>a+Number(b||0),0);if(value/total<.045)return;const p=el.tooltipPosition();ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle=cssVar("--surface");ctx.strokeText(label,p.x,p.y);ctx.fillText(label,p.x,p.y);return;}
  const horizontal=chart.options.indexAxis==="y",stacked=!!chart.options.scales?.[horizontal?"x":"y"]?.stacked;let x=el.x,y=el.y;
  let above=false;
