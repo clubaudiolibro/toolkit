@@ -11,7 +11,7 @@
  * CACHE_VERSION: incrementala (libreria-app-v1 → v2) a ogni modifica dell'app: così la versione nuova
  * arriva tutta insieme. Se aggiungi, rinomini o togli file aggiorna anche l'elenco CORE.
  */
-const CACHE_VERSION = 'libreria-app-v5';
+const CACHE_VERSION = 'libreria-app-v6';
 const APP_CACHE_PREFIX = 'libreria-app-';
 
 const CORE = [
@@ -28,6 +28,8 @@ const CORE = [
   './styles.css',
   '../../assets/css/app-nav.css',
   '../../assets/css/toolkit.css',
+  '../../assets/fonts/atkinson-next-latin.woff2',
+  '../../assets/fonts/atkinson-next-latin-ext.woff2',
   '../../assets/js/toolkit-theme.js',
   '../../assets/js/toolbox-config.js',
   '../../assets/js/toolbox-auth.js',

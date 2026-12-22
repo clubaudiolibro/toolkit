@@ -11,7 +11,7 @@
  * dell'app, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate solo le vecchie
  * cache con prefisso "nextmeal-app-" (mai quelle delle altre app).
  */
-const CACHE_VERSION = 'nextmeal-app-v1';
+const CACHE_VERSION = 'nextmeal-app-v2';
 const APP_CACHE_PREFIX = 'nextmeal-app-';
 
 const CORE = [
@@ -50,6 +50,8 @@ const CORE = [
   './styles.css',
   '../../assets/css/app-nav.css',
   '../../assets/css/toolkit.css',
+  '../../assets/fonts/atkinson-next-latin.woff2',
+  '../../assets/fonts/atkinson-next-latin-ext.woff2',
   '../../assets/js/toolkit-theme.js',
   '../../assets/js/toolbox-config.js',
   '../../assets/js/toolbox-auth.js',

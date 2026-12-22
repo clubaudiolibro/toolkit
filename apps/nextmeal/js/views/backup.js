@@ -86,7 +86,7 @@ export function render(ctx) {
       text: backupOverdue() ? 'Ti consiglio di farne uno almeno ogni ' + BACKUP_MAX_DAYS + ' giorni.' : null, tone: backupOverdue() ? 'warn' : 'info' }),
     el('section', { class: 'card pad' },
       el('h2', { class: 'card-title' }, icon('backup'), 'Esporta'),
-      el('p', { text: 'Scarica un file con catalogo, pasti tipo, pasti registrati, profilo e frequenze. Conservalo in un posto sicuro, per esempio Google Drive o iCloud. Il peso corporeo è in GymLog e va nel suo backup.' }),
+      el('p', { text: 'Scarica un file con catalogo, pasti tipo, pasti registrati, profilo e frequenze. Conservalo in un posto sicuro, per esempio Google Drive o iCloud. Il peso corporeo non è incluso: dopo un ripristino basta riscriverlo in Impostazioni.' }),
       exportBtn),
     el('section', { class: 'card pad' },
       el('h2', { class: 'card-title' }, icon('restore'), 'Ripristina'),

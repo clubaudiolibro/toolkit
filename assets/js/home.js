@@ -63,6 +63,7 @@
     const names = {};
     ALL.forEach(a => { names[a.id] = a.title; });
     names.toolbox = "Toolbox";
+    names.gymlog = "GymLog";       // strumento ritirato: resta solo nello storico
     names.filmshelf = "FilmShelf"; // strumento ritirato (ora app Android): resta solo nello storico
     list.textContent = "";
     const VISIBLE = 3;
@@ -151,6 +152,10 @@
   window.addEventListener("appinstalled", () => {
     deferred = null; const b = document.getElementById("btn-install"); if (b) b.hidden = true;
   });
+
+  /* Copia della home sul dispositivo, per aprirla anche senza rete */
+  if ("serviceWorker" in navigator && location.protocol !== "file:")
+    navigator.serviceWorker.register("service-worker.js").catch(e => console.warn("Service worker non registrato", e));
 
   document.addEventListener("DOMContentLoaded", () => {
     renderFilters();

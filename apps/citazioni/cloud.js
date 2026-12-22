@@ -28,7 +28,7 @@
   const STATE = "citazioni_stato";
   const SPAZIO = "copertine-audiolibri";
   const $ = id => document.getElementById(id);
-  let client = null, userId = null;
+  let client = null, userId = null, retePersa = false;   // retePersa: accesso non verificabile per colpa della connessione
 
   /* ---------- utilità ---------- */
   const slugT = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -56,9 +56,11 @@
     if (!window.Toolbox || location.protocol === "file:") return false;
     const c = await Toolbox.getClient();
     if (!c) return false;
-    const { data } = await c.auth.getSession();
+    retePersa = false;
+    const { data, error } = await c.auth.getSession();
     if (!data || !data.session) {
-      if (navigator.onLine && !justRelogged()) { await relogin(); }
+      if (!navigator.onLine || (error && Toolbox.hasLocalSession())) retePersa = true;   // connessione instabile: non si esce
+      else if (!justRelogged()) { await relogin(); }
       return false;
     }
     client = c; userId = data.session.user.id;
@@ -97,7 +99,8 @@
   async function load(note) {
     try {
       if (!(await connect())) {
-        say("cloudMsg", "Archivio online non disponibile: accedi dalla home. Intanto puoi caricare un CSV.");
+        say("cloudMsg", retePersa ? "La connessione non risponde: riprova tra poco con «Ricarica archivio». Intanto puoi caricare un CSV."
+          : "Archivio online non disponibile: accedi dalla home. Intanto puoi caricare un CSV.");
         return false;
       }
       say("cloudMsg", "Caricamento dell'archivio…");
@@ -413,7 +416,7 @@
       });
       return out;
     }
-    const needs = k => wanted && wanted.has(k) && (!covers.has(k) || (k in autoCovers && autoCovers[k] !== wanted.get(k)));
+    const needs = k => wanted && wanted.has(k) && (!coverBlobs.has(k) || (k in autoCovers && autoCovers[k] !== wanted.get(k)));
     async function fetchOne(k) {
       const file = wanted.get(k);
       const { data, error } = await client.storage.from(SPAZIO).download("media/" + file + ".webp");
@@ -446,7 +449,7 @@
         catch (e) { cmsg("Copertine di Notion non disponibili (" + errText(e) + "): puoi caricarle a mano."); return; }
         wanted = match(keys, cop, [...new Set(titles)]);
         const fail = await run(keys);
-        const have = keys.filter(k => covers.has(k)).length, miss = keys.length - have;
+        const have = keys.filter(k => coverBlobs.has(k)).length, miss = keys.length - have;
         cmsg(have + " libri su " + keys.length + " con copertina" + (fail ? " (" + fail + " non scaricate: riprova più tardi)" : "")
           + (miss ? ". " + (miss === 1 ? "1 libro non trovato" : miss + " libri non trovati") + " in Notion: la copertina si carica a mano" : "") + ".");
       })();
@@ -487,24 +490,62 @@
     const { error } = await client.from(TABLE).update(patch).eq("id", id);
     if (error) report(error);
   }
+  /* Assegna i numeri senza doppioni anche con due dispositivi o schede aperti insieme: legge l'ultimo numero
+     dall'archivio, scrive solo dove il numero manca ancora, poi rilegge. Se un'altra citazione ha preso lo stesso
+     numero nello stesso momento lo lascia e riprova: chi scrive per ultimo vede sempre l'altro. */
+  async function reserveNumbers(todo) {
+    const ask = async q => { const { data, error } = await q; if (error) throw error; return data || []; };
+    const blocks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
+    const table = () => client.from(TABLE);
+    let base = FIRST_NEW_NUMBER;
+    for (let giro = 0; todo.length; giro++) {
+      if (giro === 10) throw new Error("un altro dispositivo sta creando carte");
+      if (giro) await new Promise(r => setTimeout(r, 150 + Math.random() * 500));
+      // già numerate da un altro dispositivo dopo l'apertura di questa pagina: si tiene quel numero
+      const known = new Map();
+      for (const b of blocks(todo, 100)) (await ask(table().select("id,num_file").in("id", b.map(it => it.id)))).forEach(r => known.set(r.id, r.num_file));
+      todo.forEach(it => {
+        if (!known.has(it.id)) throw new Error("la citazione non è più nell'archivio: ricarica la pagina");
+        if (known.get(it.id) != null) it.nf = it.n = known.get(it.id);
+      });
+      todo = todo.filter(it => it.nf == null);
+      if (!todo.length) return;
+      // al primo giro si parte dal numero dopo l'ultimo; ai successivi si riempiono i numeri lasciati liberi, così non restano buchi
+      const used = new Set((await ask(table().select("num_file").not("num_file", "is", null).order("num_file", { ascending: false }).limit(1000))).map(r => r.num_file));
+      if (!giro) base = Math.max(FIRST_NEW_NUMBER, Math.max(0, ...used) + 1);
+      let next = base;
+      const free = () => { while (used.has(next)) next++; return next++; };
+      const mine = new Map();
+      for (const b of blocks(todo.map(it => [it, free()]), 10))
+        await Promise.all(b.map(async ([it, n]) => { if ((await ask(table().update({ num_file: n }).eq("id", it.id).is("num_file", null).select("id"))).length) mine.set(it, n); }));
+      for (const b of blocks([...mine], 100)) {
+        const uses = new Map();
+        (await ask(table().select("id,num_file").in("num_file", b.map(x => x[1])))).forEach(r => uses.set(r.num_file, (uses.get(r.num_file) || 0) + 1));
+        for (const [it, n] of b) {
+          if (uses.get(n) > 1) await ask(table().update({ num_file: null }).eq("id", it.id).eq("num_file", n).select("id"));
+          else it.nf = it.n = n;
+        }
+      }
+      todo = todo.filter(it => it.nf == null);
+    }
+  }
   const timers = new Map();
   const API = {
     active: false,        // true quando l'elenco viene dall'archivio online
     available: undefined,
-    /* Alla prima creazione la citazione prende il numero successivo all'ultimo usato (minimo 105) e lo tiene per sempre */
+    /* Numero provvisorio mostrato in anteprima: quello definitivo lo dà assignNumbers alla creazione */
     nextNumber() {
       return Math.max(FIRST_NEW_NUMBER, getItems().reduce((m, it) => (it.nf != null && it.nf > m ? it.nf : m), 0) + 1);
     },
     ensureCovers: (titles, sayFn) => Covers.ensure(titles, sayFn),
-    assignNumbers(list) {
+    /* Alla prima creazione la citazione prende il numero successivo all'ultimo usato NELL'ARCHIVIO e lo tiene per sempre.
+       Va aspettata prima di disegnare la carta: se non riesce lancia un errore e la carta non si crea. */
+    async assignNumbers(list) {
       if (!this.active) return;
-      const all = getItems();
-      let next = Math.max(FIRST_NEW_NUMBER, all.reduce((m, it) => (it.nf != null && it.nf > m ? it.nf : m), 0) + 1);
-      list.forEach(it => {
-        if (!it || !it.id || it.nf != null) return;
-        it.nf = it.n = next++;
-        update(it.id, { num_file: it.nf });
-      });
+      const todo = list.filter(it => it && it.id && it.nf == null);
+      if (!todo.length) return;
+      try { await reserveNumbers(todo); }
+      catch (e) { throw new Error("numero non assegnato (" + errText(e) + "). Controlla la connessione e riprova"); }
     },
     setCreated(list, value) {
       if (!this.active) return;

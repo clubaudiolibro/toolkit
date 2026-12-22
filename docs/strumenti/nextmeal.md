@@ -29,8 +29,8 @@ e propone i prossimi 3 pranzi o cene scegliendo **solo tra i cibi del catalogo**
   (predefinito 1,375). Obiettivi: mantenimento (calorie = fabbisogno, proteine 1,6 g/kg), perdita di peso (−15%, 2,0 g/kg),
   massa (+10%, 1,8 g/kg); grassi al 28% delle calorie, carboidrati il resto. Profilo, altezza e anno di nascita stanno solo
   nel database, mai nella repo.
-- **Peso:** è quello di GymLog (ultima riga con peso di `gym_measurements`); salvarlo da NextMeal scrive la riga di oggi
-  di GymLog. Se GymLog non è preparato, il peso va in `nm_settings.weight_kg`.
+- **Peso:** è nella tabella `gym_measurements`, creata da GymLog (ritirato, i dati restano): si legge l'ultima riga con peso e si scrive
+  quella di oggi. Se la tabella non c'è, il peso va in `nm_settings.weight_kg`.
 - **Piano** (`js/engine/planner.js`, funzione pura): prossimi 3 pranzi o cene non registrati (oggi il pranzo si salta dopo le 16,
   la cena dopo le 22). Per ogni pasto:
   1. fonte proteica: categoria scelta con le frequenze settimanali (ultimi 7 giorni, pasti già pianificati compresi):

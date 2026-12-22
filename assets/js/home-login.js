@@ -62,8 +62,7 @@
       goNext();
       // verifica in background; senza rete non si blocca nulla
       try {
-        const user = await T.getUser();
-        if (!user && navigator.onLine) lock("Sessione scaduta: accedi di nuovo.");
+        if (await T.checkSession() === "scaduta") lock("Sessione scaduta: accedi di nuovo.");
       } catch (e) {}
       return;
     }

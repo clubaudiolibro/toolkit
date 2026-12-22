@@ -30,7 +30,7 @@ const APPS = [
     description: "Analizza il tuo archivio di audiolibri con statistiche, grafici, filtri e indicatori.",
     url: "./apps/audiolibri/index.html",
     category: "audiolibri",
-    version: "1.4",
+    version: "1.5",
     tags: ["Notion · cloud", "Grafici", "Filtri"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>'
   },
@@ -40,7 +40,7 @@ const APPS = [
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.4",
+    version: "1.5",
     tags: ["Notion · cloud", "Telefono", "Copertine"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
@@ -50,7 +50,7 @@ const APPS = [
     description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 da stampare.",
     url: "./apps/audiobook-card/index.html",
     category: "audiolibri",
-    version: "1.1",
+    version: "1.2",
     tags: ["Postcard", "Citazioni", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="8" rx="1"/><path d="M8.5 17.5h7"/></svg>'
   },
@@ -61,7 +61,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.4",
+    version: "3.5",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -72,7 +72,7 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.7",
+    version: "1.8",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -109,22 +109,12 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 12h18M3 16h18"/><path d="M4 6v12M10 6v12M16 6v12"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="8" r="1.6" fill="currentColor"/></svg>'
   },
   {
-    id: "gymlog",
-    title: "GymLog",
-    description: "Registro degli allenamenti in palestra: esercizi, gruppi, allenamenti e pesi sempre aggiornati.",
-    url: "./apps/gymlog/index.html",
-    category: "benessere",
-    version: "1.10",
-    tags: ["Palestra", "Telefono", "Cloud"],
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
-  },
-  {
     id: "nextmeal",
     title: "NextMeal",
     description: "Cosa mangiare al prossimo pasto: registri a porzioni, ti propone i prossimi 3 pasti per una dieta equilibrata.",
     url: "./apps/nextmeal/index.html",
     category: "benessere",
-    version: "1.0",
+    version: "1.1",
     tags: ["Pasti", "Telefono", "Cloud"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 4.5v3.5a1.5 1.5 0 0 0 3 0V4.5M5 9.5V19.5M20.5 19.5V4.5c-1.6.9-2.5 3-2.5 5.5h2.5"/></svg>'
   }
@@ -137,6 +127,13 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-22", app: "toolbox", version: "3.12", text: "GymLog tolto dalla Toolbox (i dati restano nel database). La home si apre anche senza rete, il carattere è nella repo e le pagine non aspettano più Google, con la connessione instabile non compare più «Sessione scaduta» per errore." },
+  { date: "2026-12-22", app: "audiobook-card", version: "1.2", text: "Si collega da sola anche sui dispositivi nuovi, si apre più in fretta (carica solo i font usati), numeri delle citazioni mai doppi anche da due dispositivi insieme." },
+  { date: "2026-12-22", app: "citazioni", version: "3.5", text: "Numero preso dall'archivio al momento della creazione, niente uscita dall'accesso se la rete è instabile, meno memoria per le copertine, il pulsante ZIP non resta più bloccato dopo un errore." },
+  { date: "2026-12-22", app: "postcard-audiolibri", version: "1.8", text: "Correggere un titolo salva la copertina una volta sola; font caricati solo quando servono; collegamento automatico sui dispositivi nuovi." },
+  { date: "2026-12-22", app: "audiolibri", version: "1.5", text: "Collegamento automatico anche sui dispositivi nuovi." },
+  { date: "2026-12-22", app: "libreria", version: "1.5", text: "Si apre subito anche quando Google Fonts è lento; carattere disponibile anche senza rete." },
+  { date: "2026-12-22", app: "nextmeal", version: "1.1", text: "Tolti i riferimenti a GymLog: il peso si gestisce da Impostazioni." },
   { date: "2026-12-21", app: "audiobook-card", version: "1.1", text: "Citazioni: colori coerenti su ogni carta. Sfondo, numero, virgolette, autore e filetto usano tutti la tinta della cornice del libro, automatica o scelta nel riquadro «Cornice»." },
   { date: "2026-12-21", app: "citazioni", version: "3.4", text: "Colori coerenti su ogni carta. Sfondo, numero, virgolette, autore e filetto usano tutti la tinta della cornice del libro, automatica o scelta nel riquadro «Cornice»." },
   { date: "2026-12-20", app: "audiobook-card", version: "1.0", text: "Postcard e Citazioni diventano un unico strumento con due sezioni. Carte con cornice di 2,5 mm (piena e colorata per le Postcard, avorio con filetto colorato per le Citazioni) e raggio interno di 1,5 mm per la raggiatrice da 4 mm; colore da una palette fissa di 10, il più vicino alla copertina o scelto per libro. Fogli A4 con abbondanza di 2 mm e segni di taglio." },

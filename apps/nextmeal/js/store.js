@@ -13,7 +13,7 @@ export const state = {
   meals: [],        // pasti registrati
   settings: null,   // riga di nm_settings
   weight: null,     // { kg, day, source: 'gymlog' | 'nextmeal' } oppure null
-  gymlog: false,    // la tabella del peso di GymLog esiste?
+  gymlog: false,    // la tabella gym_measurements esiste?
 };
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID()
@@ -66,7 +66,8 @@ export async function loadAll() {
 }
 
 /* ---------------------------------------------------------------------
-   Peso: quello di GymLog (gym_measurements); se GymLog non c'è, nm_settings.weight_kg
+   Peso: nella tabella gym_measurements (creata da GymLog, strumento ritirato: i dati restano);
+   se la tabella non c'è, nm_settings.weight_kg
    --------------------------------------------------------------------- */
 
 async function loadWeight() {
@@ -84,7 +85,7 @@ async function loadWeight() {
   state.weight = s && s.weight_kg ? { kg: Number(s.weight_kg), day: s.updated_at ? s.updated_at.slice(0, 10) : null, source: 'nextmeal' } : null;
 }
 
-/** Salva il peso di oggi: in GymLog se c'è (stessa riga del giorno), altrimenti nelle impostazioni. */
+/** Salva il peso di oggi: in gym_measurements se c'è (stessa riga del giorno), altrimenti nelle impostazioni. */
 export async function saveWeight(kg) {
   const day = isoDay();
   if (state.gymlog) {

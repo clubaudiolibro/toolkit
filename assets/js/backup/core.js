@@ -127,7 +127,6 @@ const README = [
   '',
   'Cartelle:',
   '  manifest.json    indice del backup',
-  '  gymlog/          GymLog (gymlog.json è anche un backup valido per «Altro → Backup» di GymLog)',
   '  nextmeal/        NextMeal (nextmeal.json è anche un backup valido per «Impostazioni → Backup» di NextMeal)',
   '  tabshelf/        TabShelf (dati, file delle tablature e miniature; il cestino non è incluso)',
   '  guitar-trainer/  Guitar Trainer (sessioni degli esercizi, flashcard, impostazioni)',

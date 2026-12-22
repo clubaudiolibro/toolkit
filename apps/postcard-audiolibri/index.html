@@ -390,17 +390,25 @@ const FONTS = [
 ];
 function fontInfo(name) { return FONTS.find(f => f.n === name) || FONTS[0]; }
 function fam(name) { const f = fontInfo(name); return '"' + f.n + '", ' + f.fb; }
-// un <link> per famiglia: se una famiglia non si carica, le altre funzionano comunque
-const fontsReady = Promise.all(FONTS.map(f => new Promise(resolve => {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=' + f.n.replace(/ /g, '+') + (f.w ? ':' + f.w : '') + '&display=swap';
-  link.onload = link.onerror = () => resolve();
-  document.head.appendChild(link);
-  setTimeout(resolve, 8000);
-})));
+// Un <link> per famiglia, caricato solo quando serve: all'avvio il font scelto, gli altri quando si apre l'elenco dei font.
+const fontLoads = new Map();
+function loadFamily(name) {
+  if (fontLoads.has(name)) return fontLoads.get(name);
+  const f = fontInfo(name);
+  const p = new Promise(resolve => {
+    let late = false;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + f.n.replace(/ /g, '+') + (f.w ? ':' + f.w : '') + '&display=swap';
+    link.onload = () => { resolve(); if (late) schedulePreview(); };                    // arrivato in ritardo: ridisegna
+    link.onerror = () => { fontLoads.delete(name); link.remove(); resolve(); };         // si riprova al prossimo disegno
+    document.head.appendChild(link);
+    setTimeout(() => { late = true; resolve(); }, 8000);
+  });
+  fontLoads.set(name, p); return p;
+}
 async function ensureFonts(list) {
-  await fontsReady;
+  await Promise.all(FONTS.filter(f => list.some(x => x.includes('"' + f.n + '"'))).map(f => loadFamily(f.n)));
   try { await Promise.all(list.map(f => document.fonts.load(f, 'Aa•'))); } catch (e) {}
 }
 
@@ -1063,12 +1071,26 @@ function syncEditor() {
   const it = items[current] || {};
   EDIT_MAP.forEach(([id, key]) => { $(id).value = it[key] || ''; });
 }
+/* Titolo modificato: la copertina segue il nuovo titolo. Mentre si scrive resta solo in memoria;
+   si salva una volta sola, quando si lascia il campo. */
+let typedKey = null;
+function followCover(from, to) {
+  if (from === to || !coverBlobs.has(from)) return;
+  const blob = coverBlobs.get(from), temp = from === typedKey;
+  if (coverBlobs.has(to)) typedKey = null;                            // quel titolo ha già la sua copertina
+  else { setCover(to, blob, false, true); typedKey = to; }
+  if (temp && !items.some(x => bookKey(x.t) === from)) {              // titolo a metà: non serve più
+    covers.delete(from); coverBlobs.delete(from); palCache.delete(from);
+    if (coverURLs.has(from)) { URL.revokeObjectURL(coverURLs.get(from)); coverURLs.delete(from); }
+  }
+}
+$('eT').addEventListener('change', () => { if (typedKey && coverBlobs.has(typedKey)) IDB.put(typedKey, coverBlobs.get(typedKey)); typedKey = null; });
 EDIT_MAP.forEach(([id]) => $(id).addEventListener('input', () => {
   if (!items[current]) return;
   const it = items[current], oldKey = bookKey(it.t);
   EDIT_MAP.forEach(([i2, key]) => { it[key] = $(i2).value; });
   it.q = [it.n, it.d, it.num ? '#' + (numberLabel(it.num) || it.num) : ''].filter(Boolean).join(' · ');
-  if (oldKey !== bookKey(it.t) && coverBlobs.has(oldKey)) setCover(bookKey(it.t), coverBlobs.get(oldKey), true, true);
+  followCover(oldKey, bookKey(it.t));
   $('eNum').setCustomValidity(it.num && !numberLabel(it.num) ? 'Inserisci un numero intero da 0 a 999.' : '');
   renderList(); schedulePreview();
 }));
@@ -1504,6 +1526,7 @@ stage.addEventListener('drop', async e => {
 
 /* ================= comandi ================= */
 function fillFontSelect(sel) {
+  ['pointerenter', 'pointerdown', 'focus'].forEach(ev => sel.addEventListener(ev, () => FONTS.forEach(f => loadFamily(f.n)), { once: true }));
   FONTS.forEach(f => { const o = document.createElement('option'); o.value = f.n; o.textContent = f.n; o.style.fontFamily = fam(f.n); sel.appendChild(o); });
 }
 fillFontSelect($('font'));
@@ -1581,14 +1604,15 @@ $('none').addEventListener('click', () => { visibleIndices().forEach(i => checke
 
 /* ================= avvio ================= */
 const coversLoaded = (async () => {
+  loadFamily(S.font);
   syncInputs(); fillTpls(); renderList(); syncEditor(); drawPreview();
   await IDB.open();
   const all = await IDB.all();
   for (const [k, blob] of all) { try { await setCover(k, blob, false, true); } catch (e) {} }
   if (all.length) { $('coverMsg').textContent = all.length + ' copertine recuperate dalla sessione precedente.'; renderList(); drawPreview(); }
-  fontsReady.then(() => schedulePreview());
 })();
 </script>
+<script src="../../assets/js/toolbox-config.js"></script>
 <script src="../../assets/js/toolbox-auth.js"></script>
 <script src="cloud.js"></script>
 </body>
