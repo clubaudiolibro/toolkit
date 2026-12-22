@@ -2,6 +2,7 @@
 import { makeBook } from './foliate/view.js';
 import { Overlayer } from './foliate/overlayer.js';
 import { ZipReader, BlobReader, TextWriter, configure } from './foliate/vendor/zip.js';
+import { creaRicerca } from './cerca.js';
 import * as Dati from './dati.js';
 
 const $ = id => document.getElementById(id);
@@ -146,15 +147,19 @@ $('meno').onclick = () => cambiaMisura(-10); $('piu').onclick = () => cambiaMisu
 /* =============== lettura =============== */
 let vista = null, libro = null, giro = 0, scelta = null;   // giro: annulla un'apertura superata da un'altra
 
-function chiudiFogli() { for (const [f, b] of [['aspetto', 'apri-aspetto'], ['segni', 'apri-segni']]) { $(f).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
+function chiudiFogli() { for (const [f, b] of [['aspetto', 'apri-aspetto'], ['segni', 'apri-segni'], ['cerca', 'apri-cerca']]) { $(f).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
 function nascondiAzione() { $('azione').hidden = true; scelta = null; }
 function mostraFoglio(f, b) { const apri = $(f).hidden; chiudiFogli(); nascondiAzione(); $(f).hidden = !apri; $(b).setAttribute('aria-expanded', String(apri)); }
 $('apri-aspetto').onclick = () => mostraFoglio('aspetto', 'apri-aspetto');
-$('apri-segni').onclick = () => { disegnaSegni(); mostraFoglio('segni', 'apri-segni'); };
+$('apri-segni').onclick = () => { if (!vista) return; disegnaSegni(); mostraFoglio('segni', 'apri-segni'); $('l-indice').querySelector('[aria-current]')?.scrollIntoView({ block: 'center' }); };
+$('apri-cerca').onclick = () => { if (!vista) return; mostraFoglio('cerca', 'apri-cerca'); if (!$('cerca').hidden) $('q').select(); };
+for (const b of $('schede').children) b.onclick = () => {
+  for (const x of $('schede').children) { x.setAttribute('aria-pressed', String(x === b)); $('l-' + x.dataset.lista).hidden = x !== b; }
+};
 
 function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
-  vista = libro = null; chiudiFogli(); nascondiAzione();
+  vista = libro = null; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
 async function apri(l) {
   const mio = ++giro;
@@ -170,13 +175,13 @@ async function apri(l) {
     $('libro').replaceChildren(v);
     await v.open(file);
     if (mio !== giro) { v.close(); return; }
-    vista = v; libro = l;
+    vista = v; libro = l; ricerca = creaRicerca(v);
     v.addEventListener('load', e => preparaCapitolo(e.detail.doc, e.detail.index));
     v.addEventListener('relocate', e => spostato(e.detail));
-    v.addEventListener('create-overlay', e => { for (const ev of l.evidenziazioni) if (Math.floor(ev.ordine) === e.detail.index) v.addAnnotation({ value: ev.cfi }); });
-    v.addEventListener('draw-annotation', e => e.detail.draw(Overlayer.highlight, { color: '#ffd23f' }));
-    v.addEventListener('show-annotation', e => mostraAzione('Togli evidenziazione', e.detail.range, () => togliEvidenziazione(e.detail.value)));
-    v.addEventListener('link', () => { $('indietro').hidden = false; });
+    v.addEventListener('create-overlay', e => { for (const ev of l.evidenziazioni) if (Math.floor(ev.ordine) === e.detail.index) v.addAnnotation({ value: ev.cfi }); if (trovato?.indice === e.detail.index) segnaTrovato(); });
+    v.addEventListener('draw-annotation', e => e.detail.annotation.cerca ? e.detail.draw(Overlayer.outline, { color: '#3b6fd1' }) : e.detail.draw(Overlayer.highlight, { color: '#ffd23f' }));
+    v.addEventListener('show-annotation', e => l.evidenziazioni.some(x => x.cfi === e.detail.value) && mostraAzione('Togli evidenziazione', e.detail.range, () => togliEvidenziazione(e.detail.value)));
+    v.addEventListener('link', saltato);
     v.renderer.setAttribute('max-inline-size', '680px'); v.renderer.setAttribute('margin', '24px');
     v.renderer.setStyles?.(cssPagina());
     await v.init({ lastLocation: l.posizione || null, showTextStart: false });
@@ -210,13 +215,19 @@ function spostato(d) {
   }
   $('segna').setAttribute('aria-pressed', String(qui().length > 0));
 }
-const gira = avanti => { chiudiFogli(); return avanti ? vista?.goRight() : vista?.goLeft(); };
+let passi = 0;   // «Torna dov'eri» compare dopo un salto e se ne va quando si riprende a leggere da lì
+function saltato() { passi = 0; $('indietro').hidden = false; }
+function salta(dove) { chiudiFogli(); saltato(); return vista.goTo(dove); }
+const gira = avanti => { chiudiFogli(); if (++passi > 4) $('indietro').hidden = true; return avanti ? vista?.goRight() : vista?.goLeft(); };
 $('prima').onclick = () => gira(false); $('dopo').onclick = () => gira(true);
 $('indietro').onclick = () => { vista?.history.back(); $('indietro').hidden = !vista?.history.canGoBack; };
 
 function tasto(e) {
-  if ($('lettura').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('lettura').hidden) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && vista) { e.preventDefault(); if ($('cerca').hidden) $('apri-cerca').click(); else $('q').select(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') { chiudiFogli(); nascondiAzione(); return; }
+  if (e.target.closest?.('input')) return;
   const suPulsante = e.target.closest?.('button') && e.key === ' ';
   if (e.shiftKey && e.key !== ' ' || suPulsante) return;   // Maiusc+frecce serve a selezionare
   if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); gira(true); }
@@ -338,12 +349,55 @@ async function togliEvidenziazione(cfi) {
   catch (e) { messaggio('Evidenziazione tolta, ma la citazione è rimasta nell\'archivio. ' + spiega(e)); }
 }
 
+/* ---------- indice ---------- */
+function disegnaIndice() {
+  const righe = [], qui = vista.lastLocation?.tocItem;
+  const scorri = (voci, livello) => { for (const v of voci || []) {
+    const li = el('li'), b = el('button', 'vai', v.label?.trim() || 'Senza titolo');
+    b.type = 'button'; b.style.setProperty('--livello', livello);
+    if (v.href) b.onclick = () => salta(v.href); else b.disabled = true;
+    if (qui && v.id === qui.id) b.setAttribute('aria-current', 'true');
+    li.append(b); righe.push(li); scorri(v.subitems, livello + 1);
+  } };
+  scorri(vista.book.toc, 0);
+  $('l-indice').replaceChildren(...(righe.length ? righe : [el('li', 'niente', 'Questo ePub non ha un indice dei capitoli.')]));
+}
+
+/* ---------- ricerca ---------- */
+let ricerca = null, trovato = null, giroRicerca = 0, tRicerca;
+const MASSIMO = 300;
+const segnaTrovato = togli => { if (trovato && vista && !libro.evidenziazioni.some(x => x.cfi === trovato.cfi)) vista.addAnnotation({ value: trovato.cfi, cerca: true }, togli); };
+function scordaTrovato() { segnaTrovato(true); trovato = null; $('risultati').querySelector('[aria-current]')?.removeAttribute('aria-current'); }
+function azzeraRicerca() { giroRicerca++; clearTimeout(tRicerca); ricerca = trovato = null; $('q').value = $('esito').textContent = ''; $('risultati').replaceChildren(); }
+async function cerca() {
+  const mio = ++giroRicerca, frase = $('q').value.trim();
+  clearTimeout(tRicerca); scordaTrovato(); $('risultati').replaceChildren(); $('esito').textContent = '';
+  if (!ricerca || frase.length < 2) return;
+  $('esito').textContent = 'Cerco…';
+  let n = 0;
+  try {
+    for await (const r of ricerca(frase)) {
+      if (mio !== giroRicerca) return;
+      if (n === MASSIMO) { $('esito').textContent = 'Più di ' + MASSIMO + ' risultati: ecco i primi. Prova una frase più precisa.'; return; }
+      const li = el('li'), b = el('button', 'vai'), t = el('span');
+      b.type = 'button'; t.append(r.pre, el('mark', '', r.trovato), r.post); b.append(el('small', '', r.capitolo), t);
+      b.onclick = () => { scordaTrovato(); trovato = r; b.setAttribute('aria-current', 'true'); salta(r.cfi).then(() => { if (trovato === r) segnaTrovato(); }); };
+      li.append(b); $('risultati').append(li);
+      $('esito').textContent = 'Cerco… ' + ++n;
+    }
+    if (mio === giroRicerca) $('esito').textContent = !n ? 'Nessun risultato.' : n === 1 ? '1 risultato' : n + ' risultati';
+  } catch (e) { console.warn(e); if (mio === giroRicerca) $('esito').textContent = 'La ricerca si è interrotta. Riprova.'; }
+}
+$('q').oninput = () => { giroRicerca++; clearTimeout(tRicerca); tRicerca = setTimeout(cerca, 350); };
+$('q').onkeydown = e => { if (e.key === 'Enter') cerca(); };
+
 function disegnaSegni() {
+  disegnaIndice();
   const riga = (x, sopra, testo, togli) => {
     const li = el('li'), vai = el('button', 'vai'), via = el('button', 'via');
     vai.type = via.type = 'button';
     vai.append(el('small', '', sopra), el('span', '', testo));
-    vai.onclick = () => { chiudiFogli(); vista.goTo(x.cfi); };
+    vai.onclick = () => salta(x.cfi);
     via.innerHTML = CESTINO; via.title = 'Togli'; via.setAttribute('aria-label', 'Togli: ' + testo.slice(0, 40)); via.onclick = togli;
     li.append(vai, via); return li;
   };

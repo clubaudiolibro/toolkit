@@ -51,7 +51,8 @@
       <button class="b" id="chiudi" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Libri</span></button>
       <p id="titolo"></p>
       <button class="b tondo" id="segna" type="button" aria-pressed="false" aria-label="Segnalibro in questa pagina" title="Segnalibro in questa pagina"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-      <button class="b tondo" id="apri-segni" type="button" aria-expanded="false" aria-controls="segni" aria-label="Segnalibri ed evidenziazioni" title="Segnalibri ed evidenziazioni"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+      <button class="b tondo" id="apri-segni" type="button" aria-expanded="false" aria-controls="segni" aria-label="Indice, segnalibri ed evidenziazioni" title="Indice, segnalibri ed evidenziazioni"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+      <button class="b tondo" id="apri-cerca" type="button" aria-expanded="false" aria-controls="cerca" aria-label="Cerca nel libro" title="Cerca nel libro (Ctrl+F)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
       <button class="b tondo" id="apri-aspetto" type="button" aria-expanded="false" aria-controls="aspetto" aria-label="Aspetto della pagina" title="Aspetto della pagina"><b aria-hidden="true">Aa</b></button>
     </header>
     <div id="pagina">
@@ -68,9 +69,16 @@
       <h2>Testo</h2>
       <div class="misura"><button class="tk-btn" id="meno" type="button" aria-label="Testo più piccolo">A−</button><output id="misura"></output><button class="tk-btn" id="piu" type="button" aria-label="Testo più grande">A+</button></div>
     </section>
-    <section class="foglio" id="segni" aria-label="Segnalibri ed evidenziazioni" hidden>
-      <h2>Segnalibri</h2><ul id="l-segnalibri"></ul>
-      <h2>Evidenziazioni</h2><ul id="l-evidenziazioni"></ul>
+    <section class="foglio" id="segni" aria-label="Indice, segnalibri ed evidenziazioni" hidden>
+      <div class="tk-seg" id="schede" role="group" aria-label="Cosa mostrare">
+        <button type="button" data-lista="indice" aria-pressed="true">Indice</button><button type="button" data-lista="segnalibri" aria-pressed="false">Segnalibri</button><button type="button" data-lista="evidenziazioni" aria-pressed="false">Evidenziazioni</button>
+      </div>
+      <ul id="l-indice"></ul><ul id="l-segnalibri" hidden></ul><ul id="l-evidenziazioni" hidden></ul>
+    </section>
+    <section class="foglio" id="cerca" aria-label="Cerca nel libro" hidden>
+      <input class="tk-input" id="q" type="search" placeholder="Parola o frase" aria-label="Parola o frase da cercare" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <p id="esito" role="status"></p>
+      <ul id="risultati"></ul>
     </section>
     <div id="azione" hidden><button type="button"></button></div>
   </div>
