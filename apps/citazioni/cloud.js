@@ -319,7 +319,9 @@
       let note = "";
       /* prima importazione dopo la sostituzione dell'archivio: la data di partenza è l'ultima evidenziazione già in archivio */
       if (!state.kobo_dal) {
-        const matched = list.filter(it => it.data && known(normQ(it.q)));
+        // le citazioni evidenziate nel Lettore ePub sono recenti: qui non contano, sposterebbero in avanti la data
+        const knownOld = makeMatcher(existing.filter(r => r.origine !== "epub"));
+        const matched = list.filter(it => it.data && knownOld(normQ(it.q)));
         const last = matched.reduce((m, it) => (it.data > m ? it.data : m), "");
         const dal = last || state.ripristino_il || new Date().toISOString();
         await setState({ kobo_dal: dal });

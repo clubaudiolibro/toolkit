@@ -14,6 +14,8 @@ libreria/libreria.json   preferiti (libri e copertine si ricreano da Notion)
 citazioni/citazioni.json   archivio online: testi, già create, numeri dei file
 audiolibri/, citazioni/, postcard-audiolibri/   impostazioni.json: impostazioni e template salvati nel browser (+ copertine)
 ```
+Il **Lettore ePub** non è nel backup: i libri ci stanno solo durante la lettura e le frasi evidenziate sono già nell'archivio delle Citazioni.
+
 Come si comporta il ripristino:
 - **NextMeal**: sostituisce catalogo, pasti tipo, pasti registrati, profilo e frequenze in un'unica operazione (`nm_restore`). Il peso corporeo non è incluso.
 - **Guitar Trainer**: *integra* come la sincronizzazione dell'app: aggiunge le sessioni che mancano; impostazioni e flashcard cambiano solo se nel backup sono più recenti. Non cancella nulla. (Nei backup fatti prima, la parte di Music Theory viene indicata come «non supportata»: quei dati non esistono più.)

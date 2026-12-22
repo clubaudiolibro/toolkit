@@ -12,6 +12,7 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 | Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `libreria.sql`, `libreria-preferiti.sql` |
 | Audiolibri | **Audiobook card** — carte collezionabili 63×88 mm con cornice, in due sezioni: **Postcard** (cartoline degli ascolti) e **Citazioni** (dalle evidenziazioni del Kobo o da CSV/Excel). Parti comuni (cornice, palette, fogli A4) in `assets/js/audiobook-card.js` e `assets/css/audiobook-card.css` | `apps/audiobook-card/` (ingresso), `apps/postcard-audiolibri/`, `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md); Postcard: «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql`, `citazioni.sql` |
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
+| Utility | **Lettore ePub** — lettura nel browser, con segnalibri e citazioni | `apps/lettore/` | [lettore](docs/strumenti/lettore.md) | `lettore.sql`, `citazioni.sql` |
 | Benessere | **NextMeal** — cosa mangiare al prossimo pasto | `apps/nextmeal/` | [nextmeal](docs/strumenti/nextmeal.md) | `nextmeal.sql` |
 
 ## Struttura della repo

@@ -61,7 +61,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.5",
+    version: "3.6",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -117,6 +117,16 @@ const APPS = [
     version: "1.1",
     tags: ["Pasti", "Telefono", "Cloud"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 4.5v3.5a1.5 1.5 0 0 0 3 0V4.5M5 9.5V19.5M20.5 19.5V4.5c-1.6.9-2.5 3-2.5 5.5h2.5"/></svg>'
+  },
+  {
+    id: "lettore",
+    title: "Lettore ePub",
+    description: "Leggi gli ePub nel browser: riprendi da dove eri arrivato, metti segnalibri ed evidenzi le frasi, che entrano da sole nelle Citazioni.",
+    url: "./apps/lettore/index.html",
+    category: "utility",
+    version: "1.0",
+    tags: ["ePub", "Segnalibri", "Citazioni"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.8-5-2.2-9-2.2v13c4 0 7 .4 9 2.2 2-1.8 5-2.2 9-2.2v-13c-4 0-7 .4-9 2.2zM12 7v13"/></svg>'
   }
 ];
 
@@ -127,6 +137,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-22", app: "lettore", version: "1.0", text: "Nuovo strumento, primo della categoria Utility: lettura degli ePub con segnalibri, punto di lettura ricordato, cinque colori di pagina ed evidenziazioni che entrano nelle Citazioni senza doppioni." },
+  { date: "2026-12-22", app: "citazioni", version: "3.6", text: "Riceve le frasi evidenziate nel Lettore ePub; l'import dal Kobo le riconosce e non le raddoppia." },
   { date: "2026-12-22", app: "audiolibri", version: "1.7", text: "Pulsante «Sincronizza ora» in fondo; copertine nella scheda del libro e nel mese scelto in «Continuità di ascolto»; gli aggiornamenti non azzerano più i filtri; avviso visibile se il cloud non risponde; ritocchi su telefono e tema scuro." },
   { date: "2026-12-22", app: "audiolibri", version: "1.6", text: "Più snello: tolti gli Indicatori principali, le Ore in un intervallo e dieci grafici non usati." },
   { date: "2026-12-22", app: "toolbox", version: "3.12", text: "GymLog tolto dalla Toolbox (i dati restano nel database). La home si apre anche senza rete, il carattere è nella repo e le pagine non aspettano più Google, con la connessione instabile non compare più «Sessione scaduta» per errore." },
