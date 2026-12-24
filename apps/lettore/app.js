@@ -159,7 +159,7 @@ for (const b of $('schede').children) b.onclick = () => {
 
 function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
-  vista = libro = riguarda = controlla = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
+  vista = libro = riguarda = controlla = inizio = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
 async function apri(l) {
   const mio = ++giro;
@@ -184,6 +184,7 @@ async function apri(l) {
     v.addEventListener('link', saltato);
     v.renderer.setAttribute('max-inline-size', '680px'); v.renderer.setAttribute('margin', '24px');
     v.renderer.setStyles?.(cssPagina());
+    separaGesti(v); if (!v.isFixedLayout) tieniFerma(v.renderer);
     await v.init({ lastLocation: l.posizione || null, showTextStart: false });
     if (mio !== giro) return;
     $('carico').hidden = true;
@@ -207,7 +208,7 @@ setInterval(() => controlla?.(), 500);   // rete di sicurezza: alcuni browser An
 function spostato(d) {
   if (!libro) return;
   // al rilascio del dito foliate riallinea la pagina anche se non è cambiata: il pulsante deve restare
-  if (d.cfi !== precedente) { nascondiAzione(); riguarda?.(); }
+  if (d.cfi !== precedente) { inizio = null; nascondiAzione(); riguarda?.(); }
   $('capitolo').textContent = d.tocItem?.label?.trim() || '';
   $('percento').textContent = perc(d.fraction);
   if (d.cfi && d.cfi !== precedente) {
@@ -272,12 +273,13 @@ $('segna').onclick = () => {
 
 /* ---------- evidenziazioni ---------- */
 const pulisci = s => String(s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim();
-function inizioPagina(range) {
+function testoRange(range) {
   if (!range) return '';
   const pezzo = range.cloneContents();
   pezzo.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,div,br').forEach(n => n.after(' '));
-  return pulisci(pezzo.textContent).slice(0, 120);
+  return pulisci(pezzo.textContent);
 }
+const inizioPagina = range => testoRange(range).slice(0, 120);
 /** Testo della selezione: tra un paragrafo e l'altro serve uno spazio, che Range.toString() non mette. */
 function testoSelezione(doc, range) {
   const sel = doc.getSelection();
@@ -285,13 +287,17 @@ function testoSelezione(doc, range) {
 }
 let dito = matchMedia('(hover: none) and (pointer: coarse)').matches;   // poi vale l'ultimo tocco o clic
 function preparaCapitolo(doc, index) {
-  let sceltaPrima = false, tSel;
+  let tSel;
   const selezione = () => { const sel = doc.getSelection(); return sel && !sel.isCollapsed && sel.rangeCount ? sel : null; };
   const proponi = () => {
     const sel = vista && selezione();
     if (!sel) return;
-    const range = sel.getRangeAt(0).cloneRange(), testo = testoSelezione(doc, range);
-    if (testo) mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo), true);
+    let range = sel.getRangeAt(0).cloneRange(), testo;
+    if (dito && !vista.isFixedLayout) { range = nellaPagina(range); testo = testoRange(range); } else testo = testoSelezione(doc, range);
+    if (!testo) return;
+    mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo), true);
+    $('continua').hidden = !(dito && finoInFondo(range));
+    seguito = () => continua(doc, range);
   };
   const guarda = () => setTimeout(proponi, 10);
   riguarda = () => { if (dito) guarda(); };
@@ -300,18 +306,74 @@ function preparaCapitolo(doc, index) {
   doc.addEventListener('pointerup', guarda);
   doc.addEventListener('touchend', guarda);
   // Col dito, pressione lunga e maniglie non mandano pointerup né touchend: l'unico segnale sicuro è selectionchange.
-  doc.addEventListener('selectionchange', () => {
+  // Fermandolo qui, foliate non gira pagina da solo quando la selezione arriva al bordo: per proseguire c'è «Continua».
+  doc.addEventListener('selectionchange', e => {
     if (!dito) return;
+    e.stopImmediatePropagation();
     clearTimeout(tSel);
     tSel = setTimeout(() => { if (selezione()) proponi(); else if (daSelezione) nascondiAzione(); }, 250);
-  });
-  // Se il dito sta selezionando, trascinarlo allunga la selezione: non deve anche far scorrere la pagina.
-  doc.addEventListener('touchstart', () => { sceltaPrima = !!selezione(); }, { capture: true, passive: true });
-  doc.addEventListener('touchmove', e => { if (!sceltaPrima && selezione()) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  }, true);
+  separaGesti(doc);
   doc.addEventListener('keyup', e => { if (e.key.startsWith('Arrow') || e.key === 'Shift') guarda(); });
   doc.addEventListener('keydown', tasto);
   doc.addEventListener('wheel', rotella, { passive: true });
 }
+
+/* ---------- dito: scorrere o selezionare ----------
+   Gira pagina solo un gesto rapido e orizzontale, e mai mentre c'è del testo selezionato. */
+const staSelezionando = () => { const s = vista?.renderer?.getContents?.()[0]?.doc?.getSelection(); return !!s && !s.isCollapsed; };
+let scorre = null;   // null: gesto ancora da capire; true: scorrimento; false: tutt'altro
+function separaGesti(dove) {
+  let x, y, t;
+  dove.addEventListener('touchstart', e => { if (e.touches.length > 1) return; ({ screenX: x, screenY: y } = e.touches[0]); t = e.timeStamp; scorre = staSelezionando() ? false : null; }, { capture: true, passive: true });
+  dove.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 || vista?.isFixedLayout) return;
+    if (scorre === null) {
+      const dx = Math.abs(e.touches[0].screenX - x), dy = Math.abs(e.touches[0].screenY - y);
+      if (e.timeStamp - t > 300) scorre = false;            // dito fermo prima di muoversi: vuole selezionare
+      else if (Math.max(dx, dy) >= 10) scorre = dx > dy * 1.2;
+    }
+    if (staSelezionando()) scorre = false;
+    if (!scorre) e.stopImmediatePropagation();
+  }, { capture: true, passive: true });
+}
+/** Trascinando le maniglie verso il bordo il browser sposta da solo il testo: lo si rimette alla pagina giusta. */
+function tieniFerma(r) {
+  let fermo = null;
+  r.addEventListener('relocate', () => { fermo = r.start; });
+  r.addEventListener('scroll', () => {
+    if (!dito || fermo === null || scorre || !staSelezionando()) return;
+    const d = (fermo - r.start) * (vista.book?.dir === 'rtl' ? -1 : 1);
+    if (Math.abs(d) > 1) r.scrollBy(d, d);
+  });
+}
+
+/* ---------- dito: citazioni a cavallo di due pagine ---------- */
+let inizio = null, seguito = null;   // inizio: dove comincia una citazione che prosegue nella pagina dopo
+/** Taglia la selezione a ciò che si vede (il dito può prendere testo della pagina accanto) e la unisce all'eventuale inizio nella pagina prima. */
+function nellaPagina(range) {
+  const pag = vista.lastLocation?.range, doc = range.startContainer.ownerDocument;
+  if (pag && pag.startContainer.ownerDocument === doc) {
+    if (range.compareBoundaryPoints(Range.START_TO_START, pag) < 0) range.setStart(pag.startContainer, pag.startOffset);
+    if (range.compareBoundaryPoints(Range.END_TO_END, pag) > 0) range.setEnd(pag.endContainer, pag.endOffset);
+  }
+  if (inizio?.startContainer.ownerDocument === doc) range.setStart(inizio.startContainer, inizio.startOffset);
+  return range;
+}
+/** La selezione arriva all'ultima parola della pagina, e il capitolo prosegue? */
+function finoInFondo(range) {
+  const pag = vista.lastLocation?.range, r = vista.renderer;
+  if (!pag || pag.endContainer.ownerDocument !== range.endContainer.ownerDocument || !(r.page < r.pages - 2)) return false;
+  const resto = pag.cloneRange(); resto.setStart(range.endContainer, range.endOffset);
+  return !/[\p{L}\p{N}]/u.test(resto.toString());
+}
+async function continua(doc, range) {
+  doc.getSelection().removeAllRanges();
+  await vista.next();
+  inizio = range;
+  messaggio('Ora seleziona fin dove arriva la citazione');
+}
+
 let daSelezione = false;
 /** Col dito il pulsante sta in basso al centro, perché vicino al testo c'è già il menu Copia/Condividi del telefono. */
 function mostraAzione(etichetta, range, fai, selezionando = false) {
@@ -319,6 +381,7 @@ function mostraAzione(etichetta, range, fai, selezionando = false) {
   const visibili = [...range.getClientRects()].filter(r => r.width && cornice.left + r.right > area.left && cornice.left + r.left < area.right);
   const r = visibili[0]; if (!r) return;
   const a = $('azione'), b = a.firstElementChild;
+  $('continua').hidden = true;
   if (b.textContent !== etichetta) b.textContent = etichetta; scelta = fai; a.hidden = false; a.classList.toggle('basso', dito); daSelezione = selezionando;
   if (dito) { a.style.top = a.style.left = ''; return; }
   const alto = cornice.top + r.top - 54;
@@ -328,10 +391,12 @@ function mostraAzione(etichetta, range, fai, selezionando = false) {
 }
 $('azione').addEventListener('pointerdown', e => e.preventDefault());   // toccare il pulsante non deve annullare la selezione
 $('azione').firstElementChild.onclick = () => { const f = scelta; nascondiAzione(); f?.(); };
+$('continua').onclick = () => { const f = seguito; nascondiAzione(); f?.(); };
 
 const salvaEvidenziazioni = l => Dati.salva(l.id, { evidenziazioni: l.evidenziazioni });
 async function evidenzia(doc, index, range, testo) {
   const l = libro, v = vista, cfi = v.getCFI(index, range);
+  inizio = null;
   doc.getSelection().removeAllRanges();
   if (l.evidenziazioni.some(x => x.cfi === cfi)) return;
   // posizione nel libro, come per il Kobo: numero del capitolo + quanto si è avanti nel capitolo
