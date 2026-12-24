@@ -124,7 +124,7 @@ const APPS = [
     description: "Leggi gli ePub nel browser: riprendi da dove eri arrivato, metti segnalibri ed evidenzi le frasi, che entrano da sole nelle Citazioni.",
     url: "./apps/lettore/index.html",
     category: "utility",
-    version: "1.1",
+    version: "1.2",
     tags: ["Indice e ricerca", "Segnalibri", "Citazioni"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.8-5-2.2-9-2.2v13c4 0 7 .4 9 2.2 2-1.8 5-2.2 9-2.2v-13c-4 0-7 .4-9 2.2zM12 7v13"/></svg>'
   }
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-24", app: "lettore", version: "1.2", text: "Su telefono e tablet si evidenziano le frasi col dito: selezionando il testo compare in basso il pulsante «Evidenzia»." },
   { date: "2026-12-22", app: "lettore", version: "1.1", text: "Indice dei capitoli e ricerca nel testo di tutto il libro (anche con Ctrl+F)." },
   { date: "2026-12-22", app: "lettore", version: "1.0", text: "Nuovo strumento, primo della categoria Utility: lettura degli ePub con segnalibri, punto di lettura ricordato, cinque colori di pagina ed evidenziazioni che entrano nelle Citazioni senza doppioni." },
   { date: "2026-12-22", app: "citazioni", version: "3.6", text: "Riceve le frasi evidenziate nel Lettore ePub; l'import dal Kobo le riconosce e non le raddoppia." },

@@ -159,7 +159,7 @@ for (const b of $('schede').children) b.onclick = () => {
 
 function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
-  vista = libro = null; azzeraRicerca(); chiudiFogli(); nascondiAzione();
+  vista = libro = riguarda = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
 async function apri(l) {
   const mio = ++giro;
@@ -202,10 +202,11 @@ function chiudi() {
 $('chiudi').onclick = () => { location.hash = ''; };
 
 /* ---------- posizione ---------- */
-let precedente = '';
+let precedente = '', riguarda = null;   // riguarda: ripropone «Evidenzia» se dopo il cambio pagina c'è ancora una selezione
 function spostato(d) {
   if (!libro) return;
-  nascondiAzione();
+  // al rilascio del dito foliate riallinea la pagina anche se non è cambiata: il pulsante deve restare
+  if (d.cfi !== precedente) { nascondiAzione(); riguarda?.(); }
   $('capitolo').textContent = d.tocItem?.label?.trim() || '';
   $('percento').textContent = perc(d.fraction);
   if (d.cfi && d.cfi !== precedente) {
@@ -282,30 +283,46 @@ function testoSelezione(doc, range) {
   return pulisci(sel && !sel.isCollapsed ? sel.toString() : range.toString());
 }
 function preparaCapitolo(doc, index) {
-  const guarda = () => setTimeout(() => {
-    const sel = doc.getSelection();
-    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  let dito = false, sceltaPrima = false, tSel;
+  const selezione = () => { const sel = doc.getSelection(); return sel && !sel.isCollapsed && sel.rangeCount ? sel : null; };
+  const proponi = () => {
+    const sel = vista && selezione();
+    if (!sel) return;
     const range = sel.getRangeAt(0).cloneRange(), testo = testoSelezione(doc, range);
-    if (testo) mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo));
-  }, 10);
-  doc.addEventListener('pointerdown', () => { chiudiFogli(); nascondiAzione(); });
+    if (testo) mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo), dito);
+  };
+  const guarda = () => setTimeout(proponi, 10);
+  riguarda = () => { if (dito) guarda(); };
+  doc.addEventListener('pointerdown', e => { dito = e.pointerType !== 'mouse'; chiudiFogli(); nascondiAzione(); });
   doc.addEventListener('pointerup', guarda);
   doc.addEventListener('touchend', guarda);
+  // Col dito, pressione lunga e maniglie non mandano pointerup né touchend: l'unico segnale sicuro è selectionchange.
+  doc.addEventListener('selectionchange', () => {
+    if (!dito) return;
+    clearTimeout(tSel);
+    tSel = setTimeout(() => { if (selezione()) proponi(); else if ($('azione').classList.contains('basso')) nascondiAzione(); }, 250);
+  });
+  // Se il dito sta selezionando, trascinarlo allunga la selezione: non deve anche far scorrere la pagina.
+  doc.addEventListener('touchstart', () => { sceltaPrima = !!selezione(); }, { capture: true, passive: true });
+  doc.addEventListener('touchmove', e => { if (!sceltaPrima && selezione()) e.stopImmediatePropagation(); }, { capture: true, passive: true });
   doc.addEventListener('keyup', e => { if (e.key.startsWith('Arrow') || e.key === 'Shift') guarda(); });
   doc.addEventListener('keydown', tasto);
   doc.addEventListener('wheel', rotella, { passive: true });
 }
-function mostraAzione(etichetta, range, fai) {
+/** `basso`: pulsante in fondo alla pagina, perché vicino al testo c'è già il menu Copia/Condividi del telefono. */
+function mostraAzione(etichetta, range, fai, basso = false) {
   const cornice = range.startContainer.ownerDocument.defaultView.frameElement.getBoundingClientRect(), area = $('pagina').getBoundingClientRect();
   const visibili = [...range.getClientRects()].filter(r => r.width && cornice.left + r.right > area.left && cornice.left + r.left < area.right);
   const r = visibili[0]; if (!r) return;
   const a = $('azione'), b = a.firstElementChild;
-  b.textContent = etichetta; scelta = fai; a.hidden = false;
+  b.textContent = etichetta; scelta = fai; a.hidden = false; a.classList.toggle('basso', basso);
+  if (basso) { a.style.top = a.style.left = ''; return; }
   const alto = cornice.top + r.top - 54;
   a.style.top = (alto > 56 ? alto : cornice.top + visibili[visibili.length - 1].bottom + 10) + 'px';
   const meta = a.offsetWidth / 2 + 8;
   a.style.left = Math.min(innerWidth - meta, Math.max(meta, cornice.left + r.left + r.width / 2)) + 'px';
 }
+$('azione').addEventListener('pointerdown', e => e.preventDefault());   // toccare il pulsante non deve annullare la selezione
 $('azione').firstElementChild.onclick = () => { const f = scelta; nascondiAzione(); f?.(); };
 
 const salvaEvidenziazioni = l => Dati.salva(l.id, { evidenziazioni: l.evidenziazioni });
