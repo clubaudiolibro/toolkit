@@ -159,7 +159,7 @@ for (const b of $('schede').children) b.onclick = () => {
 
 function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
-  vista = libro = riguarda = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
+  vista = libro = riguarda = controlla = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
 async function apri(l) {
   const mio = ++giro;
@@ -202,7 +202,8 @@ function chiudi() {
 $('chiudi').onclick = () => { location.hash = ''; };
 
 /* ---------- posizione ---------- */
-let precedente = '', riguarda = null;   // riguarda: ripropone «Evidenzia» se dopo il cambio pagina c'è ancora una selezione
+let precedente = '', riguarda = null, controlla = null;   // riguarda: ripropone «Evidenzia» se dopo il cambio pagina c'è ancora una selezione
+setInterval(() => controlla?.(), 500);   // rete di sicurezza: alcuni browser Android non avvisano quando si seleziona
 function spostato(d) {
   if (!libro) return;
   // al rilascio del dito foliate riallinea la pagina anche se non è cambiata: il pulsante deve restare
@@ -282,17 +283,19 @@ function testoSelezione(doc, range) {
   const sel = doc.getSelection();
   return pulisci(sel && !sel.isCollapsed ? sel.toString() : range.toString());
 }
+let dito = matchMedia('(hover: none) and (pointer: coarse)').matches;   // poi vale l'ultimo tocco o clic
 function preparaCapitolo(doc, index) {
-  let dito = false, sceltaPrima = false, tSel;
+  let sceltaPrima = false, tSel;
   const selezione = () => { const sel = doc.getSelection(); return sel && !sel.isCollapsed && sel.rangeCount ? sel : null; };
   const proponi = () => {
     const sel = vista && selezione();
     if (!sel) return;
     const range = sel.getRangeAt(0).cloneRange(), testo = testoSelezione(doc, range);
-    if (testo) mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo), dito);
+    if (testo) mostraAzione('Evidenzia', range, () => evidenzia(doc, index, range, testo), true);
   };
   const guarda = () => setTimeout(proponi, 10);
   riguarda = () => { if (dito) guarda(); };
+  controlla = () => { if (dito && ($('azione').hidden || daSelezione) && !document.querySelector('.foglio:not([hidden])') && selezione()) proponi(); };
   doc.addEventListener('pointerdown', e => { dito = e.pointerType !== 'mouse'; chiudiFogli(); nascondiAzione(); });
   doc.addEventListener('pointerup', guarda);
   doc.addEventListener('touchend', guarda);
@@ -300,7 +303,7 @@ function preparaCapitolo(doc, index) {
   doc.addEventListener('selectionchange', () => {
     if (!dito) return;
     clearTimeout(tSel);
-    tSel = setTimeout(() => { if (selezione()) proponi(); else if ($('azione').classList.contains('basso')) nascondiAzione(); }, 250);
+    tSel = setTimeout(() => { if (selezione()) proponi(); else if (daSelezione) nascondiAzione(); }, 250);
   });
   // Se il dito sta selezionando, trascinarlo allunga la selezione: non deve anche far scorrere la pagina.
   doc.addEventListener('touchstart', () => { sceltaPrima = !!selezione(); }, { capture: true, passive: true });
@@ -309,14 +312,15 @@ function preparaCapitolo(doc, index) {
   doc.addEventListener('keydown', tasto);
   doc.addEventListener('wheel', rotella, { passive: true });
 }
-/** `basso`: pulsante in fondo alla pagina, perché vicino al testo c'è già il menu Copia/Condividi del telefono. */
-function mostraAzione(etichetta, range, fai, basso = false) {
+let daSelezione = false;
+/** Col dito il pulsante sta in basso al centro, perché vicino al testo c'è già il menu Copia/Condividi del telefono. */
+function mostraAzione(etichetta, range, fai, selezionando = false) {
   const cornice = range.startContainer.ownerDocument.defaultView.frameElement.getBoundingClientRect(), area = $('pagina').getBoundingClientRect();
   const visibili = [...range.getClientRects()].filter(r => r.width && cornice.left + r.right > area.left && cornice.left + r.left < area.right);
   const r = visibili[0]; if (!r) return;
   const a = $('azione'), b = a.firstElementChild;
-  b.textContent = etichetta; scelta = fai; a.hidden = false; a.classList.toggle('basso', basso);
-  if (basso) { a.style.top = a.style.left = ''; return; }
+  if (b.textContent !== etichetta) b.textContent = etichetta; scelta = fai; a.hidden = false; a.classList.toggle('basso', dito); daSelezione = selezionando;
+  if (dito) { a.style.top = a.style.left = ''; return; }
   const alto = cornice.top + r.top - 54;
   a.style.top = (alto > 56 ? alto : cornice.top + visibili[visibili.length - 1].bottom + 10) + 'px';
   const meta = a.offsetWidth / 2 + 8;
