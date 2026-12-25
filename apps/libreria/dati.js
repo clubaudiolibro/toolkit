@@ -209,11 +209,67 @@ window.Dati = (function () {
     };
   })();
 
+  /* ---------- «Sincronizza ora» (supabase/audiolibri-sync.sql) ---------- */
+  const ESITI = {
+    manca_chiave: "Da attivare: manca la chiave di GitHub su Supabase.",
+    chiave_scaduta: "La chiave di GitHub è scaduta: creane una nuova e salvala su Supabase.",
+    permessi: "La chiave di GitHub non ha il permesso di avviare la sincronizzazione.",
+    rete: "GitHub non risponde. Riprova tra poco.",
+    errore: "GitHub ha rifiutato la richiesta. Riprova tra poco."
+  };
+  const attesa = ms => new Promise(r => setTimeout(r, ms));
+  /** Avvia la copia da Notion e aspetta i dati nuovi, consegnati a `arrivati`. → frase da mostrare */
+  async function sincronizza(arrivati) {
+    const guarda = async () => { const r = await rete(); if (r.esito === "nuovi") arrivati(r.archivio); return r; };
+    try {
+      const r = await guarda();   // prima ci si allinea: poi una data diversa vuol dire copia finita
+      if (r.esito === "accesso") return "L’accesso è scaduto: torna alla Toolbox e accedi di nuovo.";
+      if (r.esito !== "nuovi" && r.esito !== "uguali") return navigator.onLine ? "Il cloud non risponde. Riprova tra poco." : "Sei offline: riprova quando torna la rete.";
+      const prima = salvato.quando, client = await Toolbox.getClient();
+      const { data: esito, error } = await client.rpc("audiolibri_sync_avvia");
+      if (error && error.code === "PGRST202") return "Da attivare: va eseguito una volta il file audiolibri-sync.sql su Supabase.";
+      if (error) throw error;
+      if (ESITI[esito]) return ESITI[esito];
+      for (const scadenza = Date.now() + 4 * 60000; Date.now() < scadenza;) {
+        await attesa(4000);
+        await guarda();
+        if (salvato.quando !== prima) { setTimeout(guarda, 15000); return "Fatto: dati aggiornati."; }   // le copertine nuove arrivano poco dopo i dati
+      }
+      return "Ci sta mettendo più del solito. Riapri la Libreria tra qualche minuto.";
+    } catch (e) {
+      console.warn("[sync]", e);
+      return navigator.onLine ? "Non riuscito. Riprova tra poco." : "Sei offline: riprova quando torna la rete.";
+    }
+  }
+
+  /* ---------- CSV ----------
+     Le stesse 18 colonne e gli stessi valori di Notion: si leggono dal cloud, non dalla copia semplificata del telefono. */
+  const COLONNE = [["Titolo", "titolo"], ["Anno Ascolto", "anno_ascolto"], ["Autore", "autore"], ["Consigliato da", "consigliato_da"], ["Durata", "durata"], ["Fine Ascolto", "fine_ascolto"],
+    ["Fisico", "fisico"], ["Genere", "genere"], ["Hype", "hype"], ["Inizio Ascolto", "inizio_ascolto"], ["Narratore", "narratore"], ["N°", "numero"], ["OneDrive", "onedrive"],
+    ["Serie", "serie"], ["Stato", "stato"], ["Volume", "volume"], ["Voto", "voto"], ["epub", "epub"]];
+  /** Scarica un CSV con i libri dati, nello stesso ordine. → frase da mostrare */
+  async function esporta(elenco) {
+    if (!navigator.onLine) return "Per esportare serve la connessione.";
+    try {
+      const righe = new Map((await tutte(await Toolbox.getClient(), "audiolibri", "*")).map(r => [r.pos, r]));
+      const scelte = elenco.map(b => righe.get(b.pos));
+      if (scelte.some((r, i) => !r || (r.titolo || "Senza titolo") !== elenco[i].t)) return "L’archivio è appena cambiato: riapri la Libreria e riprova.";
+      const cella = v => { v = v == null ? "" : String(v); return /[",\n\r;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+      const testo = "\uFEFF" + [COLONNE.map(c => cella(c[0])), ...scelte.map(r => COLONNE.map(c => cella(r[c[1]])))].map(r => r.join(",")).join("\r\n");
+      const d = new Date(), a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([testo], { type: "text/csv;charset=utf-8" }));
+      a.download = `audiolibri-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.csv`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      return elenco.length === 1 ? "Esportato 1 titolo." : `Esportati ${elenco.length} titoli.`;
+    } catch (e) { console.warn("[csv]", e); return "Esportazione non riuscita. Riprova tra poco."; }
+  }
+
   /** Sessione scaduta: login nella home e ritorno qui. */
   async function riaccedi() {
     try { await Toolbox.signOut(); } catch (e) {}
     location.replace(Toolbox.homeUrl() + "?next=" + encodeURIComponent("apps/libreria/"));
   }
 
-  return { preferiti, locale, rete, riaccedi, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
+  return { preferiti, locale, rete, riaccedi, sincronizza, esporta, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
 })();

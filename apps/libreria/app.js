@@ -1,5 +1,5 @@
 /* Libreria — interfaccia.
-   Quattro viste (Sfoglia, Griglia, Elenco, Scaffali) sullo stesso elenco L, ottenuto da D (tutti i libri)
+   Cinque viste (Sfoglia, Griglia, Elenco, Scaffali e Journal, i grafici di journal.js) sullo stesso elenco L, ottenuto da D (tutti i libri)
    con i filtri F e l'ordine ORD. I filtri sono SOLO i campi del database Notion: vedi CAMPI.
    PREF = i preferiti: filtri e ordine salvati con un nome, richiamabili dalla riga in alto.
    Regola per la fluidità: nel carosello esistono solo le poche copertine vicine a quella centrale; mentre si
@@ -15,7 +15,7 @@
     dado: '<rect x="4" y="4" width="16" height="16" rx="4"/><path stroke-width="3" d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
     sfoglia: '<rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/>',
     griglia: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
-    elenco: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', scaffali: '<path d="M3 20h18M6 20V6h4v14M10 20V9h4v11M15 9.5l3.5-1 3 11"/>'
+    elenco: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', journal: '<path d="M4 20h16M6.5 16v-5M12 16V5M17.5 16V8.5"/>', scaffali: '<path d="M3 20h18M6 20V6h4v14M10 20V9h4v11M15 9.5l3.5-1 3 11"/>'
   };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
   const ricorda = { leggi: (k, d) => { try { return localStorage.getItem("libreria." + k) ?? d; } catch (e) { return d; } }, scrivi: (k, v) => { try { localStorage.setItem("libreria." + k, v); } catch (e) {} } };
@@ -46,7 +46,7 @@
 
   let D = [], L = [], F = {}, testo = "", cur = null, I = 0;
   let vista = ricorda.leggi("vista", "sfoglia"), gruppo = ricorda.leggi("gruppo", "s");
-  const VISTE = [["sfoglia", "Sfoglia"], ["griglia", "Griglia"], ["elenco", "Elenco"], ["scaffali", "Scaffali"]], GRUPPI = [["s", "Serie"], ["y", "Anno Ascolto"], ["g", "Genere"]];
+  const VISTE = [["sfoglia", "Sfoglia"], ["griglia", "Griglia"], ["elenco", "Elenco"], ["scaffali", "Scaffali"], ["journal", "Journal"]], GRUPPI = [["s", "Serie"], ["y", "Anno Ascolto"], ["g", "Genere"]];
   if (!VISTE.some(v => v[0] === vista)) vista = "sfoglia";
   if (!GRUPPI.some(g => g[0] === gruppo)) gruppo = "s";
 
@@ -273,6 +273,34 @@
       else e.sort((x, y) => y[1].length - x[1].length || it.compare(x[0], y[0]));
       $("ripiani").innerHTML = e.map(([k, a]) => `<section class="ripiano"><h2>${esc(k)}<small>${a.length} ${a.length === 1 ? "titolo" : "titoli"}</small></h2><div class="senza-barra">${a.map(i => cella(L[i], i)).join("")}</div></section>`).join("") || '<p class="vuoto">Nessuno di questi titoli fa parte di una serie.</p>';
     }
+  };
+  /* Journal: codice e stile si scaricano solo la prima volta che si apre la vista */
+  let journalP = null;
+  const sync = { attivo: false, testo: "" };   // stato di «Sincronizza ora»: resta anche se il Journal si ridisegna
+  function dillo(t) {
+    sync.testo = t;
+    const p = $("j-stato"), b = document.querySelector('#journal [data-fai="sync"]');
+    if (p) p.textContent = t;
+    if (b) { b.disabled = sync.attivo; b.textContent = sync.attivo ? "Sincronizzo…" : "Sincronizza ora"; }
+  }
+  async function sincronizza() {
+    if (sync.attivo) return;
+    sync.attivo = true; dillo("Copio i dati da Notion: di solito basta un minuto.");
+    const t = await Dati.sincronizza(ricevi);
+    sync.attivo = false; dillo(t);
+  }
+  async function esporta(libri) {
+    if (sync.attivo) return;
+    dillo("Preparo il file…"); dillo(await Dati.esporta(libri));
+  }
+  const pezzo = (tag, attributi) => new Promise((ok, no) => { const x = Object.assign(document.createElement(tag), attributi); x.onload = ok; x.onerror = no; document.head.append(x); });
+  disegna.journal = () => {
+    journalP ||= Promise.all([pezzo("link", { rel: "stylesheet", href: "journal.css" }), pezzo("script", { src: "journal.js" })]).catch(e => { journalP = null; throw e; });
+    journalP.then(() => Journal($("journal"), L, D, {
+      esc, cop: b => cop(b), colore, copertine: f => Dati.prima(f), apri: id => apri(D.find(b => b.id === id)),
+      filtra(f, griglia) { partenza = null; F = { ...F, ...copia(f) }; if (griglia) vista = "griglia"; applica(); },
+      sync, sincronizza, esporta
+    }), () => { fatte.journal = false; $("journal").innerHTML = '<p class="vuoto">Non riesco ad aprire il Journal. Controlla la connessione e riprova.</p>'; });
   };
   ["griglia", "elenco", "scaffali"].forEach(v => $(v).addEventListener("click", e => {
     const g = e.target.closest("[data-g]");
