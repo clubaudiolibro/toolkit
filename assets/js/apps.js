@@ -37,11 +37,11 @@ const APPS = [
   {
     id: "libreria",
     title: "Libreria",
-    description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion.",
+    description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion e i grafici del Journal.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.5",
-    tags: ["Notion · cloud", "Telefono", "Copertine"],
+    version: "1.6",
+    tags: ["Notion · cloud", "Copertine", "Grafici"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
   {
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-25", app: "libreria", version: "1.6", text: "Nuova vista Journal: i grafici del Diario nello stile della Libreria, con filtri in comune, copertine al tocco, «Sincronizza ora» ed esportazione CSV." },
   { date: "2026-12-24", app: "lettore", version: "1.5", text: "Su telefono la selezione del testo è gestita dal lettore: si allunga a parole intere, avanti e indietro, senza salti." },
   { date: "2026-12-24", app: "lettore", version: "1.4", text: "Su telefono selezionare una frase non gira più la pagina; «Continua» per le citazioni a cavallo di due pagine." },
   { date: "2026-12-24", app: "lettore", version: "1.3", text: "Su telefono «Evidenzia» e «Togli evidenziazione» compaiono in basso al centro, sulla riga del capitolo." },
