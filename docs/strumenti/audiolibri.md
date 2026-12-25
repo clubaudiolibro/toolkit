@@ -1,14 +1,8 @@
-# Diario degli Audiolibri
+# Sincronizzazione degli audiolibri
 
-Statistiche, grafici e filtri sull'archivio Notion degli audiolibri.
-
-## Come arrivano i dati
-
-1. La repo `dashboard-audiolibri-automation` copia Notion nella tabella Supabase `audiolibri` (e le copertine in `audiolibri_copertine`).
-2. All'apertura il Diario mostra subito la copia salvata nel browser, poi controlla se online c'è qualcosa di più recente e solo allora lo scarica. Filtri e ricerca restano.
-3. «Sincronizza ora», in fondo alla pagina, avvia il punto 1 e aggiorna i dati quando ha finito (circa un minuto).
-
-Le copertine compaiono nella scheda del libro e, in «Continuità di ascolto», sotto la mappa quando si sceglie un mese. Usano la stessa memoria della Libreria (`apps/audiolibri/copertine.js`).
+La repo `dashboard-audiolibri-automation` copia Notion nella tabella Supabase `audiolibri` (e le copertine in `audiolibri_copertine`): ogni notte alle 03:00
+o con «Sincronizza ora», in fondo alla vista Journal della Libreria (circa un minuto). Il Diario degli Audiolibri, che stava qui, è stato sostituito
+dal Journal il 25/12/2026: vedi [libreria.md](libreria.md).
 
 ## Attivare «Sincronizza ora» e l'avvio alle 03:00 (una volta sola, da PC)
 

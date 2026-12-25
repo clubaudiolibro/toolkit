@@ -2,8 +2,6 @@
  * local-apps.js — adattatori per i dati salvati solo nel browser
  * (localStorage per impostazioni e template, IndexedDB per le copertine).
  *
- *   Diario degli Audiolibri   preferenze, mappatura delle colonne, filtri. Il CSV memorizzato NON è incluso:
- *                             i dati arrivano ogni notte da Notion e si ricaricano da soli.
  *   Citazioni in Immagine     impostazioni, template e copertine (l'archivio online è in citazioni.js).
  *   Postcard audiolibri       impostazioni, template e copertine.
  *
@@ -141,13 +139,8 @@ function localApp({ id, title, keys, coversDb = null, note }) {
   };
 }
 
-const NOTE = 'Sostituisce le impostazioni salvate in questo browser con quelle del backup.';
 const NOTE_COVERS = 'Sostituisce impostazioni e template salvati in questo browser; le copertine con lo stesso titolo vengono sostituite, le altre restano.';
 
-export const audiolibri = localApp({
-  id: 'audiolibri', title: 'Diario degli Audiolibri',
-  keys: ['adb.prefs.v1', 'adb.mapping.v1', 'adb.filters.v1'], note: NOTE,
-});
 /** Solo la parte salvata nel browser: l'adattatore completo, con l'archivio online, è citazioni.js. */
 export const citazioniBrowser = localApp({
   id: 'citazioni', title: 'Citazioni in Immagine',
