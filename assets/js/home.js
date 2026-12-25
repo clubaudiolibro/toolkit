@@ -63,6 +63,7 @@
     const names = {};
     ALL.forEach(a => { names[a.id] = a.title; });
     names.toolbox = "Toolbox";
+    names.audiolibri = "Diario degli Audiolibri"; // strumento ritirato (ora vista Journal della Libreria): resta solo nello storico
     names.gymlog = "GymLog";       // strumento ritirato: resta solo nello storico
     names.filmshelf = "FilmShelf"; // strumento ritirato (ora app Android): resta solo nello storico
     list.textContent = "";
@@ -135,13 +136,6 @@
     cats.forEach(k => box.appendChild(make(k, CATS[k].label, CATS[k])));
     renderGrid(active);
   }
-
-  /* Diario degli Audiolibri: "Memorizza il CSV in questo browser" attiva di default (prefsRev 2) */
-  try {
-    const KEY = "adb.prefs.v1";
-    const prefs = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
-    if (prefs.prefsRev !== 2) { prefs.saveData = true; prefs.prefsRev = 2; localStorage.setItem(KEY, JSON.stringify(prefs)); }
-  } catch (e) {}
 
   /* ---------- Installazione PWA ---------- */
   let deferred = null;

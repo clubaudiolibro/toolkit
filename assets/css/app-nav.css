@@ -11,11 +11,6 @@
 .home-link:hover{background:var(--tk-accent-soft);color:var(--tk-accent-text)}
 .home-link:focus-visible{outline:3px solid var(--tk-accent-fill);outline-offset:2px}
 .home-link svg{width:20px;height:20px;flex:none}
-/* Diario: sugli schermi piccoli resta solo l'icona, in un cerchio */
-@media (max-width:640px){
-  .app-header .home-link{padding:0;width:44px;height:44px;justify-content:center}
-  .app-header .home-link .home-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-}
 /* Citazioni e Postcard: il link sta sopra il titolo */
 header.top .home-link{margin-bottom:8px}
 @media print{.home-link{display:none!important}}

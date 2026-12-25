@@ -133,7 +133,7 @@ const README = [
   '  total-guitar/    Total Guitar (Path, esercizi, task, sessioni)',
   '  libreria/        preferiti della Libreria (libri e copertine si ricreano da Notion)',
   '  citazioni/       archivio delle citazioni (testi, già create, numeri), impostazioni, template e copertine',
-  '  audiolibri/, postcard-audiolibri/   impostazioni e template salvati nel browser',
+  '  postcard-audiolibri/   impostazioni e template salvati nel browser',
   '',
   'Non condividere questo file: contiene i tuoi dati personali.',
   '',

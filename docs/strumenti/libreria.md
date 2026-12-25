@@ -9,9 +9,9 @@ Sfoglia tutto il database Notion degli audiolibri (non solo gli ascoltati). Libr
   nuove o cambiate e ne calcola il colore principale. Il nome del file contiene l'impronta dell'originale: copertina nuova = file nuovo.
 - **Viste:** Sfoglia (carosello), Griglia, Elenco, Scaffali (per serie, anno o genere), Journal (grafici). Ultima vista, raggruppamento e ordine ricordati in
   `localStorage` (`libreria.*`).
-- **Journal:** i 12 grafici del Diario degli Audiolibri (`journal.js` e `journal.css`, caricati solo alla prima apertura della vista; nessuna libreria
+- **Journal:** i 12 grafici che erano nel Diario degli Audiolibri (`journal.js` e `journal.css`, caricati solo alla prima apertura della vista; nessuna libreria
   esterna). Usa l'elenco già filtrato, quindi filtri, ricerca e preferiti valgono anche qui. Toccando una voce compaiono i suoi libri, che si possono aprire
-  nella griglia o usare come filtro. Le regole di calcolo sono in testa a `journal.js` e sono le stesse del Diario. In fondo «Sincronizza ora»
+  nella griglia o usare come filtro. Le regole di calcolo sono in testa a `journal.js` (le stesse del vecchio Diario). In fondo «Sincronizza ora»
   (attivazione in [audiolibri.md](audiolibri.md)) e l'esportazione CSV dei titoli mostrati, con i valori originali di Notion.
 - **Filtri:** solo i 18 campi del database Notion, elencati in `CAMPI` di `app.js`. Dentro un campo vale uno qualsiasi dei valori scelti;
   tra campi diversi devono valere tutti. «Vuoto» = campo vuoto in Notion (o «/»). Toccando autore, narratore, genere ecc. nella scheda si filtra per quel valore.

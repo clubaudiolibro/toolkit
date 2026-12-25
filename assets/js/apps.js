@@ -25,16 +25,6 @@ const CATEGORIES = {
 
 const APPS = [
   {
-    id: "audiolibri",
-    title: "Diario degli Audiolibri",
-    description: "Analizza il tuo archivio di audiolibri con statistiche, grafici e filtri.",
-    url: "./apps/audiolibri/index.html",
-    category: "audiolibri",
-    version: "1.7",
-    tags: ["Notion · cloud", "Grafici", "Filtri"],
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>'
-  },
-  {
     id: "libreria",
     title: "Libreria",
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion e i grafici del Journal.",
@@ -137,6 +127,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-25", app: "toolbox", version: "3.13", text: "Diario degli Audiolibri tolto dalla Toolbox: i suoi grafici sono nella Libreria, vista Journal. Il vecchio indirizzo porta lì." },
   { date: "2026-12-25", app: "libreria", version: "1.6", text: "Nuova vista Journal: i grafici del Diario nello stile della Libreria, con filtri in comune, copertine al tocco, «Sincronizza ora» ed esportazione CSV." },
   { date: "2026-12-24", app: "lettore", version: "1.5", text: "Su telefono la selezione del testo è gestita dal lettore: si allunga a parole intere, avanti e indietro, senza salti." },
   { date: "2026-12-24", app: "lettore", version: "1.4", text: "Su telefono selezionare una frase non gira più la pagina; «Continua» per le citazioni a cavallo di due pagine." },

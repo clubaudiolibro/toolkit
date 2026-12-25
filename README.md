@@ -8,8 +8,7 @@ I dati online stanno nel progetto Supabase personale e si vedono solo dopo il lo
 
 | Categoria | Strumento | Cartella | Guida | Database |
 |---|---|---|---|---|
-| Audiolibri | **Diario degli Audiolibri** — statistiche, grafici e filtri sull'archivio | `apps/audiolibri/` | [audiolibri.md](docs/strumenti/audiolibri.md) | `audiolibri.sql`, `audiolibri-sync.sql` |
-| Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina, con i grafici del Journal | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `libreria.sql`, `libreria-preferiti.sql` |
+| Audiolibri | **Libreria** — tutti gli audiolibri da sfogliare per copertina, con i grafici del Journal | `apps/libreria/` | [libreria](docs/strumenti/libreria.md) | `audiolibri.sql`, `audiolibri-sync.sql`, `libreria.sql`, `libreria-preferiti.sql` |
 | Audiolibri | **Audiobook card** — carte collezionabili 63×88 mm con cornice, in due sezioni: **Postcard** (cartoline degli ascolti) e **Citazioni** (dalle evidenziazioni del Kobo o da CSV/Excel). Parti comuni (cornice, palette, fogli A4) in `assets/js/audiobook-card.js` e `assets/css/audiobook-card.css` | `apps/audiobook-card/` (ingresso), `apps/postcard-audiolibri/`, `apps/citazioni/` | [citazioni](docs/strumenti/citazioni.md); Postcard: «Archivio audiolibri nel cloud» qui sotto | `audiolibri.sql`, `citazioni.sql` |
 | Chitarra | **Total Guitar** — routine, percorsi, tablature, esercizi, progressi | `apps/total-guitar/` | [total-guitar](docs/strumenti/total-guitar.md), con [tabshelf](docs/strumenti/tabshelf.md) e [guitar-trainer](docs/strumenti/guitar-trainer.md) | `total-guitar.sql`, `tabshelf.sql`, `guitar-trainer.sql` |
 | Utility | **Lettore ePub** — lettura nel browser, con segnalibri e citazioni | `apps/lettore/` | [lettore](docs/strumenti/lettore.md) | `lettore.sql`, `citazioni.sql` |
@@ -22,6 +21,7 @@ index.html, manifest.webmanifest   la home
 service-worker.js                  copia della home per aprirla anche senza rete (elenco CORE da aggiornare se si aggiungono file)
 apps/<strumento>/                  uno strumento per cartella, autonomo
 apps/tabshelf/, apps/guitar-trainer/   solo reindirizzamento a Total Guitar (vecchie icone sui dispositivi)
+apps/audiolibri/                   solo reindirizzamento al Journal della Libreria (vecchi segnalibri del Diario)
 apps/gymlog/                       solo avviso: strumento ritirato (vecchie icone sui dispositivi)
 apps/filmshelf/                    solo avviso: FilmShelf è ora un'app Android (vecchie icone sui dispositivi)
 assets/                            file comuni: stile, tema, login, elenco delle app, backup globale
@@ -43,9 +43,9 @@ supabase/                          script del database, uno per strumento (si es
 
 ## Archivio audiolibri nel cloud
 
-Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. La Libreria (`apps/libreria/dati.js`), il Diario degli Audiolibri (`apps/audiolibri/cloud.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura; Diario e Postcard usano la stessa importazione del CSV. Se il cloud non risponde restano i dati ricordati nel browser, e il caricamento manuale del CSV funziona sempre.
+Ogni notte alle 03:00 la repo privata `dashboard-audiolibri-automation` copia il database Notion nella tabella Supabase `audiolibri`. La Libreria (`apps/libreria/dati.js`) e la Postcard (`apps/postcard-audiolibri/cloud.js`) la leggono all'apertura. Se il cloud non risponde restano i dati ricordati nel browser; nella Postcard si può anche caricare il CSV a mano.
 Preparazione del database: `supabase/audiolibri.sql` (una volta sola, nel SQL Editor di Supabase).
-L'orario di GitHub è solo indicativo (spesso parte ore dopo): `supabase/audiolibri-sync.sql` aggiunge l'avvio puntuale alle 03:00 e il pulsante «Sincronizza ora» del Diario e del Journal nella Libreria. Guida: `docs/strumenti/audiolibri.md`.
+L'orario di GitHub è solo indicativo (spesso parte ore dopo): `supabase/audiolibri-sync.sql` aggiunge l'avvio puntuale alle 03:00 e il pulsante «Sincronizza ora» del Journal nella Libreria. Guida: `docs/strumenti/audiolibri.md`.
 
 ## Pubblicazione su GitHub Pages
 
@@ -57,7 +57,6 @@ Tutti i percorsi sono relativi: il sito funziona sia nella root del dominio sia 
 
 ## Memoria dei dati
 
-- Diario: l'ultimo CSV caricato viene ricordato in questo browser (opzione «Memorizza il CSV in questo browser», attiva di default, disattivabile dalle Impostazioni del Diario). Un nuovo CSV sostituisce il precedente.
 - Citazioni: ricorda nel browser impostazioni, template e copertine; le citazioni stanno nell'archivio online (tabella `citazioni`), oppure si caricano da file a ogni sessione.
 
 ## Versioni e registro delle versioni
