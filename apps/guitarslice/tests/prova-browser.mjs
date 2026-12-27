@@ -287,6 +287,170 @@ await pc.waitForTimeout(1500);
 const poi = (await (await fetch(URL0 + '/_file')).json()).length;
 controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi === 2 && await riga(pc, 'Blues lento').count() === 0, `${quanti} → ${poi}`);
 
+/* ================= fase 2: pratica ================= */
+{
+  const p = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await entra(p);
+  await p.goto(URL0 + '/apps/guitarslice/index.html');
+  await p.waitForSelector('#elenco .riga');
+  await p.setInputFiles('#file', [path.join(brani, 'ritornello.gp'), path.join(brani, 'arpeggio.gp4')]);
+  await p.waitForTimeout(1500);
+  const lib = await p.evaluate(async () => (await (await import('./js/dati.js')).leggiLibreria()).tablature);
+  const lungo = lib.filter(t => t.titolo.startsWith('Arpeggio')).at(-1).id, corto = lib.filter(t => t.titolo.startsWith('Prova')).at(-1).id;
+  const apri = async id => { await p.evaluate(i => { location.hash = '#/brano/' + i; }, id); await attendiSpartito(p); await attendiAudio(p); await p.waitForTimeout(600); };
+  const premuto = async sel => await p.getAttribute(sel, 'aria-pressed') === 'true';
+  const battutaOra = () => p.locator('#battuta').innerText();
+  // il centro di ogni numero di tasto, in ordine di lettura
+  const note = () => p.evaluate(() => [...document.querySelectorAll('#spartito .at-surface text')]
+    .filter(t => /^\d+$/.test(t.textContent.trim()) && parseFloat(getComputedStyle(t).fontSize) > 12)
+    .map(t => t.getBoundingClientRect()).map(r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }))
+    .sort((a, b) => a.x - b.x));
+  const riga1 = async () => { const n = await note(), y = Math.min(...n.map(q => q.y)); return n.filter(q => q.y < y + 100); };
+
+  await apri(lungo);
+  const attrib = async () => p.locator('#spartito .at-surface').screenshot({ clip: undefined }).then(() => null);
+  const firma = { x: 1250, y: 78, width: 110, height: 24 };          // dove alphaTab scrive la sua firma (vedi screenshot 11)
+  const senzaLoop = await p.screenshot({ clip: firma });
+
+  // pulsante: loop sulla battuta corrente
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+  await p.click('#btn-loop'); await p.waitForTimeout(500);
+  controlla('loop dal pulsante', await premuto('#btn-loop') && await p.locator('.maniglia').count() === 2 && await p.locator('.velo').count() > 2);
+  controlla('la firma di alphaTab non è coperta dai veli', senzaLoop.equals(await p.screenshot({ clip: firma })));
+  await scatta(p, '20-loop-pulsante');
+  await p.keyboard.press('Space'); await p.waitForTimeout(5500);
+  controlla('il loop di una battuta si ripete', await battutaOra() === 'Battuta 2', await battutaOra());
+  await p.keyboard.press('Space');
+
+  // maniglia di destra trascinata fino alla quarta battuta
+  const h = await p.locator('.maniglia-a i').boundingBox();
+  const n = await riga1();
+  await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down();
+  await p.mouse.move(n[13].x, n[13].y, { steps: 12 }); await p.mouse.up();
+  await p.waitForTimeout(400);
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400);
+  controlla('maniglia: il loop si allunga', await battutaOra() === 'Battuta 4', await battutaOra());
+  await scatta(p, '21-loop-allungato');
+  await p.keyboard.press('l'); await p.waitForTimeout(300);
+  controlla('tasto L toglie il loop', !await premuto('#btn-loop') && await p.locator('.velo').count() === 0);
+
+  // trascinamento con il mouse sullo spartito
+  const m = await riga1();
+  await p.mouse.move(m[2].x, m[2].y); await p.mouse.down(); await p.mouse.move(m[6].x, m[6].y, { steps: 10 }); await p.mouse.up();
+  await p.waitForTimeout(500);
+  controlla('trascinando si crea un loop', await premuto('#btn-loop') && await p.locator('.maniglia').count() === 2);
+  await scatta(p, '22-loop-trascinato');
+  await p.mouse.click(m[14].x, m[14].y); await p.waitForTimeout(300);
+  controlla('tocco fuori dal loop: resta dov’è', /fuori dal loop/.test(await p.locator('#avviso').innerText()));
+
+  // velocità progressiva sul loop
+  await p.click('#btn-loop'); await p.click('#btn-inizio'); await p.waitForTimeout(300);
+  await p.click('#btn-loop'); await p.waitForTimeout(300);
+  await p.click('#btn-progressiva');
+  for (let i = 0; i < 16; i++) await p.click('[data-d="+da"]');       // 60 → 140
+  for (let i = 0; i < 30; i++) await p.click('[data-d="+a"]');        // 100 → 200
+  for (let i = 0; i < 2; i++) await p.click('[data-d="-ripetizioni"]');
+  for (let i = 0; i < 25; i++) await p.click('[data-d="+passo"]');    // 5 → 30
+  await scatta(p, '23-progressiva');
+  await p.click('.finestra button[type=submit]');
+  await p.waitForTimeout(200);
+  controlla('progressiva: parte dalla velocità iniziale', await p.locator('#vel-valore').innerText() === '140%');
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => document.querySelector('#vel-valore').textContent === '200%', null, { timeout: 15000 }).catch(() => {});
+  controlla('progressiva: sale a ogni giro fino alla finale', await p.locator('#vel-valore').innerText() === '200%', await p.locator('#stato-audio').innerText());
+  await p.keyboard.press('Space');
+  await p.click('#btn-progressiva');
+  controlla('progressiva: si ferma', !await premuto('#btn-progressiva'));
+
+  // metronomo, conto, velocità, mixer, note
+  await p.click('#vel-valore'); await p.keyboard.press('-');
+  await p.keyboard.press('m'); await p.click('#btn-conto');
+  controlla('metronomo e conto attivi', await premuto('#btn-metronomo') && await premuto('#btn-conto'));
+  // conto alla rovescia: per una battuta (circa 2,3 s) il brano resta fermo
+  await p.click('#btn-loop'); await p.click('#btn-inizio'); await p.waitForTimeout(300);
+  const tempo = () => p.locator('#tempo').innerText();
+  await p.keyboard.press('Space'); await p.waitForTimeout(1500);
+  const durante = await tempo(); await p.waitForTimeout(3000);
+  const poi = await tempo(); await p.keyboard.press('Space');
+  controlla('conto alla rovescia: prima una battuta, poi parte', durante.startsWith('0:00') && !poi.startsWith('0:00'), durante + ' → ' + poi);
+  await p.click('#btn-inizio'); await p.click('#btn-loop'); await p.waitForTimeout(300);
+  await apri(corto);
+  controlla('ogni brano ha le sue impostazioni', await p.locator('#vel-valore').innerText() === '100%' && !await premuto('#btn-metronomo') && !await premuto('#btn-loop'));
+  await p.click('#btn-mixer'); await p.waitForTimeout(400);
+  const canali = p.locator('.canale');
+  controlla('mixer: una riga per traccia', await canali.count() === 2);
+  await canali.nth(1).locator('.ms').first().click();
+  await canali.nth(0).locator('.ms').nth(1).click();
+  await canali.nth(0).locator('input').fill('60');
+  await p.locator('#volume').fill('80');
+  await scatta(p, '24-mixer');
+  await p.click('#btn-impostazioni');
+  await p.fill('#note', 'Attenzione al ritornello');
+  await p.locator('#note').press('Space'); await p.waitForTimeout(200);
+  controlla('nelle note lo spazio non avvia il brano', await p.getAttribute('#btn-play', 'aria-label') === 'Riproduci');
+  await p.click('#zoom-meno');
+  await p.locator('#tracce button', { hasText: 'Basso' }).click();
+  await scatta(p, '25-note');
+  await p.waitForTimeout(1500);
+  await p.context().close();
+
+  // un altro dispositivo: ritrova tutto
+  const t = await nuovaPagina({ viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: true });
+  await entra(t);
+  await t.goto(URL0 + '/apps/guitarslice/index.html#/brano/' + lungo);
+  await attendiSpartito(t); await attendiAudio(t); await t.waitForTimeout(800);
+  controlla('altro dispositivo: velocità, metronomo, conto e loop', await t.locator('#vel-valore').innerText() === '95%'
+    && await t.getAttribute('#btn-metronomo', 'aria-pressed') === 'true' && await t.getAttribute('#btn-conto', 'aria-pressed') === 'true'
+    && await t.getAttribute('#btn-loop', 'aria-pressed') === 'true' && await t.locator('.maniglia').count() === 2);
+  await scatta(t, '26-tablet-loop');
+
+  // con il dito: la pagina scorre, le maniglie si trascinano
+  const cdp = await t.context().newCDPSession(t);
+  const dito = async (da, a) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [da] });
+    for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: da.x + (a.x - da.x) * i / 8, y: da.y + (a.y - da.y) * i / 8 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await t.waitForTimeout(700);
+  };
+  await t.locator('#btn-loop').tap(); await t.waitForTimeout(300);
+  await dito({ x: 600, y: 500 }, { x: 600, y: 200 });
+  const sceso = await t.evaluate(() => document.querySelector('#scorre').scrollTop);
+  controlla('un dito scorre la pagina (e non crea loop)', sceso > 50 && await t.locator('.maniglia').count() === 0, sceso);
+  await t.evaluate(() => document.querySelector('#scorre').scrollTo(0, 0));
+  await t.locator('#btn-loop').tap(); await t.waitForTimeout(500);
+  const fine = await t.locator('.maniglia-a i').boundingBox(), prima = await t.locator('.maniglia-a').boundingBox();
+  await dito({ x: fine.x + 9, y: fine.y + 9 }, { x: fine.x + 280, y: fine.y - 40 });
+  const dopo = await t.locator('.maniglia-a').boundingBox();
+  controlla('con il dito si trascina la maniglia', dopo.x > prima.x + 100 && await t.evaluate(() => document.querySelector('#scorre').scrollTop) === 0, `${prima.x} → ${dopo.x}`);
+  await t.evaluate(i => { location.hash = '#/brano/' + i; }, corto); await attendiSpartito(t); await attendiAudio(t); await t.waitForTimeout(600);
+  await t.locator('#btn-mixer').tap(); await t.waitForTimeout(500);
+  const c = t.locator('.canale');
+  controlla('altro dispositivo: mixer e traccia', await c.nth(1).locator('.ms').first().getAttribute('aria-pressed') === 'true'
+    && await c.nth(0).locator('.ms').nth(1).getAttribute('aria-pressed') === 'true' && await c.nth(0).locator('input').inputValue() === '60'
+    && await t.locator('#volume').inputValue() === '80' && await t.locator('#tracce button[aria-pressed=true]').textContent() === 'Basso');
+  controlla('altro dispositivo: note', (await t.locator('#note').inputValue()).startsWith('Attenzione al ritornello'));
+  await t.context().close();
+
+  for (const [nome, vw, vh] of [['orizzontale', 1280, 800], ['verticale', 800, 1280]]) for (const tema of ['chiaro', 'scuro']) {
+    const q = await nuovaPagina({ viewport: { width: vw, height: vh }, hasTouch: true, isMobile: true });
+    await q.addInitScript(x => localStorage.setItem('toolbox.theme', x), tema === 'scuro' ? 'dark' : 'light');
+    await entra(q);
+    await q.goto(URL0 + '/apps/guitarslice/index.html#/brano/' + lungo);
+    await attendiSpartito(q); await attendiAudio(q); await q.waitForTimeout(800);
+    await scatta(q, `p2-${nome}-${tema}`);
+    await q.locator('#btn-mixer').tap(); await q.waitForTimeout(500);
+    await scatta(q, `p2-${nome}-${tema}-mixer`);
+    const guai = await q.evaluate(() => {
+      const b = [...document.querySelectorAll('#player button, #player a.tondo')].filter(x => x.offsetParent);
+      const piccoli = b.filter(x => { const r = x.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(x => x.id || x.textContent);
+      const fuori = b.filter(x => x.getBoundingClientRect().right > innerWidth + 1).map(x => x.id);
+      return [...piccoli, ...fuori];
+    });
+    controlla(`fase 2, tablet ${nome} ${tema}: pulsanti grandi e tutti dentro lo schermo`, !guai.length, guai.join(', '));
+    await q.context().close();
+  }
+}
+
 console.log('\nerrori in console:', errori.length ? '\n' + [...new Set(errori)].join('\n') : 'nessuno');
 console.log(`${esiti.filter(Boolean).length}/${esiti.length} controlli superati`);
 await browser.close();
