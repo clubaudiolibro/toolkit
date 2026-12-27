@@ -70,6 +70,14 @@
       <div class="foglio">
         <div id="scorre" tabindex="-1"><div id="spartito"></div></div>
         <div id="messaggio" role="status" hidden></div>
+        <div id="video" hidden>
+          <div class="video-testa">
+            <button type="button" class="tondo" id="video-misura" title="Trascina per ridimensionare il video" aria-label="Ridimensiona il video"></button>
+            <span>Video</span>
+            <button type="button" class="tondo" id="video-riduci" title="Riduci il video" aria-label="Riduci o mostra il video"></button>
+          </div>
+          <div id="video-posto"></div>
+        </div>
         <div id="azioni-loop" hidden>
           <button type="button" class="tk-btn" id="salva-parte">Salva come parte</button>
           <button type="button" class="tk-btn" id="crea-tablatura">Crea nuova tablatura</button>
@@ -77,6 +85,7 @@
       </div>
       <aside id="pannello" hidden aria-labelledby="pannello-titolo">
         <div class="pannello-testa"><h2 id="pannello-titolo">Impostazioni</h2><button type="button" class="tondo" id="chiudi-pannello" aria-label="Chiudi le impostazioni"></button></div>
+        <div class="modo-sync"><section id="sincro"></section></div>
         <div class="modo-parti"><section><div id="lista-parti"></div></section></div>
         <div class="modo-impostazioni">
         <section><h3 class="tk-label">Traccia da vedere</h3><div id="tracce"></div></section>
@@ -93,7 +102,7 @@
         </div>
         <div class="modo-mixer">
           <section><h3 class="tk-label">Volume generale</h3><input type="range" id="volume" min="0" max="150" step="5" value="100" aria-label="Volume generale"></section>
-          <section><h3 class="tk-label">Tracce</h3><div id="mixer-tracce"></div></section>
+          <section><h3 class="tk-label">Tracce</h3><p class="aiuto" id="mixer-nota" hidden>Con il video si sente l’audio di YouTube: le tracce non si possono regolare.</p><div id="mixer-tracce"></div></section>
         </div>
       </aside>
     </div>
@@ -118,6 +127,7 @@
         </div>
         <span id="stato-audio" role="status"></span>
         <div class="gruppo">
+          <button type="button" class="tondo" id="btn-sorgente" title="Sorgente audio: suono o video" aria-label="Sorgente audio" aria-pressed="false"></button>
           <button type="button" class="tondo" id="btn-metronomo" title="Metronomo (tasto M)" aria-label="Metronomo" aria-pressed="false"></button>
           <button type="button" class="tondo" id="btn-conto" title="Conto alla rovescia di una battuta (tasto C)" aria-label="Conto alla rovescia" aria-pressed="false"></button>
           <button type="button" class="tondo" id="btn-mixer" title="Mixer e volume" aria-label="Mixer e volume" aria-expanded="false" aria-controls="pannello"></button>

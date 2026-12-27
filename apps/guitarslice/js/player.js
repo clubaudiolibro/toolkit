@@ -5,8 +5,11 @@ import { VEL_MIN, VEL_MAX, ripristina, intervalloTick, trattoParte, loopTra, vel
 import { creaLoop } from './loop.js';
 import { creaMemoria } from './memoria.js';
 import { nuovaTablatura, menuParte, battute } from './azioni.js';
+import { idVideo, millisecondi, passaggiSuonati, completa, puntiValidi, piuVicina, vicinaNelVerso, scalaProgressiva } from './sync.js';
+import { creaVideo } from './youtube.js';
+import { creaSincro } from './sincro.js';
 import { alphaTab, ZOOM, leggiSpartito, preparaRighi, caratterePronto, creaLettore } from './spartito.js';
-import { $, h, icona, tasto, avviso, finestra, modulo } from './ui.js';
+import { $, h, icona, tasto, avviso, conferma, finestra, modulo, menu } from './ui.js';
 
 const VEL_PASSO = 5;
 
@@ -31,7 +34,9 @@ export function avvia() {
     api: () => sessione?.api, traccia: () => sessione.stato.traccia, loop: () => sessione?.stato.loop || null,
     pronto: () => !!sessione?.pronto, cambia: impostaLoop,
   });
-  window.addEventListener('pagehide', () => sessione?.memoria?.salva());
+  window.addEventListener('pagehide', () => salvaTutto(sessione));
+  $('#btn-sorgente').addEventListener('click', menuSorgente);
+  avviaRiquadro();
   $('#btn-schermo').addEventListener('click', schermoIntero);
   $('#btn-impostazioni').addEventListener('click', () => pannello($('#pannello').hidden || $('#pannello').dataset.modo !== 'impostazioni' ? 'impostazioni' : null));
   $('#chiudi-pannello').addEventListener('click', () => pannello(null));
@@ -60,7 +65,7 @@ export function avvia() {
   });
   document.addEventListener('visibilitychange', () => {
     if (!sessione) return;
-    if (document.visibilityState === 'visible') tieniAcceso(); else sessione.memoria?.salva();
+    if (document.visibilityState === 'visible') tieniAcceso(); else salvaTutto(sessione);
   });
   window.addEventListener('toolkit:theme', () => sessione?.lettore?.aggiorna(opzioni(sessione)));
 
@@ -68,7 +73,7 @@ export function avvia() {
   metti('#btn-indietro', 'indietro'); metti('#btn-impostazioni', 'impostazioni'); metti('#chiudi-pannello', 'chiudi');
   metti('#btn-inizio', 'inizio'); metti('#btn-play', 'play'); metti('#vel-meno', 'meno'); metti('#vel-piu', 'piu');
   metti('#zoom-meno', 'meno'); metti('#zoom-piu', 'piu'); metti('#btn-mixer', 'mixer'); metti('#btn-schermo', 'pieno');
-  metti('#btn-parti', 'parte'); metti('#btn-loop', 'loop'); metti('#btn-metronomo', 'metronomo'); metti('#btn-conto', 'conto'); metti('#btn-progressiva', 'progressiva');
+  metti('#btn-parti', 'parte'); metti('#btn-sorgente', 'sorgente'); metti('#video-misura', 'misura'); metti('#video-riduci', 'riduci'); metti('#btn-loop', 'loop'); metti('#btn-metronomo', 'metronomo'); metti('#btn-conto', 'conto'); metti('#btn-progressiva', 'progressiva');
 }
 
 /* ---------- apertura e chiusura ---------- */
@@ -78,6 +83,7 @@ export async function apri(id, parteId = null) {
   chiudi();
   const s = sessione = {
     id, parti: [], parte: null, loopBrano: null, tracciaBrano: 0,
+    sync: null, salvaSync: null, video: null, sincro: null, loopSincro: null, montaggio: 0, primo: 0,
     pronto: false, fine: 0, tempo: 0, tick: 0, suona: false, note: '', memoria: null, corsa: null,
     stato: { velocita: 100, traccia: 0, zoom: window.innerWidth < 900 ? 1.1 : 1.2, vista: 'pagina', pentagramma: false, segui: true, volume: 100, mixer: [] },
   };
@@ -92,9 +98,10 @@ export async function apri(id, parteId = null) {
     if (sessione !== s) return;
     intestazione(s.brano);
     await ultimoSalvataggio;           // se si è appena usciti dallo stesso brano, prima si finisce di salvare
-    const [bytes, salvate, parti] = await Promise.all([dati.scaricaFile(s.brano),
+    const [bytes, salvate, parti, sync] = await Promise.all([dati.scaricaFile(s.brano),
       dati.leggiImpostazioni(id).catch(e => { console.warn(e); return null; }),
-      dati.leggiParti(id).catch(e => { console.warn(e); return []; }), caratterePronto()]);
+      dati.leggiParti(id).catch(e => { console.warn(e); return []; }),
+      dati.leggiSync(id).catch(e => { console.warn(e); return null; }), caratterePronto()]);
     if (sessione !== s) return;
     try { s.score = leggiSpartito(bytes); } catch (e) { console.warn(e); throw new Error('Il file di questo brano non si riesce a leggere.'); }
     const base = { ...s.stato, traccia: Math.max(0, s.score.tracks.findIndex(t => !t.isPercussion && t.staves.some(r => r.tuning.length))) };
@@ -104,9 +111,13 @@ export async function apri(id, parteId = null) {
       s.note = salvate.note || '';
       $('#note').value = s.note; $('#note').disabled = false;
       // dentro una parte, loop e traccia del brano intero restano quelli di prima
-      s.memoria = creaMemoria(id, () => ({ dati: s.parte ? { ...s.stato, loop: s.loopBrano, traccia: s.tracciaBrano } : s.stato, note: s.note }));
+      s.memoria = creaMemoria(() => ({
+        dati: s.parte ? { ...s.stato, loop: s.loopBrano, traccia: s.tracciaBrano } : s.sincro ? { ...s.stato, loop: s.loopSincro } : s.stato,
+        note: s.note,
+      }), x => dati.salvaImpostazioni(id, x.dati, x.note));
     } else avviso('Impostazioni del brano non lette: questa volta non verranno salvate.', true);
     s.parti = parti;
+    if (sync) impostaSync(s, sync);
     disegnaParti();
     if (parteId) entraParte(s, parteId);
     disegnaStato();
@@ -117,27 +128,18 @@ export async function apri(id, parteId = null) {
   }
 }
 
+/** Crea il lettore (suono sintetico o video) e ci disegna lo spartito. */
 function collega(s) {
-  s.lettore = creaLettore($('#spartito'), $('#scorre'), opzioni(s));
+  const conVideo = s.stato.sorgente === 'youtube' && !!s.sync, giro = ++s.montaggio;
+  const vivo = () => sessione === s && s.montaggio === giro;
+  const mio = f => (...a) => { if (vivo()) f(...a); };
+  s.lettore = creaLettore($('#spartito'), $('#scorre'), opzioni(s), conVideo);
   const api = s.api = s.lettore.api;
-  const mio = f => (...a) => { if (sessione === s) f(...a); };
+  let suoni = false;
+  const forse = () => { if (vivo() && suoni && (!conVideo || s.video)) pronto(s); };
 
   api.soundFontLoad.on(mio(e => { if (!s.pronto && e.total) $('#stato-audio').textContent = `Carico i suoni… ${Math.round(e.loaded / e.total * 100)}%`; }));
-  api.playerReady.on(mio(() => {
-    s.pronto = true;
-    api.playbackSpeed = s.stato.velocita / 100;
-    api.masterVolume = s.stato.volume / 100;
-    api.metronomeVolume = s.stato.metronomo ? 1 : 0;
-    api.countInVolume = s.stato.conto ? 1 : 0;
-    s.score.tracks.forEach((t, i) => {
-      const c = s.stato.mixer[i];
-      if (c.v !== 100) api.changeTrackVolume([t], c.v / 100);
-      if (c.m) api.changeTrackMute([t], true);
-      if (c.s) api.changeTrackSolo([t], true);
-    });
-    applicaLoop();
-    disegnaStato();
-  }));
+  api.playerReady.on(mio(() => { suoni = true; forse(); }));
   api.playerStateChanged.on(mio(e => {
     s.suona = e.state === alphaTab.synth.PlayerState.Playing;
     disegnaStato();
@@ -155,18 +157,82 @@ function collega(s) {
   api.renderScore(s.score, [s.stato.traccia]);
   disegnaTracce();
   disegnaMixer();
+  disegnaStato();
+
+  $('#video').hidden = !conVideo;
+  $('.foglio').classList.toggle('con-video', conVideo);
+  if (conVideo) creaVideo($('#video-posto'), s.sync.video_id, {
+    suona: mio(() => { if (s.pronto) api.play(); }),
+    // in pausa alphaTab torna all'inizio della nota: se la pausa è partita dal video, il video resta dov'è
+    ferma: mio(() => { if (s.pronto) senzaSalti(s, () => api.pause()); }),
+    tempo: mio(ms => { if (s.pronto) api.player.output.updatePosition(Math.max(s.primo, ms)); }),
+    velocita: mio(r => { const v = Math.round(r * 100); if (s.pronto && v !== s.stato.velocita) { s.corsa = null; imposta(v); } }),
+    errore: mio(t => avviso(t, true)),
+  }).then(video => {
+    if (!vivo()) return video.distruggi();
+    s.video = video;
+    forse();
+  }, e => {
+    if (!vivo()) return;
+    avviso(e.message + ' Uso il suono sintetico.', true);
+    smonta(s);                              // la preferenza «video» resta: si riproverà alla prossima apertura
+    const preferita = s.stato.sorgente;
+    s.stato.sorgente = 'sintetico';
+    collega(s);
+    s.stato.sorgente = preferita;
+  });
 }
+
+/** Lettore e suoni (o video) sono pronti: si applicano le impostazioni del brano. */
+function pronto(s) {
+  if (s.pronto) return;
+  const api = s.api;
+  s.pronto = true;
+  if (s.video) {
+    api.player.output.handler = s.video.gestore;
+    s.stato.velocita = piuVicina(velocitaVideo(s), s.stato.velocita);
+    applicaPunti(s);
+    s.video.vai(s.primo);
+  } else {
+    api.metronomeVolume = s.stato.metronomo ? 1 : 0;
+    api.countInVolume = s.stato.conto ? 1 : 0;
+    s.score.tracks.forEach((t, i) => {
+      const c = s.stato.mixer[i];
+      if (c.v !== 100) api.changeTrackVolume([t], c.v / 100);
+      if (c.m) api.changeTrackMute([t], true);
+      if (c.s) api.changeTrackSolo([t], true);
+    });
+  }
+  api.playbackSpeed = s.stato.velocita / 100;
+  api.masterVolume = s.stato.volume / 100;
+  applicaLoop();
+  disegnaStato();
+}
+
+/** Butta via il lettore (per cambiare sorgente o uscire). */
+function smonta(s) {
+  s.montaggio++;
+  loopVista.chiudi();
+  s.video?.distruggi();
+  s.video = null;
+  if (s.api) { try { s.api.destroy(); } catch (e) { console.warn(e); } }
+  s.api = s.lettore = null;
+  Object.assign(s, { pronto: false, suona: false, corsa: null, fine: 0, tempo: 0, tick: 0 });
+  $('#spartito').replaceChildren();
+  $('#video').hidden = true;
+  $('.foglio').classList.remove('con-video');
+}
+
+const salvaTutto = s => Promise.all([s?.memoria?.salva(), s?.salvaSync?.salva()]);
 
 export function chiudi() {
   const s = sessione;
   if (!s) return;
-  ultimoSalvataggio = s.memoria?.salva();
-  loopVista.chiudi();
+  ultimoSalvataggio = salvaTutto(s);
+  smonta(s);
   sessione = null;
   rilascia();
   pannello(null);
-  if (s.api) { try { s.api.destroy(); } catch (e) { console.warn(e); } }
-  $('#spartito').replaceChildren();
   $('#scorre').scrollTo(0, 0);
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
@@ -202,12 +268,24 @@ function disegnaStato() {
   play.title = play.getAttribute('aria-label') + ' (spazio)';
   scriviStato();
   for (const id of ['#btn-inizio', '#avanzamento', '#btn-loop', '#btn-metronomo', '#btn-conto', '#btn-progressiva']) $(id).disabled = !s.pronto;
-  for (const [id, acceso] of [['#btn-loop', !!s.stato.loop], ['#btn-metronomo', !!s.stato.metronomo], ['#btn-conto', !!s.stato.conto], ['#btn-progressiva', !!s.corsa]])
+  const video = !!s.video;
+  for (const [id, acceso] of [['#btn-loop', !!s.stato.loop], ['#btn-metronomo', !video && !!s.stato.metronomo], ['#btn-conto', !video && !!s.stato.conto], ['#btn-progressiva', !!s.corsa]])
     $(id).setAttribute('aria-pressed', String(acceso));
+  // con il video metronomo e conto alla rovescia non sarebbero a tempo: si spengono
+  $('#btn-metronomo').disabled = $('#btn-conto').disabled = !s.pronto || video;
+  $('#btn-metronomo').title = video ? 'Metronomo: non disponibile con il video' : 'Metronomo (tasto M)';
+  $('#btn-conto').title = video ? 'Conto alla rovescia: non disponibile con il video' : 'Conto alla rovescia di una battuta (tasto C)';
+  $('#btn-sorgente').disabled = !s.score;
+  $('#btn-sorgente').setAttribute('aria-pressed', String(video));
+  $('#mixer-nota').hidden = !video;
+  $('#mixer-tracce').querySelectorAll('button, input').forEach(x => { x.disabled = video; });
+  if (s.suona) $('#video').classList.remove('ridotto');        // mentre suona il video si deve vedere
+  $('#video-riduci').disabled = s.suona;
   $('#azioni-loop').hidden = !(s.pronto && s.stato.loop);
   $('#vel-valore').textContent = s.stato.velocita + '%';
-  $('#vel-meno').disabled = s.stato.velocita <= VEL_MIN;
-  $('#vel-piu').disabled = s.stato.velocita >= VEL_MAX;
+  const scala = s.video && s.pronto ? velocitaVideo(s) : [VEL_MIN, VEL_MAX];
+  $('#vel-meno').disabled = s.stato.velocita <= Math.min(...scala);
+  $('#vel-piu').disabled = s.stato.velocita >= Math.max(...scala);
   $('#volume').value = s.stato.volume;
   $('#zoom-valore').textContent = Math.round(s.stato.zoom * 100) + '%';
   $('#zoom-meno').disabled = s.stato.zoom <= ZOOM[0];
@@ -230,15 +308,6 @@ function indiceSuonato(s) {
   return a;
 }
 
-/** Millisecondi dall'inizio del brano a un certo punto, con i cambi di velocità. */
-function millisecondi(lista, tick) {
-  let ms = 0, bpm = 120, da = 0;
-  for (const m of lista) for (const c of m.tempoChanges) {
-    if (c.tick >= tick) return ms + (tick - da) * 60000 / (bpm * 960);
-    ms += (c.tick - da) * 60000 / (bpm * 960); da = c.tick; bpm = c.tempo;
-  }
-  return ms + (tick - da) * 60000 / (bpm * 960);
-}
 /** Il tratto mostrato dalla barra di avanzamento: tutto il brano, o la sola parte. */
 function tratto(s) {
   const lista = s.api.tickCache?.masterBars, r = s.parte && intervalloParte(s);
@@ -262,8 +331,9 @@ function avanzamento() {
 /** La riga di stato in mezzo alla barra. */
 function scriviStato() {
   const s = sessione, c = s.corsa;
-  $('#stato-audio').textContent = !s.pronto ? 'Carico i suoni…'
-    : c ? `Progressiva fino al ${c.piano.a}%${s.stato.velocita === c.piano.a ? '' : ` · giro ${c.giro % c.piano.ripetizioni + 1} di ${c.piano.ripetizioni}`}` : '';
+  const ultima = c && (c.scala ? c.scala[c.scala.length - 1] : c.piano.a);
+  $('#stato-audio').textContent = !s.pronto ? (s.stato.sorgente === 'youtube' && s.sync ? 'Carico il video…' : 'Carico i suoni…')
+    : c ? `Progressiva fino al ${ultima}%${s.stato.velocita === ultima ? '' : ` · giro ${c.giro % c.piano.ripetizioni + 1} di ${c.piano.ripetizioni}`}` : '';
 }
 
 function disegnaMixer() {
@@ -294,6 +364,7 @@ function disegnaTracce() {
   const s = sessione;
   $('#tracce').replaceChildren(...s.score.tracks.map((t, i) =>
     h('button', { type: 'button', class: 'traccia', 'aria-pressed': String(i === s.stato.traccia), onclick: () => {
+      if (!s.api) return;
       s.stato.traccia = i;
       s.api.renderTracks([s.score.tracks[i]]);
       disegnaTracce();
@@ -310,9 +381,14 @@ function velocita(delta) {
   const s = sessione;
   if (!s) return;
   s.corsa = null;                       // cambiando a mano la velocità progressiva si ferma
-  imposta(delta === null ? 100 : Math.min(VEL_MAX, Math.max(VEL_MIN, s.stato.velocita + delta)));
+  const v = delta === null ? 100
+    : s.video && s.pronto ? vicinaNelVerso(velocitaVideo(s), s.stato.velocita, Math.sign(delta))
+    : Math.min(VEL_MAX, Math.max(VEL_MIN, s.stato.velocita + delta));
+  imposta(v);
   cicla();
 }
+/** Le velocità che il video permette, in percentuale. */
+const velocitaVideo = s => s.video.velocitaDisponibili().map(x => Math.round(x * 100));
 function imposta(v) {
   const s = sessione;
   s.stato.velocita = v;
@@ -333,6 +409,7 @@ function volume(v) {
 function alterna(chiave) {
   const s = sessione;
   if (!s?.pronto) return;
+  if (s.video) return avviso('Con il video il metronomo e il conto alla rovescia non ci sono.');
   const acceso = s.stato[chiave] = !s.stato[chiave];
   if (chiave === 'metronomo') s.api.metronomeVolume = acceso ? 1 : 0;
   else s.api.countInVolume = acceso ? 1 : 0;
@@ -374,7 +451,7 @@ function impostaLoop(loop) {
   const s = sessione;
   if (!s?.pronto) return;
   s.stato.loop = loop;
-  if (s.corsa) { s.corsa.giro = 0; imposta(s.corsa.piano.da); }
+  if (s.corsa) { s.corsa.giro = 0; imposta(s.corsa.scala ? s.corsa.scala[0] : s.corsa.piano.da); }
   applicaLoop();
   disegnaStato();
   ricorda();
@@ -397,7 +474,8 @@ function finitoGiro() {
   const s = sessione;
   if (!s.corsa) return;
   s.corsa.giro++;
-  const v = velocitaProgressiva(s.corsa.piano, s.corsa.giro);
+  const { piano, giro, scala } = s.corsa;
+  const v = scala ? scala[Math.min(scala.length - 1, Math.floor(giro / piano.ripetizioni))] : velocitaProgressiva(piano, giro);
   if (v !== s.stato.velocita) imposta(v); else scriviStato();
 }
 
@@ -405,18 +483,18 @@ async function progressiva() {
   const s = sessione;
   if (!s?.pronto) return;
   if (s.corsa) { s.corsa = null; cicla(); return disegnaStato(); }
-  const piano = await chiediProgressiva(s.stato.progressiva, s.stato.loop ? 'loop' : s.parte ? 'parte' : 'brano');
+  const piano = await chiediProgressiva(s.stato.progressiva, s.stato.loop ? 'loop' : s.parte ? 'parte' : 'brano', !!s.video);
   if (!piano || sessione !== s) return;
   s.stato.progressiva = piano;
-  s.corsa = { piano, giro: 0 };
+  s.corsa = { piano, giro: 0, scala: s.video ? scalaProgressiva(velocitaVideo(s), piano.da, piano.a) : null };
   s.api.pause();
   if (s.api.playbackRange) s.api.tickPosition = s.api.playbackRange.startTick;
   else s.api.stop();
-  imposta(piano.da);
+  imposta(s.corsa.scala ? s.corsa.scala[0] : piano.da);
   cicla();
 }
 
-function chiediProgressiva(prima, cosa) {
+function chiediProgressiva(prima, cosa, video) {
   const campi = [
     ['da', 'Velocità iniziale', VEL_MIN, VEL_MAX, 5, '%'], ['a', 'Velocità finale', VEL_MIN, VEL_MAX, 5, '%'],
     ['passo', 'Aumento a ogni passo', 1, 50, 1, '%'], ['ripetizioni', 'Ripetizioni per passo', 1, 50, 1, ''],
@@ -424,7 +502,8 @@ function chiediProgressiva(prima, cosa) {
   const v = { ...prima };
   return finestra('Velocità progressiva', (c, chiudi) => {
     c.append(h('p', {}, { loop: 'Ripete il loop e sale di velocità.', parte: 'Non c’è un loop: ripete tutta la parte.', brano: 'Non c’è un loop: ripete tutto il brano.' }[cosa]));
-    for (const [nome, etichetta, min, max, passo, unita] of campi) {
+    if (video) c.append(h('p', {}, 'Con il video si passa per le velocità che YouTube permette.'));
+    for (const [nome, etichetta, min, max, passo, unita] of campi.filter(x => !(video && x[0] === 'passo'))) {
       const uscita = h('output', {}, v[nome] + unita);
       const muovi = d => { v[nome] = Math.min(max, Math.max(min, v[nome] + d)); uscita.textContent = v[nome] + unita; };
       c.append(h('div', { class: 'campo-passi', role: 'group', 'aria-label': etichetta }, h('span', {}, etichetta),
@@ -455,18 +534,152 @@ function zoom(passo) {
   cambia('zoom', ZOOM[Math.min(ZOOM.length - 1, Math.max(0, i + passo))]);
 }
 
-/** modo: 'impostazioni' | 'mixer' | 'parti' | null (chiuso) */
+/** modo: 'impostazioni' | 'mixer' | 'parti' | 'sync' | null (chiuso) */
 function pannello(modo) {
   const p = $('#pannello');
+  if (sessione?.sincro && modo !== 'sync') esciSincro(sessione);
   p.hidden = !modo;
   if (modo) {
     p.dataset.modo = modo;
-    $('#pannello-titolo').textContent = { mixer: 'Mixer', parti: 'Parti', impostazioni: 'Impostazioni' }[modo];
+    $('#pannello-titolo').textContent = { mixer: 'Mixer', parti: 'Parti', sync: 'Sincronizzazione', impostazioni: 'Impostazioni' }[modo];
     if (modo === 'parti') disegnaParti();     // il menu delle parti dipende dal loop attuale
   }
   $('#btn-parti').setAttribute('aria-expanded', String(modo === 'parti'));
   $('#btn-impostazioni').setAttribute('aria-expanded', String(modo === 'impostazioni'));
   $('#btn-mixer').setAttribute('aria-expanded', String(modo === 'mixer'));
+}
+
+/* ---------- video ---------- */
+function impostaSync(s, riga) {
+  s.sync = { video_id: riga.video_id, punti: puntiValidi(riga.punti) };
+  s.salvaSync ||= creaMemoria(() => s.sync, x => x && dati.salvaSync(s.id, x.video_id, x.punti), 'Sincronizzazione non salvata');
+}
+
+/** Dai punti segnati ai tempi di tutte le battute, e li passa al lettore. */
+function applicaPunti(s) {
+  const tutti = completa(s.sync.punti, passaggiSuonati(s.api.tickCache.masterBars));
+  s.primo = tutti[0]?.ms || 0;
+  s.score.applyFlatSyncPoints(tutti.map(p => ({ barIndex: p.b, barOccurence: p.o, barPosition: 0, millisecondOffset: p.ms })));
+  senzaSalti(s, () => s.api.updateSyncPoints());     // ricalcolando, alphaTab chiederebbe un salto del video
+}
+
+/** Esegue un'azione di alphaTab ignorando i salti del video che ne seguirebbero. */
+function senzaSalti(s, azione) {
+  const prima = s.video.muto;
+  s.video.muto = true;
+  try { azione(); } finally { s.video.muto = prima; }
+}
+
+function menuSorgente() {
+  const s = sessione;
+  if (!s?.score) return;
+  if (!s.sync) return menu([{ etichetta: 'Collega un video YouTube', icona: 'sorgente', azione: () => collegaVideo(s) }], 'Sorgente audio');
+  const ora = !!s.video, segno = attivo => attivo ? ' ✓' : '';
+  menu([
+    { etichetta: 'Suono sintetico' + segno(!ora), icona: 'volume', azione: () => ora && cambiaSorgente(s, 'sintetico') },
+    { etichetta: 'Video YouTube' + segno(ora), icona: 'sorgente', azione: () => !ora && cambiaSorgente(s, 'youtube') },
+    { etichetta: 'Sincronizza il video' + (s.stato.syncDaControllare ? ' (da controllare)' : ''), icona: 'conto', azione: () => entraSincro(s) },
+    { etichetta: 'Cambia video', icona: 'brano', azione: () => collegaVideo(s) },
+    { etichetta: 'Scollega il video', icona: 'chiudi', pericolo: true, azione: async () => {
+      if (!await conferma('Scollegare il video?', 'Il collegamento e la sincronizzazione di questo brano verranno cancellati.', 'Scollega')) return;
+      try { await s.salvaSync?.salva(); await dati.eliminaSync(s.id); } catch (e) { return avviso(e.message, true); }
+      if (sessione !== s) return;
+      s.sync = s.salvaSync = null;
+      cambiaSorgente(s, 'sintetico');
+    } },
+  ], 'Sorgente audio');
+}
+
+async function collegaVideo(s) {
+  const v = await modulo('Video di YouTube', [{ nome: 'indirizzo', etichetta: 'Indirizzo del video (incollalo qui)', obbligatorio: true }], 'Collega');
+  if (!v || sessione !== s) return;
+  const id = idVideo(v.indirizzo);
+  if (!id) return avviso('Non riconosco questo indirizzo di YouTube.', true);
+  const stesso = s.sync?.video_id === id;
+  if (!stesso && s.sync?.punti.length && !await conferma('Cambiare video?', 'I punti di sincronizzazione valgono per il video di prima: verranno cancellati.', 'Cambia')) return;
+  const punti = stesso ? s.sync.punti : [];
+  try { await s.salvaSync?.salva(); await dati.salvaSync(s.id, id, punti); } catch (e) { return avviso(e.message, true); }
+  if (sessione !== s) return;
+  impostaSync(s, { video_id: id, punti });
+  s.stato.syncDaControllare = false;
+  cambiaSorgente(s, 'youtube');
+}
+
+function cambiaSorgente(s, sorgente) {
+  if (sessione !== s) return;
+  pannello(null);
+  s.stato.sorgente = sorgente;
+  ricorda();
+  smonta(s);
+  $('#scorre').scrollTo(0, 0);
+  collega(s);
+}
+
+function entraSincro(s) {
+  if (s.parte) return avviso('Per sincronizzare torna al brano intero.');
+  if (!s.video) return avviso(s.stato.sorgente === 'youtube' ? 'Aspetta che il video sia pronto.' : 'Passa prima alla sorgente «Video YouTube».');
+  if (!s.pronto) return avviso('Aspetta che il video sia pronto.');
+  s.api.pause();
+  s.corsa = null;
+  s.loopSincro = s.stato.loop;           // mentre si sincronizza il loop è sospeso
+  s.stato.loop = null;
+  applicaLoop();
+  s.video.muto = true;                   // sincronizzando, il video si muove solo quando lo chiedi tu
+  s.sincro = creaSincro($('#sincro'), {
+    passaggi: passaggiSuonati(s.api.tickCache.masterBars), punti: s.sync.punti,
+    ora: () => s.video.ora(), vai: ms => s.video.vai(ms), fine: () => pannello(null),
+    cambiati: punti => {
+      s.sync.punti = punti;
+      s.salvaSync.segna();
+      applicaPunti(s);
+      if (s.stato.syncDaControllare) { s.stato.syncDaControllare = false; ricorda(); }
+    },
+  });
+  pannello('sync');
+  disegnaStato();
+}
+
+function esciSincro(s) {
+  s.sincro = null;
+  $('#sincro').replaceChildren();
+  s.salvaSync?.salva();
+  s.stato.loop = s.loopSincro;
+  if (s.pronto) applicaLoop();
+  if (s.video) s.video.muto = false;
+  disegnaStato();
+}
+
+/** Il riquadro del video: si ridimensiona trascinando l'angolo (o toccandolo) e si può ridurre quando non suona. */
+function avviaRiquadro() {
+  const riquadro = $('#video'), presa = $('#video-misura'), MISURE = [356, 480, 640];
+  const larghezza = w => {
+    const max = Math.max(MISURE[0], Math.min(960, $('.foglio').clientWidth - 16));
+    const v = Math.round(Math.min(max, Math.max(MISURE[0], w)));
+    riquadro.style.width = v + 'px';
+    try { localStorage.setItem('guitarslice.video', v); } catch (e) {}
+  };
+  let w0 = MISURE[0];
+  try { w0 = +localStorage.getItem('guitarslice.video') || w0; } catch (e) {}
+  riquadro.style.width = w0 + 'px';
+  let da = null;
+  presa.addEventListener('pointerdown', e => {
+    da = { x: e.clientX, w: riquadro.offsetWidth, mosso: false };
+    presa.setPointerCapture(e.pointerId);
+    riquadro.classList.add('trascinando');
+  });
+  presa.addEventListener('pointermove', e => {
+    if (!da || Math.abs(e.clientX - da.x) < 4 && !da.mosso) return;
+    da.mosso = true;
+    larghezza(da.w + da.x - e.clientX);
+  });
+  const lascia = () => {
+    if (da && !da.mosso) larghezza(MISURE.find(m => m > riquadro.offsetWidth + 8) || MISURE[0]);
+    da = null;
+    riquadro.classList.remove('trascinando');
+  };
+  presa.addEventListener('pointerup', lascia);
+  presa.addEventListener('pointercancel', () => { da = null; riquadro.classList.remove('trascinando'); });
+  $('#video-riduci').addEventListener('click', () => riquadro.classList.toggle('ridotto'));
 }
 
 /* ---------- parti ---------- */
@@ -487,6 +700,7 @@ function entraParte(s, parteId) {
 function mostraParte(parteId) {
   const s = sessione;
   if ((s.parte?.id || null) === parteId) return;
+  if (s.sincro) pannello(null);
   s.api.stop();
   s.corsa = null;
   if (s.parte) { s.stato.loop = s.loopBrano; s.stato.traccia = s.tracciaBrano; s.parte = null; }
@@ -586,6 +800,7 @@ function tocco(e) {
   const r = foglio.getBoundingClientRect();
   const beat = s.api.boundsLookup?.getBeatAtPos(e.clientX - r.left, e.clientY - r.top);
   if (!beat) return;
+  if (s.sincro) return s.sincro.scegli(beat.voice.bar.index);
   // con i ritornelli: fra i passaggi di quella battuta si sceglie il più vicino a dove si è
   const passaggi = (s.api.tickCache?.masterBars || []).filter(m => m.masterBar.index === beat.voice.bar.index);
   if (!passaggi.length) return;
@@ -623,6 +838,11 @@ function tastiera(e) {
   if (!sessione || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
   if (e.target.matches('input:not([type=range]), textarea, select')) return;
   if (e.key === 'Escape') { pannello(null); return; }
+  if (sessione.sincro && (e.key.toLowerCase() === 't' || (e.key === 'Enter' && !e.target.matches('button, a')))) {
+    e.preventDefault();
+    if (!e.repeat) sessione.sincro.segna();
+    return;
+  }
   const azioni = { ' ': playPausa, ArrowLeft: () => battuta(-1), ArrowRight: () => battuta(1),
     '+': () => velocita(VEL_PASSO), '-': () => velocita(-VEL_PASSO), '0': () => velocita(null),
     l: alternaLoop, m: () => alterna('metronomo'), c: () => alterna('conto') };

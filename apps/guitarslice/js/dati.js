@@ -8,6 +8,7 @@ const T = {
   tablature: 'guitarslice_tablature',
   impostazioni: 'guitarslice_impostazioni',
   parti: 'guitarslice_parti',
+  sync: 'guitarslice_sync',
 };
 
 async function client() {
@@ -153,10 +154,26 @@ export async function eliminaParte(id) {
   const c = await client();
   await esito(c.from(T.parti).delete().eq('id', id));
 }
-/** Le parti da ricontrollare (dopo un file sostituito) stanno fra le impostazioni del brano. */
-export async function segnaDaControllare(tablaturaId, ids) {
+/** Ciò che va ricontrollato dopo un file sostituito (parti, sincronizzazione) sta fra le impostazioni del brano. */
+export async function segnaDaControllare(tablaturaId, ids, sync) {
   const { dati, note } = await leggiImpostazioni(tablaturaId);
-  await salvaImpostazioni(tablaturaId, { ...dati, daControllare: ids }, note);
+  await salvaImpostazioni(tablaturaId, { ...dati, daControllare: ids, ...(sync === undefined ? {} : { syncDaControllare: sync }) }, note);
+}
+
+/* ---------- sincronizzazione con il video ---------- */
+/** → { video_id, punti } oppure null */
+export async function leggiSync(tablaturaId) {
+  const c = await client();
+  return esito(c.from(T.sync).select('video_id, punti').eq('tablatura_id', tablaturaId).maybeSingle());
+}
+export async function salvaSync(tablaturaId, videoId, punti) {
+  const c = await client();
+  await esito(c.from(T.sync).upsert(
+    { tablatura_id: tablaturaId, video_id: videoId, punti, aggiornato_il: new Date().toISOString() }, { onConflict: 'tablatura_id' }));
+}
+export async function eliminaSync(tablaturaId) {
+  const c = await client();
+  await esito(c.from(T.sync).delete().eq('tablatura_id', tablaturaId));
 }
 
 /** Il file vecchio si toglie solo quando il nuovo è caricato e la riga aggiornata. */

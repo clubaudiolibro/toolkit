@@ -20,6 +20,7 @@ const errori = [];
 async function nuovaPagina(opzioni) {
   const ctx = await browser.newContext({ deviceScaleFactor: 1, ...opzioni });
   await ctx.route('https://cdn.jsdelivr.net/**', r => r.fulfill({ path: SUPA, contentType: 'text/javascript' }));
+  await ctx.route('https://www.youtube.com/iframe_api', r => r.fulfill({ path: new URL('./finto-youtube.js', import.meta.url).pathname, contentType: 'text/javascript' }));
   const p = await ctx.newPage();
   p.on('pageerror', e => errori.push(e.message));
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errori.push(m.text().slice(0, 300)); });
@@ -574,6 +575,184 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
     controlla(`fase 3, tablet ${nome} ${tema}: Focus, pulsanti grandi e dentro lo schermo`, await q.locator('#fascia').isVisible() && !guai.length, guai.join(', '));
     await q.context().close();
   }
+}
+
+/* ================= fase 4: video e sincronizzazione (YouTube finto) ================= */
+{
+  const VIDEO = 'dQw4w9WgXcQ';
+  const p = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await entra(p);
+  await p.goto(URL0 + '/apps/guitarslice/index.html');
+  await p.waitForSelector('#elenco .riga');
+  await p.setInputFiles('#file', path.join(brani, 'ritornello.gp'));
+  await p.waitForTimeout(1500);
+  const lib = await p.evaluate(async () => (await (await import('./js/dati.js')).leggiLibreria()).tablature);
+  const id = lib.filter(t => t.titolo.startsWith('Prova')).sort((a, b) => a.creata_il.localeCompare(b.creata_il)).at(-1).id;
+  const vai = async () => { await p.evaluate(i => { location.hash = '#/brano/' + i; }, id); await attendiSpartito(p); await attendiAudio(p); await p.waitForTimeout(600); };
+  const yt = () => p.evaluate(() => ({ stato: window.__yt.stato, t: window.__yt.getCurrentTime(), rate: window.__yt.rate, volume: window.__yt.volume }));
+  const battuta = () => p.locator('#battuta').innerText();
+  const sync = () => p.evaluate(async i => (await import('./js/dati.js')).leggiSync(i), id);
+  const sorgente = async voce => { await p.click('#btn-sorgente'); await p.locator('.finestra .scelta', { hasText: voce }).click(); };
+  await vai();
+
+  await sorgente('Collega un video YouTube');
+  await p.fill('#f-indirizzo', 'https://vimeo.com/123'); await p.click('.finestra button[type=submit]');
+  await p.waitForTimeout(300);
+  controlla('indirizzo non valido rifiutato', /Non riconosco/.test(await p.locator('#avviso').innerText()));
+  await sorgente('Collega un video YouTube');
+  await p.fill('#f-indirizzo', 'https://youtu.be/' + VIDEO); await p.click('.finestra button[type=submit]');
+  await p.waitForSelector('#finto-video'); await attendiAudio(p); await p.waitForTimeout(1200);
+  controlla('video collegato e visibile, senza partire da solo', await p.locator('#video').isVisible() && (await yt()).stato === 5, JSON.stringify(await yt()));
+  controlla('il collegamento è salvato', (await sync())?.video_id === VIDEO);
+  controlla('con il video metronomo e conto sono spenti', await p.locator('#btn-metronomo').isDisabled() && await p.locator('#btn-conto').isDisabled());
+  const riquadro = await p.locator('#video').boundingBox();
+  controlla('riquadro almeno 356×200 e dentro lo schermo', riquadro.width >= 356 && riquadro.height >= 244 && riquadro.x >= 0, JSON.stringify(riquadro));
+  await scatta(p, '40-video');
+  await p.click('#video-misura'); await p.waitForTimeout(200);
+  controlla('il video si ingrandisce', (await p.locator('#video').boundingBox()).width === 480);
+  await p.click('#video-riduci'); await p.waitForTimeout(200);
+  controlla('il video si riduce quando è fermo', (await p.locator('#video').boundingBox()).height < 60);
+  await p.keyboard.press('Space'); await p.waitForTimeout(2600);
+  controlla('play: parte il video, si riapre e il cursore avanza', (await yt()).stato === 1 && (await p.locator('#video').boundingBox()).height > 200
+    && await p.getAttribute('#btn-play', 'aria-label') === 'Pausa' && (await p.locator('#tempo').innerText()).startsWith('0:02'), await p.locator('#tempo').innerText());
+  await p.keyboard.press('Space'); await p.waitForTimeout(300);
+  controlla('pausa: si ferma il video', (await yt()).stato === 2 && await p.getAttribute('#btn-play', 'aria-label') === 'Riproduci');
+  await p.evaluate(() => window.__yt.playVideo()); await p.waitForTimeout(400);
+  controlla('il play premuto sul video muove anche lo spartito', await p.getAttribute('#btn-play', 'aria-label') === 'Pausa');
+  await p.evaluate(() => window.__yt.pauseVideo()); await p.waitForTimeout(400);
+  await p.click('#btn-inizio'); await p.waitForTimeout(400);
+
+  // velocità
+  await p.keyboard.press('-'); await p.waitForTimeout(200);
+  controlla('velocità: solo quelle del video', await p.locator('#vel-valore').innerText() === '75%' && (await yt()).rate === 0.75);
+  await p.keyboard.press('0'); await p.waitForTimeout(200);
+  controlla('velocità: di nuovo 100%', (await yt()).rate === 1);
+  await p.click('#btn-mixer'); await p.waitForTimeout(300);
+  controlla('mixer delle tracce spento, con nota', await p.locator('#mixer-nota').isVisible() && await p.locator('.canale .ms').first().isDisabled());
+  await p.locator('#volume').fill('60'); await p.waitForTimeout(200);
+  controlla('il volume generale regola il video', (await yt()).volume === 60);
+  await p.click('#chiudi-pannello');
+
+  // sincronizzazione: il video ha 3 secondi di introduzione
+  await sorgente('Sincronizza il video'); await p.waitForTimeout(400);
+  const scrivi = t => p.evaluate(x => { window.__yt.t = x; window.__yt.da = performance.now(); }, t);
+  controlla('pannello di sincronizzazione', await p.locator('#sincro-segna').innerText() === 'Segna battuta 1 · 1ª volta');
+  await scrivi(3); await p.click('#sincro-segna'); await p.waitForTimeout(300);
+  controlla('segnare passa alla battuta successiva', await p.locator('#sincro-segna').innerText() === 'Segna battuta 2 · 1ª volta');
+  // la seconda volta della battuta 1 (quinta suonata) arriva a 15 s invece che dopo 9,6 s
+  await p.locator('#sincro-battuta').selectOption({ label: 'Battuta 1 · 2ª volta' });
+  await scrivi(19); await p.keyboard.press('t'); await p.waitForTimeout(300);
+  let punti = (await (await p.waitForTimeout(1200), sync())).punti;
+  controlla('due punti salvati, anche sul ritornello', punti.length === 2 && punti[0].ms === 3000 && punti[1].b === 0 && punti[1].o === 1 && punti[1].ms === 19000, JSON.stringify(punti));
+  controlla('segnando il video non salta', (await yt()).t === 19 && (await yt()).stato !== 1, JSON.stringify(await yt()));
+  await scatta(p, '41-sincro');
+  await p.locator('.punto', { hasText: '2ª volta' }).getByRole('button', { name: /millisecondi dopo/ }).click();
+  await p.getByRole('button', { name: 'Sposta tutti di -500 millisecondi' }).click();
+  await p.waitForTimeout(1300);
+  punti = (await sync()).punti;
+  controlla('ritocco di un punto e spostamento di tutti', punti[0].ms === 2500 && punti[1].ms === 18600, JSON.stringify(punti));
+  await p.locator('.punto', { hasText: '2ª volta' }).getByRole('button', { name: /Elimina il punto/ }).click();
+  await p.click('#sincro-annulla').catch(() => {});
+  await p.locator('#sincro-battuta').selectOption({ label: 'Battuta 1 · 2ª volta' });
+  await scrivi(19); await p.click('#sincro-segna');
+  await p.click('#sincro-fine'); await p.waitForTimeout(1300);
+  punti = (await sync()).punti;
+  controlla('eliminato e rimesso', punti.length === 2 && punti[1].ms === 19000, JSON.stringify(punti));
+
+  // il cursore segue i punti: fra 2,5 e 19 s ci sono le battute 1-4; a 19 s ricomincia la battuta 1
+  const porta = async sec => { await scrivi(sec); await p.evaluate(() => { window.__yt.playVideo(); }); await p.waitForTimeout(250); await p.evaluate(() => window.__yt.pauseVideo()); await p.waitForTimeout(250); return battuta(); };
+  await p.waitForTimeout(1600);
+  // tre battute in 16,5 s: 2,5–8 la prima, 8–13,5 la seconda
+  const visti = [await porta(1), await porta(10), await porta(19.3)];
+  controlla('il cursore segue il video, ritornello compreso', visti.join() === 'Battuta 1,Battuta 2,Battuta 1', visti.join());
+  await scrivi(11); await p.evaluate(() => window.__yt.playVideo()); await p.waitForTimeout(300);
+  await p.evaluate(() => window.__yt.pauseVideo()); await p.waitForTimeout(300);
+  controlla('pausa premuta sul video: il video non salta indietro', (await yt()).t > 11, (await yt()).t);
+  // tocco su una battuta: il video ci va
+  await p.click('#btn-inizio'); await p.waitForTimeout(300);
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(400);
+  const a2 = (await yt()).t;
+  controlla('battuta successiva: il video salta lì', a2 > 4 && a2 < 9 && await battuta() === 'Battuta 2', a2);
+
+  // loop e progressiva con il video
+  await p.click('#btn-loop'); await p.waitForTimeout(300);
+  await p.click('#btn-progressiva');
+  for (let i = 0; i < 6; i++) await p.click('[data-d="+da"]');        // 60 → 90
+  for (let i = 0; i < 6; i++) await p.click('[data-d="+a"]');         // 100 → 130
+  for (let i = 0; i < 2; i++) await p.click('[data-d="-ripetizioni"]');
+  controlla('progressiva con video: niente «aumento»', await p.locator('[data-d="+passo"]').count() === 0);
+  await p.click('.finestra button[type=submit]'); await p.waitForTimeout(300);
+  controlla('progressiva con video: parte dalla prima velocità disponibile', await p.locator('#vel-valore').innerText() === '100%');
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => document.querySelector('#vel-valore').textContent === '125%', null, { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(600);
+  controlla('progressiva con video: un solo passo per giro', await p.locator('#vel-valore').innerText() === '125%' && (await yt()).rate === 1.25, await p.locator('#stato-audio').innerText());
+  const nelLoop = (await yt()).t;
+  controlla('il loop resta nel suo tratto del video', nelLoop > 4 && nelLoop < 10 && await battuta() === 'Battuta 2', nelLoop);
+  await p.keyboard.press('Space'); await p.click('#btn-progressiva'); await p.click('#btn-loop'); await p.keyboard.press('0');
+
+  // sorgente: avanti e indietro, e memoria
+  await sorgente('Suono sintetico'); await attendiAudio(p); await p.waitForTimeout(500);
+  controlla('torna al suono sintetico', await p.locator('#video').isHidden() && await p.locator('#btn-metronomo').isEnabled() && await p.locator('#finto-video').count() === 0);
+  await p.keyboard.press('Space'); await p.waitForTimeout(2000);
+  controlla('il suono sintetico riparte', (await p.locator('#tempo').innerText()).startsWith('0:0') && await p.getAttribute('#btn-play', 'aria-label') === 'Pausa');
+  await p.keyboard.press('Space');
+  await sorgente('Video YouTube'); await p.waitForSelector('#finto-video'); await attendiAudio(p); await p.waitForTimeout(1500);
+
+  // un altro utente non vede il collegamento
+  const altro = await nuovaPagina({});
+  await entra(altro, 'due@prova.test');
+  await altro.goto(URL0 + '/apps/guitarslice/index.html');
+  await altro.waitForSelector('#elenco .vuoto');
+  controlla('un altro utente non legge video e punti', await altro.evaluate(async i => await (await import('./js/dati.js')).leggiSync(i), id) === null);
+  await altro.context().close();
+
+  // YouTube irraggiungibile: si suona comunque
+  const senza = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await senza.context().route('https://www.youtube.com/iframe_api', r => r.abort());
+  await entra(senza);
+  await senza.goto(`${URL0}/apps/guitarslice/index.html#/brano/${id}`);
+  await attendiSpartito(senza); await attendiAudio(senza); await senza.waitForTimeout(800);
+  controlla('senza YouTube: avviso e suono sintetico', /suono sintetico/.test(await senza.locator('#avviso').innerText()) && await senza.locator('#video').isHidden() && await senza.locator('#btn-metronomo').isEnabled());
+  await senza.keyboard.press('Space'); await senza.waitForTimeout(1500);
+  controlla('senza YouTube: il brano suona', await senza.getAttribute('#btn-play', 'aria-label') === 'Pausa');
+  await senza.context().close();
+
+
+  for (const [nome, vw, vh] of [['orizzontale', 1280, 800], ['verticale', 800, 1280]]) for (const tema of ['chiaro', 'scuro']) {
+    const q = await nuovaPagina({ viewport: { width: vw, height: vh }, hasTouch: true, isMobile: true });
+    await q.addInitScript(x => localStorage.setItem('toolbox.theme', x), tema === 'scuro' ? 'dark' : 'light');
+    await entra(q);
+    await q.goto(`${URL0}/apps/guitarslice/index.html#/brano/${id}`);
+    await attendiSpartito(q); await q.waitForSelector('#finto-video'); await attendiAudio(q); await q.waitForTimeout(800);
+    await scatta(q, `p4-${nome}-${tema}`);
+    await q.locator('#btn-sorgente').tap(); await q.locator('.finestra .scelta', { hasText: 'Sincronizza' }).tap(); await q.waitForTimeout(500);
+    await scatta(q, `p4-${nome}-${tema}-sincro`);
+    const guai = await q.evaluate(() => {
+      const piccoli = [...document.querySelectorAll('#player button, #player a.tondo, #player select')].filter(x => x.offsetParent)
+        .filter(x => { const r = x.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5 || r.right > innerWidth + 1; }).map(x => x.id || x.textContent);
+      const v = document.querySelector('#video').getBoundingClientRect(), pn = document.querySelector('#pannello').getBoundingClientRect();
+      if (v.right > pn.left + 1) piccoli.push('video sotto il pannello');
+      return piccoli;
+    });
+    controlla(`fase 4, tablet ${nome} ${tema}: preferenza ricordata, pulsanti grandi, video non coperto`, !guai.length, guai.join(', '));
+    await q.context().close();
+  }
+  // file sostituito con meno o più battute: la sincronizzazione è da ricontrollare
+  await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('#elenco .riga');
+  await p.locator(`#elenco .riga:has(a[href="#/brano/${id}"]) [aria-label^="Azioni su"]`).click();
+  const scegli = p.waitForEvent('filechooser');
+  await p.locator('.finestra .scelta', { hasText: 'Sostituisci file' }).click();
+  await (await scegli).setFiles(path.join(brani, 'arpeggio.gp4'));
+  await p.waitForSelector('.finestra h2:text("Il numero di battute è diverso")');
+  controlla('l’avviso cita la sincronizzazione', /sincronizzazione con il video/.test(await p.locator('.finestra').innerText()));
+  await p.locator('.finestra button', { hasText: 'Sostituisci' }).click(); await p.waitForTimeout(1500);
+  await vai(); await p.click('#btn-sorgente');
+  controlla('nel menu il video è «da controllare», con i punti conservati', await p.locator('.finestra .scelta', { hasText: 'da controllare' }).count() === 1 && (await sync()).punti.length === 2);
+  await p.locator('.finestra .scelta', { hasText: 'Scollega' }).click();
+  await p.locator('.finestra button', { hasText: 'Scollega' }).click(); await attendiAudio(p); await p.waitForTimeout(800);
+  controlla('scollegare toglie video e punti', await sync() === null && await p.locator('#video').isHidden());
+  await p.context().close();
 }
 
 console.log('\nerrori in console:', errori.length ? '\n' + [...new Set(errori)].join('\n') : 'nessuno');

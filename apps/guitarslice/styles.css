@@ -108,7 +108,39 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 .comandi .tondo[aria-pressed="true"]{background:var(--tk-accent-soft);color:var(--tk-accent-text);box-shadow:inset 0 0 0 2px var(--tk-accent-text)}
 
 /* ---------- mixer e note ---------- */
-#pannello:not([data-modo="mixer"]) .modo-mixer,#pannello:not([data-modo="parti"]) .modo-parti,#pannello:not([data-modo="impostazioni"]) .modo-impostazioni{display:none}
+#pannello:not([data-modo="mixer"]) .modo-mixer,#pannello:not([data-modo="parti"]) .modo-parti,#pannello:not([data-modo="sync"]) .modo-sync,#pannello:not([data-modo="impostazioni"]) .modo-impostazioni{display:none}
+
+/* ---------- video ---------- */
+#video{position:absolute;right:8px;bottom:8px;max-width:calc(100% - 16px);z-index:3;background:var(--tk-surface);border-radius:var(--tk-radius);box-shadow:var(--tk-shadow-lg);overflow:hidden}
+#video[hidden]{display:none}
+.video-testa{display:flex;align-items:center;gap:8px}
+.video-testa span{flex:1;font-weight:700;color:var(--tk-muted)}
+#video-misura{touch-action:none;cursor:nwse-resize}
+#video-posto{aspect-ratio:16/9;min-height:200px}
+#video-posto>*{display:block;width:100%;height:100%;border:0}
+#video.trascinando #video-posto{pointer-events:none}
+#video.ridotto{width:auto!important}
+#video.ridotto #video-posto{height:0;min-height:0;aspect-ratio:auto;visibility:hidden}
+.foglio.con-video #azioni-loop{justify-content:flex-start}
+/* in verticale il pannello si sovrappone allo spartito: il video si sposta accanto, sennò ci finisce sotto */
+@media (max-width:899px){.palco:has(>#pannello:not([hidden])) #video{right:308px;max-width:calc(100% - 316px)}}
+.foglio.con-video #spartito{padding-bottom:60vh}
+
+/* ---------- sincronizzazione ---------- */
+#pannello #sincro{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#sincro .aiuto,.aiuto{margin:0;color:var(--tk-muted)}
+#sincro select{width:100%}
+.sincro-segna{display:flex;flex-direction:column;gap:8px}
+#sincro-segna{min-height:72px;font-size:1.1rem}
+.punti{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.punto{background:var(--tk-surface-2);border-radius:var(--tk-radius);padding:4px 8px 8px}
+.punto-vai{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:none;color:var(--tk-text);font:inherit;cursor:pointer;text-align:left}
+.punto-vai b{font-variant-numeric:tabular-nums}
+.punto-tasti{display:flex;flex-wrap:wrap;gap:4px}
+.punto-tasti .ms{background:var(--tk-surface)}
+.punto .punto-tasti .tondo{margin-left:auto}
+#sincro .tutti{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#sincro .tutti .ms{background:var(--tk-surface-2)}
 
 /* ---------- parti ---------- */
 #fascia{display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--tk-accent-soft);color:var(--tk-text)}

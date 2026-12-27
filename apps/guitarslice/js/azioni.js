@@ -100,11 +100,14 @@ export async function sostituisciFile(tablatura, file, parti) {
   let score;
   try { score = leggiSpartito(bytes); } catch (e) { console.warn(e); throw new Error('Il file non si riesce a leggere.'); }
   const quante = score.masterBars.length, cambiate = quante !== tablatura.battute;
+  const sync = cambiate ? await dati.leggiSync(tablatura.id) : null;
+  const daSync = !!sync?.punti?.length;
   if (cambiate) {
-    const nota = parti.length ? ` Le ${parti.length === 1 ? 'parte salvata verrà segnata' : `${parti.length} parti salvate verranno segnate`} «da controllare».` : '';
+    const nota = (parti.length ? ` ${parti.length === 1 ? 'La parte salvata verrà segnata' : `Le ${parti.length} parti salvate verranno segnate`} «da controllare».` : '')
+      + (daSync ? ' Anche la sincronizzazione con il video andrà ricontrollata.' : '');
     if (!await conferma('Il numero di battute è diverso', `Il file attuale ne ha ${tablatura.battute}, quello nuovo ${quante}: le battute potrebbero essersi spostate.${nota}`, 'Sostituisci', false)) return false;
   }
   await dati.sostituisciFile(tablatura, { bytes, estensione, battute: quante });
-  if (cambiate && parti.length) await dati.segnaDaControllare(tablatura.id, parti.map(p => p.id));
+  if (cambiate && (parti.length || daSync)) await dati.segnaDaControllare(tablatura.id, parti.map(p => p.id), daSync);
   return true;
 }
