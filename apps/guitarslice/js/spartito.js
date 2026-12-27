@@ -78,7 +78,7 @@ const disposizione = vista => vista === 'riga' ? alphaTab.LayoutMode.Horizontal 
  * Crea il lettore dentro `elemento`; `scorre` è il contenitore che scorre.
  * opzioni: { zoom, vista: 'pagina'|'riga', segui, intervallo: {da, a} (indici di battuta) | null = tutto }
  */
-export function creaLettore(elemento, scorre, opzioni) {
+export function creaLettore(elemento, scorre, opzioni, conVideo = false) {
   const api = new alphaTab.AlphaTabApi(elemento, {
     core: {
       fontDirectory: BASE + 'font/',
@@ -104,8 +104,9 @@ export function creaLettore(elemento, scorre, opzioni) {
         .map(n => [alphaTab.NotationElement[n], false])),
     },
     player: {
-      playerMode: alphaTab.PlayerMode.EnabledSynthesizer,
-      soundFont: BASE + 'soundfont/sonivox.sf3',
+      // con il video l'audio è quello di YouTube: alphaTab segue il tempo che gli si passa
+      playerMode: conVideo ? alphaTab.PlayerMode.EnabledExternalMedia : alphaTab.PlayerMode.EnabledSynthesizer,
+      ...(conVideo ? {} : { soundFont: BASE + 'soundfont/sonivox.sf3' }),
       scrollElement: scorre,
       scrollMode: opzioni.segui ? alphaTab.ScrollMode.Continuous : alphaTab.ScrollMode.Off,
       scrollOffsetY: -24,
