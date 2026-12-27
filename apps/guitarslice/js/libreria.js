@@ -2,14 +2,15 @@
 import * as dati from './dati.js';
 import * as B from './brani.js';
 import { leggiSpartito } from './spartito.js';
+import { menuParte, sostituisciFile, battute } from './azioni.js';
 import { $, h, icona, tasto, avviso, conferma, modulo, menu, scelta, finestra } from './ui.js';
 
 const APERTE_KEY = 'guitarslice.aperte', LATO_KEY = 'guitarslice.lato';
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-let lib = null;                       // { cartelle, tablature }
-let vista = { tipo: 'tutti' };        // tutti | cartella(id) | preferiti | recenti
+let lib = null;                       // { cartelle, tablature, parti, daControllare }
+let vista = { tipo: 'tutti' };        // tutti | cartella(id) | preferiti | recenti | parti
 let testo = '';
 const aperte = new Set(leggi(APERTE_KEY, []));
 const conMouse = window.matchMedia('(pointer: fine)').matches;
@@ -31,6 +32,7 @@ export function avvia() {
   $('#file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; carica(f, cartellaCorrente()); });
   $('#btn-carica').addEventListener('click', () => $('#file').click());
   $('#btn-cartella').addEventListener('click', () => nuovaCartella(cartellaCorrente()));
+  $('#file-nuovo').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f && daSostituire) sostituisci(daSostituire, f); });
 
   // file trascinati dal computer: ovunque nella libreria; sopra una cartella finiscono lì
   const zona = $('#libreria');
@@ -96,7 +98,8 @@ function disegnaAlbero() {
   const sezioni = h('nav', { class: 'sezioni', 'aria-label': 'Sezioni' },
     voce('Tutti i brani', 'libri', vista.tipo === 'tutti', '#/'),
     voce('Preferiti', 'stella', vista.tipo === 'preferiti', '#/preferiti'),
-    voce('Recenti', 'recenti', vista.tipo === 'recenti', '#/recenti'));
+    voce('Recenti', 'recenti', vista.tipo === 'recenti', '#/recenti'),
+    voce('Assoli e parti', 'parte', vista.tipo === 'parti', '#/parti'));
 
   const figli = padre => B.ordinaCartelle(lib.cartelle.filter(c => (c.padre_id || null) === padre));
   const rami = (padre, livello) => h('ul', {}, figli(padre).map(c => {
@@ -123,6 +126,13 @@ function disegnaAlbero() {
 /* ---------- elenco ---------- */
 function disegnaElenco() {
   if (!lib) return;
+  if (vista.tipo === 'parti') {
+    const trovate = partiOrdinate(testo);
+    $('#elenco').replaceChildren(h('div', { class: 'elenco-testa' }, h('div', {}, h('h2', {}, 'Assoli e parti'))),
+      trovate.length ? h('ul', { class: 'righe' }, trovate.map(rigaParte))
+        : vuoto('parte', testo ? 'Nessuna parte con questo nome, titolo o artista.' : 'Nessuna parte. Apri un brano, crea un loop e premi «Salva come parte».'));
+    return;
+  }
   let titolo = 'Tutti i brani', brani = lib.tablature, cartelle = [];
   if (testo) {
     titolo = 'Risultati';
@@ -148,7 +158,8 @@ function disegnaElenco() {
   const testa = h('div', { class: 'elenco-testa' }, h('div', {}, briciole, h('h2', {}, titolo)),
     !testo && vista.tipo === 'cartella' && tasto('altro', 'Azioni sulla cartella', { onclick: () => menuCartella(lib.cartelle.find(c => c.id === vista.id)) }));
 
-  const righe = [...cartelle.map(rigaCartella), ...brani.map(rigaBrano)];
+  const preferite = !testo && vista.tipo === 'preferiti' ? partiOrdinate('').filter(x => x.parte.preferito) : [];
+  const righe = [...cartelle.map(rigaCartella), ...brani.map(rigaBrano), ...preferite.map(rigaParte)];
   let corpo;
   if (righe.length) corpo = h('ul', { class: 'righe' }, righe);
   else {
@@ -157,9 +168,47 @@ function disegnaElenco() {
       : vista.tipo === 'recenti' ? 'Qui compaiono i brani che apri.'
       : conMouse ? 'Nessun brano. Trascina qui i file Guitar Pro, oppure premi «Carica».'
       : 'Nessun brano. Premi «Carica» per aggiungere un file Guitar Pro.';
-    corpo = h('div', { class: 'vuoto' }, h('span', { class: 'tk-icon-disc', html: icona('brano') }), h('p', {}, perche));
+    corpo = vuoto('brano', perche);
   }
   $('#elenco').replaceChildren(testa, corpo);
+}
+
+const vuoto = (ico, perche) => h('div', { class: 'vuoto' }, h('span', { class: 'tk-icon-disc', html: icona(ico) }), h('p', {}, perche));
+
+/** Le parti con il loro brano, filtrate per nome, titolo o artista e ordinate per brano e battuta. */
+function partiOrdinate(cercato) {
+  const brani = new Map(lib.tablature.map(t => [t.id, t]));
+  const voci = lib.parti.map(parte => ({ parte, brano: brani.get(parte.tablatura_id) })).filter(x => x.brano);
+  const trovate = cercato ? B.cerca(voci.map(x => ({ ...x, titolo: x.parte.nome + ' ' + x.brano.titolo, artista: x.brano.artista })), cercato) : voci;
+  return trovate.sort((a, b) => a.brano.titolo.localeCompare(b.brano.titolo, 'it') || a.parte.battuta_inizio - b.parte.battuta_inizio);
+}
+
+function rigaParte({ parte, brano }) {
+  const controllare = lib.daControllare.has(parte.id);
+  return h('li', { class: 'riga' },
+    h('a', { class: 'riga-apri', href: `#/brano/${brano.id}/parte/${parte.id}` },
+      h('span', { class: 'tk-icon-disc', html: icona('parte') }),
+      h('span', { class: 'riga-testo' }, h('strong', {}, parte.nome),
+        h('span', {}, [brano.titolo, brano.artista, battute(parte)].filter(Boolean).join(' · '), controllare && h('em', { class: 'da-controllare' }, ' · da controllare')))),
+    tasto(parte.preferito ? 'stellaPiena' : 'stella', parte.preferito ? 'Togli dai preferiti' : 'Aggiungi ai preferiti',
+      { class: 'tondo' + (parte.preferito ? ' acceso' : ''), 'aria-pressed': String(parte.preferito), onclick: () => fai(() => dati.modificaParte(parte.id, { preferito: !parte.preferito })) }),
+    tasto('altro', 'Azioni su ' + parte.nome, { onclick: () => menuParte(parte, {
+      tablatura: brano, daControllare: controllare, loop: null,
+      cambiata: () => aggiorna(), eliminata: () => aggiorna(),
+      controllata: async p => {
+        await dati.segnaDaControllare(brano.id, lib.parti.filter(x => x.tablatura_id === brano.id && x.id !== p.id && lib.daControllare.has(x.id)).map(x => x.id));
+        await aggiorna();
+      },
+    }) }));
+}
+
+/* ---------- sostituzione del file ---------- */
+let daSostituire = null;
+async function sostituisci(t, file) {
+  try {
+    if (await sostituisciFile(t, file, lib.parti.filter(p => p.tablatura_id === t.id))) avviso('File sostituito.');
+  } catch (e) { avviso(e.message, true); }
+  await aggiorna().catch(() => {});
 }
 
 function rigaCartella(c) {
@@ -192,7 +241,12 @@ const preferito = t => fai(() => dati.modificaTablatura(t.id, { preferito: !t.pr
 
 /* ---------- menu ---------- */
 function menuBrano(t) {
+  const parti = partiOrdinate('').filter(x => x.brano.id === t.id);
   menu([
+    parti.length && { etichetta: `Parti (${parti.length})`, icona: 'parte', azione: async () => {
+      const id = await scelta('Parti di «' + t.titolo + '»', parti.map(x => ({ valore: x.parte.id, etichetta: `${x.parte.nome} — ${battute(x.parte)}`, icona: 'parte' })));
+      if (id) location.hash = `#/brano/${t.id}/parte/${id}`;
+    } },
     { etichetta: 'Titolo e artista', icona: 'brano', azione: async () => {
       const v = await modulo('Titolo e artista', [{ nome: 'titolo', etichetta: 'Titolo', valore: t.titolo, obbligatorio: true }, { nome: 'artista', etichetta: 'Artista', valore: t.artista }]);
       if (v) await fai(() => dati.modificaTablatura(t.id, v));
@@ -202,11 +256,12 @@ function menuBrano(t) {
       if (d !== undefined && d !== (t.cartella_id || null)) await sposta('brano', t.id, d);
     } },
     { etichetta: t.preferito ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', icona: 'stella', azione: () => preferito(t) },
+    { etichetta: 'Sostituisci file', icona: 'carica', azione: () => { daSostituire = t; $('#file-nuovo').click(); } },
     { etichetta: 'Elimina', icona: 'chiudi', pericolo: true, azione: async () => {
       if (await conferma('Eliminare il brano?', `«${t.titolo}» e il suo file verranno eliminati, con le parti e le impostazioni. Non si può annullare.`))
         await fai(() => dati.eliminaTablatura(t), 'Brano eliminato.');
     } },
-  ], t.titolo);
+  ].filter(Boolean), t.titolo);
 }
 
 function menuCartella(c) {

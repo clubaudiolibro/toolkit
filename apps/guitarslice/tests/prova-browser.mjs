@@ -118,7 +118,7 @@ await scatta(pc, '03-cartella-non-vuota');
 await pc.locator('.finestra .scelta', { hasText: 'sposta il contenuto' }).click();
 await pc.locator('.finestra-piede button', { hasText: 'Elimina' }).click();
 await pc.waitForTimeout(800);
-controlla('cartella eliminata, sottocartella salita', await pc.locator('#lato a.voce', { hasText: 'Rock' }).count() === 0 && await pc.locator('#lato a.voce', { hasText: 'Assoli' }).count() === 1);
+controlla('cartella eliminata, sottocartella salita', await pc.locator('#lato a.voce', { hasText: 'Rock' }).count() === 0 && await pc.locator('#lato a.voce', { hasText: /^Assoli$/ }).count() === 1);
 
 /* ---- un altro utente non vede nulla ---- */
 {
@@ -447,6 +447,131 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
       return [...piccoli, ...fuori];
     });
     controlla(`fase 2, tablet ${nome} ${tema}: pulsanti grandi e tutti dentro lo schermo`, !guai.length, guai.join(', '));
+    await q.context().close();
+  }
+}
+
+/* ================= fase 3: parti, nuova tablatura, sostituzione ================= */
+{
+  const p = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await entra(p);
+  await p.goto(URL0 + '/apps/guitarslice/index.html');
+  await p.waitForSelector('#elenco .riga');
+  await p.setInputFiles('#file', path.join(brani, 'arpeggio.gp4'));
+  await p.waitForTimeout(1500);
+  const leggiLib = () => p.evaluate(async () => { const l = await (await import('./js/dati.js')).leggiLibreria(); return { ...l, daControllare: [...l.daControllare] }; });
+  const id = (await leggiLib()).tablature.filter(t => t.titolo.startsWith('Arpeggio')).sort((a, b) => a.creata_il.localeCompare(b.creata_il)).at(-1).id;
+  const vai = async hash => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(300); };
+  await vai('#/brano/' + id); await attendiSpartito(p); await attendiAudio(p); await p.waitForTimeout(600);
+  const durata = async () => (await p.locator('#tempo').innerText()).split(' / ').at(-1);
+  const numeri = () => p.evaluate(() => [...document.querySelectorAll('#spartito .at-surface text')]
+    .filter(t => /^\d+$/.test(t.textContent.trim()) && parseFloat(getComputedStyle(t).fontSize) > 15).length);   // i numeri di tasto, non quelli di battuta
+  const tutte = await numeri();
+
+  // loop sulla battuta 2, salvato come parte
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+  await p.click('#btn-loop'); await p.waitForTimeout(400);
+  controlla('con un loop compaiono «Salva come parte» e «Crea nuova tablatura»', await p.locator('#azioni-loop').isVisible());
+  await scatta(p, '30-azioni-loop');
+  await p.click('#salva-parte'); await p.fill('#f-nome', 'Assolo di prova'); await p.click('.finestra button[type=submit]');
+  await p.waitForTimeout(600);
+  await p.click('#btn-parti'); await p.waitForTimeout(400);
+  controlla('la parte compare nel menu Parti', /Assolo di prova[\s\S]*battuta 2/.test(await p.locator('#lista-parti').innerText()));
+  await scatta(p, '31-menu-parti');
+
+  // Focus
+  await p.locator('#lista-parti a').first().click(); await p.waitForTimeout(1500);
+  controlla('Focus: si vedono solo le battute della parte', await numeri() === 4, `${await numeri()} note su ${tutte}`);
+  controlla('Focus: fascia con nome e ritorno', await p.locator('#fascia').isVisible() && await p.locator('#fascia-nome').innerText() === 'Assolo di prova');
+  controlla('Focus: il tempo è quello della sola parte', await durata() === '0:02' && await p.locator('#battuta').innerText() === 'Battuta 2', await p.locator('#tempo').innerText());
+  await p.click('#chiudi-pannello').catch(() => {});
+  await scatta(p, '32-focus');
+  await p.keyboard.press('Space'); await p.waitForTimeout(4000);
+  controlla('Focus: finita la parte si ferma (senza loop)', await p.getAttribute('#btn-play', 'aria-label') === 'Riproduci' && await p.locator('#battuta').innerText() === 'Battuta 2');
+  await p.click('#btn-loop'); await p.waitForTimeout(400);
+  await p.keyboard.press('Space'); await p.waitForTimeout(5000);
+  controlla('Focus: con il loop si ripete', await p.getAttribute('#btn-play', 'aria-label') === 'Pausa' && await p.locator('#battuta').innerText() === 'Battuta 2');
+  await p.keyboard.press('Space'); await p.click('#btn-loop');
+  await p.click('#fascia-esci'); await p.waitForTimeout(1500);
+  controlla('«Brano intero» torna a tutto il brano con il loop di prima', await p.locator('#fascia').isHidden() && await numeri() === tutte && await p.getAttribute('#btn-loop', 'aria-pressed') === 'true');
+  await p.click('#btn-loop');
+
+  // sezione «Assoli e parti», preferiti, ricerca
+  await vai('#/parti'); await p.waitForSelector('#elenco .riga');
+  controlla('«Assoli e parti» elenca le parti', await p.locator('#elenco .riga').count() === 1 && /Assolo di prova/.test(await p.locator('#elenco').innerText()));
+  await scatta(p, '33-assoli');
+  await p.locator('#elenco .riga [aria-label="Aggiungi ai preferiti"]').click(); await p.waitForTimeout(600);
+  await vai('#/preferiti'); await p.waitForTimeout(600);
+  controlla('la parte preferita è anche fra i Preferiti', /Assolo di prova/.test(await p.locator('#elenco').innerText()));
+  await vai('#/parti'); await p.fill('#cerca', 'zzz'); await p.waitForTimeout(200);
+  controlla('ricerca fra le parti: nessun risultato', await p.locator('#elenco .riga').count() === 0);
+  await p.fill('#cerca', 'arpeggio assolo'); await p.waitForTimeout(200);
+  controlla('ricerca fra le parti per nome e brano', await p.locator('#elenco .riga').count() === 1);
+  await p.fill('#cerca', '');
+
+  // nuova tablatura dalla parte
+  await p.locator('#elenco .riga [aria-label^="Azioni su"]').click();
+  await p.locator('.finestra .scelta', { hasText: 'Crea nuova tablatura' }).click();
+  await p.fill('#n-nome', 'Estratto di prova'); await scatta(p, '34-nuova');
+  await p.click('.finestra button[type=submit]');
+  await p.waitForSelector('.finestra h2:text("Tablatura creata")', { timeout: 20000 });
+  await p.locator('.finestra button', { hasText: 'Aprila' }).click();
+  await attendiSpartito(p); await attendiAudio(p); await p.waitForTimeout(800);
+  const nuova = (await leggiLib()).tablature.find(t => t.titolo === 'Estratto di prova');
+  controlla('nuova tablatura: file .gp indipendente di una battuta', nuova?.battute === 1 && nuova.file_path.endsWith('.gp') && await numeri() === 4, `${nuova?.battute} battute, ${await numeri()} note`);
+  await scatta(p, '35-estratto');
+
+  // sostituzione del file
+  await vai('#/'); await p.waitForSelector('#elenco .riga');
+  const menuBrano = async () => { const l = (await leggiLib()).tablature.find(t => t.id === id);
+    await p.locator(`#elenco .riga:has(a[href="#/brano/${id}"]) [aria-label^="Azioni su"]`).click(); return l; };
+  let prima = await menuBrano();
+  controlla('il menu del brano mostra le parti', await p.locator('.finestra .scelta', { hasText: 'Parti (1)' }).count() === 1);
+  let scegli = p.waitForEvent('filechooser');
+  await p.locator('.finestra .scelta', { hasText: 'Sostituisci file' }).click();
+  await (await scegli).setFiles({ name: 'rotto.gp', mimeType: 'application/octet-stream', buffer: Buffer.from('non è un brano') });
+  await p.waitForTimeout(800);
+  controlla('file non valido: il brano resta com’era', (await leggiLib()).tablature.find(t => t.id === id).file_path === prima.file_path && /non si riesce/.test(await p.locator('#avviso').innerText()));
+  prima = await menuBrano();
+  scegli = p.waitForEvent('filechooser');
+  await p.locator('.finestra .scelta', { hasText: 'Sostituisci file' }).click();
+  await (await scegli).setFiles(path.join(brani, 'ritornello.gp'));
+  await p.waitForSelector('.finestra h2:text("Il numero di battute è diverso")');
+  controlla('avviso prima di cambiare il numero di battute', /12[\s\S]*10[\s\S]*da controllare/.test(await p.locator('.finestra').innerText()));
+  await scatta(p, '36-sostituisci');
+  await p.locator('.finestra button', { hasText: 'Annulla' }).click(); await p.waitForTimeout(400);
+  controlla('annullando non cambia niente', (await leggiLib()).tablature.find(t => t.id === id).file_path === prima.file_path);
+  await menuBrano();
+  scegli = p.waitForEvent('filechooser');
+  await p.locator('.finestra .scelta', { hasText: 'Sostituisci file' }).click();
+  await (await scegli).setFiles(path.join(brani, 'ritornello.gp'));
+  await p.locator('.finestra button', { hasText: 'Sostituisci' }).click(); await p.waitForTimeout(1500);
+  const dopo = await leggiLib(), t = dopo.tablature.find(x => x.id === id);
+  const parte = dopo.parti.find(x => x.tablatura_id === id);
+  controlla('file sostituito: stesso brano, parti conservate e segnate', t.battute === 10 && t.file_path !== prima.file_path && t.titolo === prima.titolo && !!parte && dopo.daControllare.includes(parte.id));
+  const vecchio = await p.evaluate(async f => { try { await (await import('./js/dati.js')).scaricaFile({ file_path: f }); return 'ancora lì'; } catch (e) { return 'tolto'; } }, prima.file_path);
+  controlla('il file vecchio è stato tolto', vecchio === 'tolto');
+  await vai('#/parti'); await p.waitForTimeout(600);
+  controlla('la parte è segnata «da controllare»', /da controllare/.test(await p.locator('#elenco').innerText()));
+  await scatta(p, '37-da-controllare');
+  await p.locator('#elenco .riga [aria-label^="Azioni su"]').click();
+  await p.locator('.finestra .scelta', { hasText: 'Ho controllato' }).click(); await p.waitForTimeout(800);
+  controlla('«Ho controllato» toglie il segno', !/da controllare/.test(await p.locator('#elenco').innerText()));
+  await p.context().close();
+
+  for (const [nome, vw, vh] of [['orizzontale', 1280, 800], ['verticale', 800, 1280]]) for (const tema of ['chiaro', 'scuro']) {
+    const q = await nuovaPagina({ viewport: { width: vw, height: vh }, hasTouch: true, isMobile: true });
+    await q.addInitScript(x => localStorage.setItem('toolbox.theme', x), tema === 'scuro' ? 'dark' : 'light');
+    await entra(q);
+    await q.goto(`${URL0}/apps/guitarslice/index.html#/brano/${id}/parte/${parte.id}`);
+    await attendiSpartito(q); await attendiAudio(q); await q.waitForTimeout(800);
+    await q.locator('#btn-loop').tap(); await q.waitForTimeout(400);
+    await scatta(q, `p3-${nome}-${tema}`);
+    await q.locator('#btn-parti').tap(); await q.waitForTimeout(400);
+    await scatta(q, `p3-${nome}-${tema}-parti`);
+    const guai = await q.evaluate(() => [...document.querySelectorAll('#player button, #player a.tondo, #player a.tk-btn, #player a.traccia')].filter(x => x.offsetParent)
+      .filter(x => { const r = x.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5 || r.right > innerWidth + 1; }).map(x => x.id || x.textContent));
+    controlla(`fase 3, tablet ${nome} ${tema}: Focus, pulsanti grandi e dentro lo schermo`, await q.locator('#fascia').isVisible() && !guai.length, guai.join(', '));
     await q.context().close();
   }
 }

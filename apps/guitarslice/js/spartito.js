@@ -76,7 +76,7 @@ const disposizione = vista => vista === 'riga' ? alphaTab.LayoutMode.Horizontal 
 
 /**
  * Crea il lettore dentro `elemento`; `scorre` è il contenitore che scorre.
- * opzioni: { zoom, vista: 'pagina'|'riga', segui }
+ * opzioni: { zoom, vista: 'pagina'|'riga', segui, intervallo: {da, a} (indici di battuta) | null = tutto }
  */
 export function creaLettore(elemento, scorre, opzioni) {
   const api = new alphaTab.AlphaTabApi(elemento, {
@@ -88,6 +88,8 @@ export function creaLettore(elemento, scorre, opzioni) {
     display: {
       layoutMode: disposizione(opzioni.vista),
       scale: opzioni.zoom,
+      startBar: opzioni.intervallo ? opzioni.intervallo.da + 1 : 1,
+      barCount: opzioni.intervallo ? opzioni.intervallo.a - opzioni.intervallo.da + 1 : -1,
       stretchForce: 1.15,
       padding: [20, 12],
       systemPaddingTop: 14,
@@ -119,6 +121,8 @@ export function creaLettore(elemento, scorre, opzioni) {
       const s = api.settings;
       s.display.layoutMode = disposizione(o.vista);
       s.display.scale = o.zoom;
+      s.display.startBar = o.intervallo ? o.intervallo.da + 1 : 1;
+      s.display.barCount = o.intervallo ? o.intervallo.a - o.intervallo.da + 1 : -1;
       s.player.scrollMode = o.segui ? alphaTab.ScrollMode.Continuous : alphaTab.ScrollMode.Off;
       s.fillFromJson({ display: { resources: risorse() } });
       api.updateSettings();

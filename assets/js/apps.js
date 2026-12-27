@@ -82,7 +82,7 @@ const APPS = [
     description: "Il tuo player di tablature Guitar Pro: carichi dal PC, organizzi in cartelle e suoni dal tablet, a qualsiasi velocità.",
     url: "./apps/guitarslice/index.html",
     category: "chitarra",
-    version: "1.1",
+    version: "1.2",
     tags: ["Guitar Pro", "Player", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 10h4M3 14h4M3 18h18"/><path d="M10 9v6l6-3z"/><path d="M19 10h2M19 14h2"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-27", app: "guitarslice", version: "1.2", text: "Fase 3: parti e assoli salvati da un loop, vista Focus sulle sole battute, sezione «Assoli e parti», nuova tablatura da un pezzo di brano e sostituzione del file senza perdere parti e note." },
   { date: "2026-12-27", app: "guitarslice", version: "1.1", text: "Fase 2: loop (trascinando sullo spartito o dal pulsante, con maniglie), velocità progressiva, metronomo, conto alla rovescia, mixer con muto e solo per ogni traccia, note personali. Ogni brano ricorda le sue impostazioni su tutti i dispositivi." },
   { date: "2026-12-27", app: "guitarslice", version: "1.0", text: "Nuovo strumento (fase 1 di 5): libreria a cartelle di tablature Guitar Pro e player con suono sintetico, velocità dal 25% al 200%, scelta della traccia e zoom. Richiede apps/guitarslice/supabase.sql." },
   { date: "2026-12-25", app: "toolbox", version: "3.13", text: "Diario degli Audiolibri tolto dalla Toolbox: i suoi grafici sono nella Libreria, vista Journal. Il vecchio indirizzo porta lì." },

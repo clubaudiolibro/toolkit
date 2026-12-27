@@ -30,6 +30,16 @@ export function intervalloTick(loop, passaggi, tick = 0) {
   return { startTick: passaggi[i].start + loop.da.t, endTick: fine.start + loop.a.f };
 }
 
+/** Una parte (battute da..a) nella sequenza suonata: con tutti i passaggi dei ritornelli che stanno al suo interno. */
+export function trattoParte(da, a, passaggi, durataUltima) {
+  const i = passaggi.findIndex(p => p.indice === da);
+  if (i < 0) return null;
+  let fine = null;
+  for (let j = i; j < passaggi.length && passaggi[j].indice >= da && passaggi[j].indice <= a; j++) if (passaggi[j].indice === a) fine = passaggi[j];
+  fine ||= passaggi.slice(i).find(p => p.indice === a);
+  return fine ? { startTick: passaggi[i].start, endTick: fine.start + durataUltima } : null;
+}
+
 /** Velocità del giro numero `giro` (da 0). p = { da, a, passo, ripetizioni } */
 export function velocitaProgressiva(p, giro) {
   const salite = Math.floor(giro / p.ripetizioni), verso = p.a >= p.da ? 1 : -1;
@@ -64,6 +74,7 @@ export function ripristina(salvati, base, { tracce, battute }) {
     conto: si(s.conto, false),
     loop: loopValido(s.loop, battute),
     progressiva: progressivaValida(s.progressiva),
+    daControllare: Array.isArray(s.daControllare) ? s.daControllare.filter(x => typeof x === 'string') : [],
     mixer: Array.from({ length: tracce }, (_, i) => ({
       v: tra(s.mixer?.[i]?.v, 0, 150, 100), m: s.mixer?.[i]?.m === true, s: s.mixer?.[i]?.s === true,
     })),

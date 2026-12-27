@@ -37,3 +37,10 @@ test('memoria: valori mancanti o rotti tornano a quelli di partenza', () => {
   assert.equal(r.loop, null);
   assert.deepEqual(r.mixer[0], { v: 40, m: true, s: false });
 });
+test('una parte suona anche i ritornelli al suo interno', () => {
+  assert.deepEqual(P.trattoParte(0, 3, passaggi, 100), { startTick: 0, endTick: 600 });
+  assert.deepEqual(P.trattoParte(0, 1, passaggi, 100), { startTick: 0, endTick: 200 });
+  const semplice = [0, 1, 2, 1, 2, 3].map((indice, n) => ({ indice, start: n * 100 }));
+  assert.deepEqual(P.trattoParte(1, 2, semplice, 100), { startTick: 100, endTick: 500 });
+  assert.equal(P.trattoParte(9, 9, semplice, 100), null);
+});

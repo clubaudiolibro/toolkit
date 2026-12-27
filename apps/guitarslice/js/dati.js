@@ -7,6 +7,7 @@ const T = {
   cartelle: 'guitarslice_cartelle',
   tablature: 'guitarslice_tablature',
   impostazioni: 'guitarslice_impostazioni',
+  parti: 'guitarslice_parti',
 };
 
 async function client() {
@@ -47,20 +48,21 @@ async function utente() {
 }
 
 /* ---------- lettura ---------- */
-async function tutte(tabella) {
+async function tutte(tabella, colonne = '*', ordine = 'id') {
   const c = await client(), righe = [], passo = 1000;
   for (let da = 0; ; da += passo) {
-    const d = await esito(c.from(tabella).select('*').order('id').range(da, da + passo - 1));
+    const d = await esito(c.from(tabella).select(colonne).order(ordine).range(da, da + passo - 1));
     righe.push(...d);
     if (d.length < passo) return righe;
   }
 }
 
-/** Tutta la libreria: cartelle e tablature (sono poche righe: si ordina e filtra in pagina). */
+/** Tutta la libreria: cartelle, tablature e parti (sono poche righe: si ordina e filtra in pagina). */
 export async function leggiLibreria() {
   await utente();
-  const [cartelle, tablature] = await Promise.all([tutte(T.cartelle), tutte(T.tablature)]);
-  return { cartelle, tablature };
+  const [cartelle, tablature, parti, imp] = await Promise.all([tutte(T.cartelle), tutte(T.tablature), tutte(T.parti),
+    tutte(T.impostazioni, 'tablatura_id, dati', 'tablatura_id')]);
+  return { cartelle, tablature, parti, daControllare: new Set(imp.flatMap(r => r.dati?.daControllare || [])) };
 }
 
 export async function leggiTablatura(id) {
@@ -132,4 +134,44 @@ export async function salvaImpostazioni(tablaturaId, dati, note) {
   const c = await client();
   await esito(c.from(T.impostazioni).upsert(
     { tablatura_id: tablaturaId, dati, note, aggiornato_il: new Date().toISOString() }, { onConflict: 'tablatura_id' }));
+}
+
+/* ---------- parti ---------- */
+export async function leggiParti(tablaturaId) {
+  const c = await client();
+  return esito(c.from(T.parti).select('*').eq('tablatura_id', tablaturaId).order('battuta_inizio').order('creata_il'));
+}
+export async function creaParte(campi) {
+  const c = await client();
+  return esito(c.from(T.parti).insert(campi).select().single());
+}
+export async function modificaParte(id, campi) {
+  const c = await client();
+  return esito(c.from(T.parti).update(campi).eq('id', id).select().single());
+}
+export async function eliminaParte(id) {
+  const c = await client();
+  await esito(c.from(T.parti).delete().eq('id', id));
+}
+/** Le parti da ricontrollare (dopo un file sostituito) stanno fra le impostazioni del brano. */
+export async function segnaDaControllare(tablaturaId, ids) {
+  const { dati, note } = await leggiImpostazioni(tablaturaId);
+  await salvaImpostazioni(tablaturaId, { ...dati, daControllare: ids }, note);
+}
+
+/** Il file vecchio si toglie solo quando il nuovo è caricato e la riga aggiornata. */
+export async function sostituisciFile(tablatura, { bytes, estensione, battute }) {
+  const u = await utente(), c = await client();
+  const percorso = `${u.id}/${crypto.randomUUID()}.${estensione}`;
+  await esito(c.storage.from(BUCKET).upload(percorso, new Blob([bytes], { type: 'application/octet-stream' }),
+    { contentType: 'application/octet-stream', upsert: false }));
+  let nuova;
+  try {
+    nuova = await modificaTablatura(tablatura.id, { file_path: percorso, peso: bytes.length, battute });
+  } catch (e) {
+    await c.storage.from(BUCKET).remove([percorso]).catch(() => {});
+    throw e;
+  }
+  await c.storage.from(BUCKET).remove([tablatura.file_path]).catch(() => {});
+  return nuova;
 }
