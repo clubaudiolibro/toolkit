@@ -8,8 +8,10 @@ import { nuovaTablatura, menuParte, battute } from './azioni.js';
 import { idVideo, millisecondi, passaggiSuonati, completa, puntiValidi, piuVicina, vicinaNelVerso, scalaProgressiva } from './sync.js';
 import { creaVideo } from './youtube.js';
 import { creaSincro } from './sincro.js';
+import { esporta, scarica } from './esporta.js';
+import { nomeFile } from './pdf.js';
 import { alphaTab, ZOOM, leggiSpartito, preparaRighi, caratterePronto, creaLettore } from './spartito.js';
-import { $, h, icona, tasto, avviso, conferma, finestra, modulo, menu } from './ui.js';
+import { $, h, icona, tasto, avviso, conferma, finestra, modulo, menu, scelta } from './ui.js';
 
 const VEL_PASSO = 5;
 
@@ -36,6 +38,7 @@ export function avvia() {
   });
   window.addEventListener('pagehide', () => salvaTutto(sessione));
   $('#btn-sorgente').addEventListener('click', menuSorgente);
+  $('#btn-esporta').addEventListener('click', menuEsporta);
   avviaRiquadro();
   $('#btn-schermo').addEventListener('click', schermoIntero);
   $('#btn-impostazioni').addEventListener('click', () => pannello($('#pannello').hidden || $('#pannello').dataset.modo !== 'impostazioni' ? 'impostazioni' : null));
@@ -73,7 +76,7 @@ export function avvia() {
   metti('#btn-indietro', 'indietro'); metti('#btn-impostazioni', 'impostazioni'); metti('#chiudi-pannello', 'chiudi');
   metti('#btn-inizio', 'inizio'); metti('#btn-play', 'play'); metti('#vel-meno', 'meno'); metti('#vel-piu', 'piu');
   metti('#zoom-meno', 'meno'); metti('#zoom-piu', 'piu'); metti('#btn-mixer', 'mixer'); metti('#btn-schermo', 'pieno');
-  metti('#btn-parti', 'parte'); metti('#btn-sorgente', 'sorgente'); metti('#video-misura', 'misura'); metti('#video-riduci', 'riduci'); metti('#btn-loop', 'loop'); metti('#btn-metronomo', 'metronomo'); metti('#btn-conto', 'conto'); metti('#btn-progressiva', 'progressiva');
+  metti('#btn-esporta', 'scarica'); metti('#btn-parti', 'parte'); metti('#btn-sorgente', 'sorgente'); metti('#video-misura', 'misura'); metti('#video-riduci', 'riduci'); metti('#btn-loop', 'loop'); metti('#btn-metronomo', 'metronomo'); metti('#btn-conto', 'conto'); metti('#btn-progressiva', 'progressiva');
 }
 
 /* ---------- apertura e chiusura ---------- */
@@ -103,6 +106,7 @@ export async function apri(id, parteId = null) {
       dati.leggiParti(id).catch(e => { console.warn(e); return []; }),
       dati.leggiSync(id).catch(e => { console.warn(e); return null; }), caratterePronto()]);
     if (sessione !== s) return;
+    s.bytes = bytes;
     try { s.score = leggiSpartito(bytes); } catch (e) { console.warn(e); throw new Error('Il file di questo brano non si riesce a leggere.'); }
     const base = { ...s.stato, traccia: Math.max(0, s.score.tracks.findIndex(t => !t.isPercussion && t.staves.some(r => r.tuning.length))) };
     s.stato = ripristina(salvate?.dati, base, { tracce: s.score.tracks.length, battute: s.score.masterBars.length });
@@ -244,6 +248,7 @@ function intestazione(brano) {
   document.title = brano ? brano.titolo + ' — GuitarSlice' : 'GuitarSlice';
   const b = $('#btn-preferito'), p = !!brano?.preferito;
   b.disabled = !brano;
+  if (!brano) $('#btn-esporta').disabled = true;
   $('#btn-parti').disabled = !brano;
   b.innerHTML = icona(p ? 'stellaPiena' : 'stella');
   b.classList.toggle('acceso', p);
@@ -276,6 +281,7 @@ function disegnaStato() {
   $('#btn-metronomo').title = video ? 'Metronomo: non disponibile con il video' : 'Metronomo (tasto M)';
   $('#btn-conto').title = video ? 'Conto alla rovescia: non disponibile con il video' : 'Conto alla rovescia di una battuta (tasto C)';
   $('#btn-sorgente').disabled = !s.score;
+  $('#btn-esporta').disabled = !s.score;
   $('#btn-sorgente').setAttribute('aria-pressed', String(video));
   $('#mixer-nota').hidden = !video;
   $('#mixer-tracce').querySelectorAll('button, input').forEach(x => { x.disabled = video; });
@@ -547,6 +553,45 @@ function pannello(modo) {
   $('#btn-parti').setAttribute('aria-expanded', String(modo === 'parti'));
   $('#btn-impostazioni').setAttribute('aria-expanded', String(modo === 'impostazioni'));
   $('#btn-mixer').setAttribute('aria-expanded', String(modo === 'mixer'));
+}
+
+/* ---------- esportazione ---------- */
+let esportando = false;
+async function menuEsporta() {
+  const s = sessione;
+  if (!s?.score) return;
+  // cosa si può esportare: il pezzo su cui si sta lavorando (loop o parte) e il brano intero
+  const pezzi = [], l = s.stato.loop;
+  if (l) pezzi.push({ nome: 'Loop', sotto: battute({ battuta_inizio: l.da.b + 1, battuta_fine: l.a.b + 1 }), intervallo: { da: l.da.b, a: l.a.b } });
+  if (s.parte) pezzi.push({ nome: s.parte.nome, sotto: `${s.parte.nome} · ${battute(s.parte)}`, intervallo: intervallo(s) });
+  pezzi.push({ nome: 'Brano intero', sotto: '', intervallo: null });
+  const voci = pezzi.flatMap(p => ['pdf', 'png'].map(formato => ({ formato, p })));
+  const i = await scelta('Esporta', [
+    ...voci.map((v, n) => ({ valore: n, icona: 'scarica', etichetta: `${v.formato === 'pdf' ? 'PDF' : 'Immagine PNG'} · ${v.p.nome === 'Loop' ? `loop (${v.p.sotto})` : v.p.nome === 'Brano intero' ? 'brano intero' : v.p.nome}` })),
+    { valore: 'gp', icona: 'brano', etichetta: 'File Guitar Pro' },
+  ], s.score.tracks.length > 1 ? `PDF e immagine mostrano la traccia che stai vedendo: ${s.score.tracks[s.stato.traccia].name || s.stato.traccia + 1}.` : undefined);
+  if (i === undefined || sessione !== s) return;
+  if (i === 'gp') {
+    const est = s.brano.file_path.split('.').pop();
+    return scarica(nomeFile(s.brano.titolo, s.brano.artista, '', est), new Blob([s.bytes], { type: 'application/octet-stream' }));
+  }
+  if (esportando) return avviso('Sto già preparando un file.');
+  esportando = true;
+  const { formato, p } = voci[i];
+  avviso(formato === 'pdf' ? 'Preparo il PDF…' : 'Preparo l’immagine…');
+  try {
+    const r = await esporta(formato, {
+      bytes: s.bytes, titolo: s.brano.titolo, artista: s.brano.artista, sotto: p.sotto,
+      traccia: s.stato.traccia, pentagramma: s.stato.pentagramma, intervallo: p.intervallo,
+    });
+    scarica(r.nome, r.blob);
+    avviso(r.pagine > 1 ? `Scaricato: ${r.pagine} pagine.` : 'Scaricato.');
+  } catch (e) {
+    console.warn(e);
+    avviso(e.message || 'Non riesco a creare il file.', true);
+  } finally {
+    esportando = false;
+  }
 }
 
 /* ---------- video ---------- */

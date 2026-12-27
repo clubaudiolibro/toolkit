@@ -16,6 +16,7 @@ Lo script si può rilanciare e non tocca le tabelle delle altre app.
 | `js/ritaglio.js` | «Crea nuova tablatura»: taglia le battute, esporta il `.gp` e lo ricontrolla |
 | `js/azioni.js` | nuova tablatura, menu delle parti, sostituzione del file |
 | `js/youtube.js`, `js/sync.js`, `js/sincro.js` | video di YouTube, calcolo dei tempi delle battute, pannello di sincronizzazione |
+| `js/esporta.js`, `js/pdf.js` | PDF e PNG (ridisegnati a parte, su bianco), scaricamento del file Guitar Pro |
 | `js/loop.js` | il loop sullo spartito: parte attenuata, maniglie, trascinamento |
 | `js/memoria.js` | salvataggio automatico di impostazioni e note di ogni brano |
 | `vendor/alphatab/` | alphaTab 1.9.0 (MPL-2.0), font Bravura (OFL), soundfont Sonivox (Apache 2.0) |
@@ -31,11 +32,13 @@ La licenza chiede che resti visibile: non va nascosta né ritagliata (serve il p
 
 **Video YouTube:** dal pulsante col video nella barra in basso. Con il video il mixer delle tracce, il metronomo e il conto alla rovescia non ci sono, e la velocità è solo quella che YouTube permette. In sincronizzazione: `T` segna la battuta.
 
+**Esportazione:** dal pulsante con la freccia in alto nel brano: PDF (A4, senza righe spezzate) o immagine PNG del brano intero, della parte o del loop, della traccia che stai guardando; e il file Guitar Pro originale (anche dal menu in libreria).
+
 ## Fasi
 1. **Base** (fatta): libreria, caricamento, player con suono sintetico.
 2. **Pratica** (fatta): loop, velocità progressiva, metronomo, conto alla rovescia, mixer, memoria per brano, note.
 3. **Parti** (fatta): parti e Focus, «Assoli e parti», nuova tablatura da un pezzo, sostituzione del file.
 4. **YouTube** (fatta): video come sorgente audio, sincronizzazione a tocchi con ritocco dei punti.
-5. Esportazione PDF/PNG e del file.
+5. **Esportazione** (fatta): PDF e PNG, scaricamento del file.
 
 Il backup della Toolbox non comprende ancora GuitarSlice.

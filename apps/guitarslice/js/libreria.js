@@ -3,6 +3,8 @@ import * as dati from './dati.js';
 import * as B from './brani.js';
 import { leggiSpartito } from './spartito.js';
 import { menuParte, sostituisciFile, battute } from './azioni.js';
+import { scarica } from './esporta.js';
+import { nomeFile } from './pdf.js';
 import { $, h, icona, tasto, avviso, conferma, modulo, menu, scelta, finestra } from './ui.js';
 
 const APERTE_KEY = 'guitarslice.aperte', LATO_KEY = 'guitarslice.lato';
@@ -256,6 +258,10 @@ function menuBrano(t) {
       if (d !== undefined && d !== (t.cartella_id || null)) await sposta('brano', t.id, d);
     } },
     { etichetta: t.preferito ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', icona: 'stella', azione: () => preferito(t) },
+    { etichetta: 'Scarica il file', icona: 'scarica', azione: async () => {
+      try { scarica(nomeFile(t.titolo, t.artista, '', t.file_path.split('.').pop()), new Blob([await dati.scaricaFile(t)], { type: 'application/octet-stream' })); }
+      catch (e) { avviso(e.message, true); }
+    } },
     { etichetta: 'Sostituisci file', icona: 'carica', azione: () => { daSostituire = t; $('#file-nuovo').click(); } },
     { etichetta: 'Elimina', icona: 'chiudi', pericolo: true, azione: async () => {
       if (await conferma('Eliminare il brano?', `«${t.titolo}» e il suo file verranno eliminati, con le parti e le impostazioni. Non si può annullare.`))
