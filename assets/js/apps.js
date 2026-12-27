@@ -77,6 +77,16 @@ const APPS = [
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
   {
+    id: "guitarslice",
+    title: "GuitarSlice",
+    description: "Il tuo player di tablature Guitar Pro: carichi dal PC, organizzi in cartelle e suoni dal tablet, a qualsiasi velocità.",
+    url: "./apps/guitarslice/index.html",
+    category: "chitarra",
+    version: "1.0",
+    tags: ["Guitar Pro", "Player", "Tablet"],
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 10h4M3 14h4M3 18h18"/><path d="M10 9v6l6-3z"/><path d="M19 10h2M19 14h2"/></svg>'
+  },
+  {
     id: "tabshelf",
     hidden: true,             // ritirato: è dentro Total Guitar (il vecchio indirizzo porta lì)
     title: "TabShelf",
@@ -127,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-27", app: "guitarslice", version: "1.0", text: "Nuovo strumento (fase 1 di 5): libreria a cartelle di tablature Guitar Pro e player con suono sintetico, velocità dal 25% al 200%, scelta della traccia e zoom. Richiede apps/guitarslice/supabase.sql." },
   { date: "2026-12-25", app: "toolbox", version: "3.13", text: "Diario degli Audiolibri tolto dalla Toolbox: i suoi grafici sono nella Libreria, vista Journal. Il vecchio indirizzo porta lì." },
   { date: "2026-12-25", app: "libreria", version: "1.6", text: "Nuova vista Journal: i grafici del Diario nello stile della Libreria, con filtri in comune, copertine al tocco, «Sincronizza ora» ed esportazione CSV." },
   { date: "2026-12-24", app: "lettore", version: "1.5", text: "Su telefono la selezione del testo è gestita dal lettore: si allunga a parole intere, avanti e indietro, senza salti." },
