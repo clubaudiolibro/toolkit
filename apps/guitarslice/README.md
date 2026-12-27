@@ -12,7 +12,9 @@ Lo script si può rilanciare e non tocca le tabelle delle altre app.
 | `js/dati.js` | unico accesso ai dati (per cambiare archivio si riscrive solo questo) |
 | `js/libreria.js`, `js/player.js` | le due schermate |
 | `js/spartito.js` | tutto ciò che riguarda alphaTab (colori, righi, impostazioni) |
-| `js/brani.js` | funzioni pure (cartelle, ricerca) |
+| `js/brani.js`, `js/pratica.js` | funzioni pure (cartelle, ricerca; loop, velocità progressiva, memoria) |
+| `js/loop.js` | il loop sullo spartito: parte attenuata, maniglie, trascinamento |
+| `js/memoria.js` | salvataggio automatico di impostazioni e note di ogni brano |
 | `vendor/alphatab/` | alphaTab 1.9.0 (MPL-2.0), font Bravura (OFL), soundfont Sonivox (Apache 2.0) |
 | `tests/` | prove automatiche e brani di prova generati al momento |
 
@@ -22,9 +24,11 @@ La licenza chiede che resti visibile: non va nascosta né ritagliata (serve il p
 
 **Aggiornare alphaTab:** sostituire i file in `vendor/alphatab/` con quelli della nuova versione del pacchetto `@coderline/alphatab` e rilanciare le prove.
 
+**Scorciatoie da PC:** spazio play/pausa · frecce battuta precedente/successiva · `+` `−` velocità (`0` = 100%) · `L` loop · `M` metronomo · `C` conto alla rovescia.
+
 ## Fasi
 1. **Base** (fatta): libreria, caricamento, player con suono sintetico.
-2. Pratica: loop, velocità progressiva, metronomo, mixer, memoria per brano, note.
+2. **Pratica** (fatta): loop, velocità progressiva, metronomo, conto alla rovescia, mixer, memoria per brano, note.
 3. Parti e Focus, duplicazione, sostituzione del file.
 4. YouTube e sincronizzazione.
 5. Esportazione PDF/PNG e del file.

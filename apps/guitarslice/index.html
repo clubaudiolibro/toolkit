@@ -66,7 +66,8 @@
       </div>
       <aside id="pannello" hidden aria-labelledby="pannello-titolo">
         <div class="pannello-testa"><h2 id="pannello-titolo">Impostazioni</h2><button type="button" class="tondo" id="chiudi-pannello" aria-label="Chiudi le impostazioni"></button></div>
-        <section><h3 class="tk-label">Traccia</h3><div id="tracce"></div></section>
+        <div class="modo-impostazioni">
+        <section><h3 class="tk-label">Traccia da vedere</h3><div id="tracce"></div></section>
         <section><h3 class="tk-label">Pentagramma</h3>
           <div class="tk-seg" role="group" aria-label="Pentagramma" id="seg-pentagramma"><button type="button" data-v="no">Solo tablatura</button><button type="button" data-v="si">Anche note</button></div></section>
         <section><h3 class="tk-label">Disposizione</h3>
@@ -75,6 +76,13 @@
           <div class="tk-seg" role="group" aria-label="Segui il cursore" id="seg-segui"><button type="button" data-v="si">Sì</button><button type="button" data-v="no">No</button></div></section>
         <section><h3 class="tk-label">Grandezza</h3>
           <div class="passi"><button type="button" class="tondo pieno" id="zoom-meno" aria-label="Rimpicciolisci"></button><output id="zoom-valore"></output><button type="button" class="tondo pieno" id="zoom-piu" aria-label="Ingrandisci"></button></div></section>
+        <section><h3 class="tk-label"><label for="note">Note personali</label></h3>
+          <textarea id="note" class="tk-input" rows="5" maxlength="5000" placeholder="Appunti su questo brano"></textarea></section>
+        </div>
+        <div class="modo-mixer">
+          <section><h3 class="tk-label">Volume generale</h3><input type="range" id="volume" min="0" max="150" step="5" value="100" aria-label="Volume generale"></section>
+          <section><h3 class="tk-label">Tracce</h3><div id="mixer-tracce"></div></section>
+        </div>
       </aside>
     </div>
 
@@ -88,18 +96,19 @@
         <div class="gruppo">
           <button type="button" class="tondo" id="btn-inizio" title="Torna all'inizio" aria-label="Torna all'inizio"></button>
           <button type="button" class="play" id="btn-play"></button>
+          <button type="button" class="tondo" id="btn-loop" title="Loop (tasto L)" aria-label="Loop" aria-pressed="false"></button>
         </div>
         <div class="gruppo velocita" role="group" aria-label="Velocità">
           <button type="button" class="tondo" id="vel-meno" title="Più lento (tasto −)" aria-label="Più lento"></button>
           <button type="button" id="vel-valore" title="Torna al 100%"></button>
           <button type="button" class="tondo" id="vel-piu" title="Più veloce (tasto +)" aria-label="Più veloce"></button>
+          <button type="button" class="tondo" id="btn-progressiva" title="Velocità progressiva" aria-label="Velocità progressiva" aria-pressed="false"></button>
         </div>
         <span id="stato-audio" role="status"></span>
         <div class="gruppo">
-          <div class="volume">
-            <button type="button" class="tondo" id="btn-volume" title="Volume" aria-label="Volume" aria-expanded="false"></button>
-            <div id="volume-box" hidden><input type="range" id="volume" min="0" max="150" step="5" value="100" aria-label="Volume"></div>
-          </div>
+          <button type="button" class="tondo" id="btn-metronomo" title="Metronomo (tasto M)" aria-label="Metronomo" aria-pressed="false"></button>
+          <button type="button" class="tondo" id="btn-conto" title="Conto alla rovescia di una battuta (tasto C)" aria-label="Conto alla rovescia" aria-pressed="false"></button>
+          <button type="button" class="tondo" id="btn-mixer" title="Mixer e volume" aria-label="Mixer e volume" aria-expanded="false" aria-controls="pannello"></button>
           <button type="button" class="tondo" id="btn-schermo" title="Schermo intero" aria-label="Schermo intero"></button>
         </div>
       </div>

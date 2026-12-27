@@ -42,6 +42,11 @@ const I = {
   recenti: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
   libri: '<path d="M5 4.5v15M9.5 4.5v15M14 5.5l4.5 13.5"/>',
   albero: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/>',
+  loop: '<path d="M17 4l3 3-3 3M20 7H8a4 4 0 0 0-4 4v1M7 20l-3-3 3-3M4 17h12a4 4 0 0 0 4-4v-1"/>',
+  metronomo: '<path d="M9 4h6l3 16H6zM12 15l6-9M7.2 15h9.6"/>',
+  conto: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13h3M9.5 2.5h5"/>',
+  progressiva: '<path d="M4 20v-4M10 20v-7M16 20v-10M4 10l6-4 3 2 7-5M20 3h-4M20 3v4"/>',
+  mixer: '<path d="M6 4v9M6 17v3M12 4v3M12 11v9M18 4v11M18 19v1"/><circle cx="6" cy="15" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="17" r="2"/>',
 };
 export const icona = nome => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[nome]}</svg>`;
 /** Pulsante tondo con sola icona (44 px). */

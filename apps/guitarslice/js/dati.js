@@ -6,6 +6,7 @@ const BUCKET = 'guitarslice';
 const T = {
   cartelle: 'guitarslice_cartelle',
   tablature: 'guitarslice_tablature',
+  impostazioni: 'guitarslice_impostazioni',
 };
 
 async function client() {
@@ -119,4 +120,16 @@ export async function eliminaTablatura(tablatura) {
 export async function segnaAperta(id) {
   const c = await client();
   await esito(c.from(T.tablature).update({ aperta_il: new Date().toISOString() }).eq('id', id));
+}
+
+/* ---------- memoria del brano ---------- */
+export async function leggiImpostazioni(tablaturaId) {
+  const c = await client();
+  const d = await esito(c.from(T.impostazioni).select('dati, note').eq('tablatura_id', tablaturaId).maybeSingle());
+  return d || { dati: {}, note: '' };
+}
+export async function salvaImpostazioni(tablaturaId, dati, note) {
+  const c = await client();
+  await esito(c.from(T.impostazioni).upsert(
+    { tablatura_id: tablaturaId, dati, note, aggiornato_il: new Date().toISOString() }, { onConflict: 'tablatura_id' }));
 }

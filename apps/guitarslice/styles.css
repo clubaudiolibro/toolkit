@@ -66,7 +66,7 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 
 .palco{flex:1;min-height:0;display:flex}
 .foglio{flex:1;min-width:0;position:relative}
-#scorre{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:var(--tk-surface)}
+#scorre{position:absolute;inset:0;isolation:isolate;z-index:0;overflow:auto;overscroll-behavior:contain;background:var(--tk-surface)}
 #spartito{min-height:100%;padding-bottom:40vh;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:pan-x pan-y}
 #messaggio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--tk-surface);color:var(--tk-muted)}
 /* elementi creati da alphaTab */
@@ -105,9 +105,35 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 .velocita{background:var(--tk-surface-2);border-radius:var(--tk-radius-pill);gap:0}
 #vel-valore{min-width:64px;height:48px;border:0;background:transparent;color:var(--tk-text);font:800 1.05rem/1 var(--tk-font);font-variant-numeric:tabular-nums;cursor:pointer}
 #stato-audio{flex:1;min-width:0;font-size:.85rem;color:var(--tk-muted);text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.volume{position:relative}
-#volume-box{position:absolute;right:0;bottom:56px;z-index:10;width:220px;padding:8px 16px;border-radius:var(--tk-radius-pill);background:var(--tk-surface);box-shadow:var(--tk-shadow-float)}
-#volume{display:block;width:100%;height:44px;accent-color:var(--tk-accent)}
+.comandi .tondo[aria-pressed="true"]{background:var(--tk-accent-soft);color:var(--tk-accent-text);box-shadow:inset 0 0 0 2px var(--tk-accent-text)}
+
+/* ---------- mixer e note ---------- */
+#pannello:not([data-modo="mixer"]) .modo-mixer,#pannello[data-modo="mixer"] .modo-impostazioni{display:none}
+#volume,.canale input{display:block;width:100%;height:44px;margin:0;accent-color:var(--tk-accent)}
+#mixer-tracce{display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.canale{background:var(--tk-surface-2);border-radius:var(--tk-radius);padding:8px 12px 2px}
+.canale-testa{display:flex;align-items:center;gap:6px}
+.canale-testa span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms{min-width:52px;height:44px;padding:0 10px;border:0;border-radius:var(--tk-radius-pill);background:var(--tk-surface);color:var(--tk-text);font:700 .85rem/1 var(--tk-font);cursor:pointer}
+.ms[aria-pressed="true"]{background:var(--tk-accent-fill);color:var(--tk-on-accent)}
+#note{padding:12px 14px;resize:vertical;min-height:120px;background:var(--tk-surface-2);font-size:1rem}
+.campo-passi{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+
+/* ---------- loop sullo spartito ---------- */
+#spartito{position:relative}
+#spartito .at-selection{display:none}
+.veli{position:absolute;width:0;height:0;z-index:1001}
+.velo{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--tk-surface) 64%,transparent)}
+.maniglia{position:absolute;width:44px;touch-action:none;cursor:ew-resize}
+.maniglia::before{content:"";position:absolute;top:0;bottom:0;width:3px;border-radius:2px;background:var(--tk-accent)}
+.maniglia i{position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:var(--tk-accent);border:3px solid var(--tk-surface)}
+/* l'area da toccare si allarga verso l'esterno del loop, così le due maniglie non si sovrappongono */
+.maniglia-da{margin-left:-33px}
+.maniglia-da::before{left:31.5px}
+.maniglia-da i{left:24px}
+.maniglia-a{margin-left:-11px}
+.maniglia-a::before{left:9.5px}
+.maniglia-a i{left:2px}
 
 /* ================= finestre e avvisi ================= */
 .finestra{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:24px;border:0;border-radius:28px;background:var(--tk-surface);color:var(--tk-text);box-shadow:var(--tk-shadow-lg)}
@@ -132,7 +158,8 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
   .brano{flex-direction:column;gap:0;align-items:flex-start;line-height:1.3}
   .palco{position:relative}
   #pannello{position:absolute;top:0;right:0;bottom:0;width:300px;z-index:5;box-shadow:var(--tk-shadow-float)}
-  #stato-audio{font-size:.8rem}
+  #stato-audio{font-size:.8rem;white-space:normal;line-height:1.2}
+  .comandi,.gruppo{gap:2px}
 }
 @media (max-width:639px){
   .libreria-corpo{grid-template-columns:minmax(0,1fr)}
