@@ -42,6 +42,7 @@
           <button type="button" class="tk-btn tk-btn--primary" id="btn-carica">Carica</button>
           <button type="button" class="tk-btn" id="btn-cartella">Nuova cartella</button>
           <input type="file" id="file" accept=".gp,.gpx,.gp3,.gp4,.gp5" multiple hidden>
+          <input type="file" id="file-nuovo" accept=".gp,.gpx,.gp3,.gp4,.gp5" hidden>
         </div>
         <p id="progresso" role="status" hidden></p>
         <div id="elenco"></div>
@@ -55,17 +56,28 @@
       <a class="tondo" id="btn-indietro" href="#/" title="Torna alla libreria" aria-label="Torna alla libreria"></a>
       <div class="brano"><h1 id="brano-titolo"></h1><p id="brano-artista"></p></div>
       <button type="button" class="tondo" id="btn-preferito"></button>
+      <button type="button" class="tondo" id="btn-parti" title="Parti" aria-label="Parti" aria-expanded="false" aria-controls="pannello"></button>
       <button type="button" class="tondo" id="btn-impostazioni" title="Impostazioni" aria-label="Impostazioni" aria-expanded="false" aria-controls="pannello"></button>
       <button type="button" class="tk-theme-btn" data-tk-theme></button>
     </header>
+
+    <div id="fascia" hidden>
+      <p><strong id="fascia-nome"></strong> <span id="fascia-battute"></span></p>
+      <a class="tk-btn" id="fascia-esci">Brano intero</a>
+    </div>
 
     <div class="palco">
       <div class="foglio">
         <div id="scorre" tabindex="-1"><div id="spartito"></div></div>
         <div id="messaggio" role="status" hidden></div>
+        <div id="azioni-loop" hidden>
+          <button type="button" class="tk-btn" id="salva-parte">Salva come parte</button>
+          <button type="button" class="tk-btn" id="crea-tablatura">Crea nuova tablatura</button>
+        </div>
       </div>
       <aside id="pannello" hidden aria-labelledby="pannello-titolo">
         <div class="pannello-testa"><h2 id="pannello-titolo">Impostazioni</h2><button type="button" class="tondo" id="chiudi-pannello" aria-label="Chiudi le impostazioni"></button></div>
+        <div class="modo-parti"><section><div id="lista-parti"></div></section></div>
         <div class="modo-impostazioni">
         <section><h3 class="tk-label">Traccia da vedere</h3><div id="tracce"></div></section>
         <section><h3 class="tk-label">Pentagramma</h3>

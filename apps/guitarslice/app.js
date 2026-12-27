@@ -6,10 +6,10 @@ const libreriaEl = document.getElementById('libreria'), playerEl = document.getE
 let ultimaLibreria = '#/';
 
 function vista(hash) {
-  const [, tipo, id] = hash.replace(/^#/, '').split('/');
-  if (tipo === 'brano' && id) return { brano: id };
+  const [, tipo, id, sotto, parte] = hash.replace(/^#/, '').split('/');
+  if (tipo === 'brano' && id) return { brano: id, parte: sotto === 'parte' && parte ? parte : null };
   if (tipo === 'cartella' && id) return { tipo: 'cartella', id };
-  if (tipo === 'preferiti' || tipo === 'recenti') return { tipo };
+  if (tipo === 'preferiti' || tipo === 'recenti' || tipo === 'parti') return { tipo };
   return { tipo: 'tutti' };
 }
 
@@ -21,7 +21,7 @@ function instrada() {
   document.body.classList.toggle('in-player', suona);
   if (suona) {
     document.getElementById('btn-indietro').href = ultimaLibreria;
-    player.apri(v.brano);
+    player.apri(v.brano, v.parte);
   } else {
     player.chiudi();
     document.title = 'GuitarSlice';
