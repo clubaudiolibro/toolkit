@@ -29,19 +29,24 @@ function colore(variabile, opacita = 1) {
   return `rgba(${r},${v},${b},${opacita})`;
 }
 
+/* Sulla carta: sempre nero su bianco, qualunque sia il tema. */
+const CARTA = { '--tk-muted': '80,80,80', '--tk-faint': '110,110,110', '--tk-text': '17,17,17' };
+const colorePerCarta = (variabile, opacita = 1) => `rgba(${CARTA[variabile]},${opacita})`;
+
 const CARATTERE = '"Atkinson Hyperlegible Next", sans-serif';
 // scritte che alphaTab di suo mette in un carattere con le grazie (accordatura, finali, sezioni, indicazioni…)
 const SCRITTE = { GuitarTuning: '400 12px', EffectAlternateEndings: '700 13px', EffectMarker: '700 14px', EffectDirections: '700 13px',
   EffectBeatTimer: '400 12px', EffectFingering: '400 12px', RepeatCount: '700 12px' };
-function risorse() {
+function risorse(carta = false) {
+  const col = carta ? colorePerCarta : colore;
   return {
     // la firma «alphaTab.net» è disegnata con questo colore e deve restare leggibile (licenza): non schiarire oltre
-    staffLineColor: colore('--tk-muted', 0.55),
-    barSeparatorColor: colore('--tk-muted', 0.38),
-    barNumberColor: colore('--tk-faint'),
-    mainGlyphColor: colore('--tk-text'),
-    secondaryGlyphColor: colore('--tk-text', 0.5),
-    scoreInfoColor: colore('--tk-muted'),
+    staffLineColor: col('--tk-muted', 0.55),
+    barSeparatorColor: col('--tk-muted', 0.38),
+    barNumberColor: col('--tk-faint'),
+    mainGlyphColor: col('--tk-text'),
+    secondaryGlyphColor: col('--tk-text', 0.5),
+    scoreInfoColor: col('--tk-muted'),
     tablatureFont: `700 14px ${CARATTERE}`,
     graceFont: `700 11px ${CARATTERE}`,
     barNumberFont: `400 11px ${CARATTERE}`,
@@ -74,16 +79,69 @@ export function preparaRighi(score, pentagramma) {
 
 const disposizione = vista => vista === 'riga' ? alphaTab.LayoutMode.Horizontal : alphaTab.LayoutMode.Page;
 
+const notazione = () => ({
+  rhythmMode: alphaTab.TabRhythmMode.ShowWithBars,
+  rhythmHeight: 22,
+  // titolo e artista sono nella barra in alto (e, nell'esportazione, li scrive esporta.js)
+  elements: new Map(['ScoreTitle', 'ScoreSubTitle', 'ScoreArtist', 'ScoreAlbum', 'ScoreWords', 'ScoreMusic', 'ScoreWordsAndMusic', 'ScoreCopyright', 'TrackNames']
+    .map(n => [alphaTab.NotationElement[n], false])),
+});
+const caratteri = () => ({
+  fontDirectory: BASE + 'font/',
+  smuflFontSources: new Map([[alphaTab.FontFileFormat.Woff2, BASE + 'font/Bravura.woff2']]),
+});
+
+/**
+ * Disegna una traccia su tela, fuori dallo schermo, larga `larghezza` pixel.
+ * → { pezzi: [{ tela, x, y }], altezza, righe: [{ y, h }] } (in pixel)
+ */
+export async function disegnaPerStampa(score, larghezza, { traccia, intervallo }) {
+  const densita = window.devicePixelRatio || 1;          // alphaTab la moltiplica da sé: la si compensa
+  const posto = document.createElement('div');
+  posto.style.cssText = `position:fixed;left:-20000px;top:0;width:${larghezza / densita}px`;
+  posto.setAttribute('aria-hidden', 'true');
+  document.body.append(posto);
+  let api;
+  try {
+    api = new alphaTab.AlphaTabApi(posto, {
+      core: { ...caratteri(), engine: 'html5', enableLazyLoading: false, useWorkers: false },
+      importer: { encoding: 'windows-1252' },
+      display: {
+        layoutMode: alphaTab.LayoutMode.Page, scale: 2.1 / densita, stretchForce: 1.15, padding: [16, 0],
+        systemPaddingTop: 14, systemPaddingBottom: 14, resources: risorse(true),
+        startBar: intervallo ? intervallo.da + 1 : 1, barCount: intervallo ? intervallo.a - intervallo.da + 1 : -1,
+      },
+      notation: notazione(),
+      player: { playerMode: alphaTab.PlayerMode.Disabled },
+    });
+    await new Promise((ok, no) => {
+      const scadenza = setTimeout(() => no(new Error('Non riesco a disegnare lo spartito.')), 60000);
+      api.postRenderFinished.on(() => { clearTimeout(scadenza); ok(); });
+      api.error.on(e => { clearTimeout(scadenza); console.warn(e); no(new Error('Non riesco a disegnare lo spartito.')); });
+      api.renderScore(score, [traccia]);
+    });
+    await new Promise(ok => setTimeout(ok, 50));
+    const pezzi = [...posto.querySelectorAll('.at-surface > div')].flatMap(d => {
+      const t = d.querySelector('canvas');
+      return t ? [{ tela: t, x: Math.round(parseFloat(d.style.left) * densita), y: Math.round(parseFloat(d.style.top) * densita) }] : [];
+    });
+    if (!pezzi.length) throw new Error('Non riesco a disegnare lo spartito.');
+    const righe = api.boundsLookup.staffSystems.map(r => ({ y: r.visualBounds.y * densita, h: r.visualBounds.h * densita }));
+    return { pezzi, righe, altezza: Math.max(...pezzi.map(p => p.y + p.tela.height)) };
+  } finally {
+    // le tele restano in memoria finché servono; il lettore si chiude subito
+    try { api?.destroy(); } catch (e) { console.warn(e); }
+    posto.remove();
+  }
+}
+
 /**
  * Crea il lettore dentro `elemento`; `scorre` è il contenitore che scorre.
  * opzioni: { zoom, vista: 'pagina'|'riga', segui, intervallo: {da, a} (indici di battuta) | null = tutto }
  */
 export function creaLettore(elemento, scorre, opzioni, conVideo = false) {
   const api = new alphaTab.AlphaTabApi(elemento, {
-    core: {
-      fontDirectory: BASE + 'font/',
-      smuflFontSources: new Map([[alphaTab.FontFileFormat.Woff2, BASE + 'font/Bravura.woff2']]),
-    },
+    core: caratteri(),
     importer: { encoding: 'windows-1252' },
     display: {
       layoutMode: disposizione(opzioni.vista),
@@ -96,13 +154,7 @@ export function creaLettore(elemento, scorre, opzioni, conVideo = false) {
       systemPaddingBottom: 14,
       resources: risorse(),
     },
-    notation: {
-      rhythmMode: alphaTab.TabRhythmMode.ShowWithBars,
-      rhythmHeight: 22,
-      // titolo e artista sono nella barra in alto
-      elements: new Map(['ScoreTitle', 'ScoreSubTitle', 'ScoreArtist', 'ScoreAlbum', 'ScoreWords', 'ScoreMusic', 'ScoreWordsAndMusic', 'ScoreCopyright', 'TrackNames']
-        .map(n => [alphaTab.NotationElement[n], false])),
-    },
+    notation: notazione(),
     player: {
       // con il video l'audio è quello di YouTube: alphaTab segue il tempo che gli si passa
       playerMode: conVideo ? alphaTab.PlayerMode.EnabledExternalMedia : alphaTab.PlayerMode.EnabledSynthesizer,

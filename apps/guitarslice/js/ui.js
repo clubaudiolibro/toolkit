@@ -47,6 +47,7 @@ const I = {
   conto: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13h3M9.5 2.5h5"/>',
   progressiva: '<path d="M4 20v-4M10 20v-7M16 20v-10M4 10l6-4 3 2 7-5M20 3h-4M20 3v4"/>',
   parte: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',
+  scarica: '<path d="M12 4v11m-5-4.500 5 4.500 5-4.500M5 19.500h14"/>',
   sorgente: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.5 9.5v5l4.5-2.500z"/>',
   misura: '<path d="M6 6l12 12M6 6v6M6 6h6M18 18v-6M18 18h-6"/>',
   riduci: '<path d="M6 15h12"/>',

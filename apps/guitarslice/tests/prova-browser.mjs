@@ -15,7 +15,7 @@ const URL0 = 'http://localhost:8765';
 const esiti = [];
 const controlla = (nome, ok, extra = '') => { esiti.push(ok); console.log(ok ? 'ok ' : 'NO ', nome, extra); };
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }, args: ['--autoplay-policy=no-user-gesture-required'] });
 const errori = [];
 async function nuovaPagina(opzioni) {
   const ctx = await browser.newContext({ deviceScaleFactor: 1, ...opzioni });
@@ -753,6 +753,110 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
   await p.locator('.finestra button', { hasText: 'Scollega' }).click(); await attendiAudio(p); await p.waitForTimeout(800);
   controlla('scollegare toglie video e punti', await sync() === null && await p.locator('#video').isHidden());
   await p.context().close();
+}
+
+/* ================= fase 5: esportazione ================= */
+{
+  const p = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await p.addInitScript(x => localStorage.setItem('toolbox.theme', x), 'dark');
+  await entra(p);
+  await p.goto(URL0 + '/apps/guitarslice/index.html');
+  await p.waitForSelector('#elenco .riga');
+  // un brano lungo (scritto al momento) per avere più pagine
+  const lungo = await p.evaluate(async () => {
+    const at = await import('./vendor/alphatab/alphaTab.min.mjs');
+    const i = new at.importer.AlphaTexImporter();
+    const giro = ':8 0.6 2.6 3.6 0.5 2.5 3.5 0.4 2.4';
+    i.initFromString('\\title "Maratona città" \\artist "Banco: di/prova" \\tempo 120 . \\track "Chitarra" \\staff{tabs} ' + Array(120).fill(giro).join(' | '), new at.Settings());
+    const bytes = new at.exporter.Gp7Exporter().export(i.readScore(), new at.Settings());
+    const d = await import('./js/dati.js');
+    return (await d.creaTablatura({ bytes, estensione: 'gp', titolo: 'Maratona città', artista: 'Banco: di/prova', cartellaId: null, battute: 120 })).id;
+  });
+  await p.evaluate(i => { location.hash = '#/brano/' + i; }, lungo);
+  await attendiSpartito(p); await attendiAudio(p); await p.waitForTimeout(600);
+
+  const scaricaVoce = async voce => {
+    await p.click('#btn-esporta');
+    const attesa = p.waitForEvent('download', { timeout: 60000 });
+    await p.locator('.finestra .scelta', { hasText: voce }).first().click();
+    const d = await attesa, dove = path.join(foto, 'scaricato-' + d.suggestedFilename());
+    await d.saveAs(dove);
+    return { nome: d.suggestedFilename(), dati: fs.readFileSync(dove), dove };
+  };
+  const misure = b => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20) });
+  const pagine = b => +b.toString('latin1').match(/\/Count (\d+)/)[1];
+  // le immagini delle pagine del PDF, estratte per guardarle
+  const estrai = (b, nome) => { let i = 0, da = 0; for (;;) { const s = b.indexOf(Buffer.from([255, 216, 255]), da); if (s < 0) return i;
+    const f = b.indexOf('\nendstream', s); fs.writeFileSync(`${foto}/${nome}-${++i}.jpg`, b.subarray(s, f)); da = f; } };
+
+  const intero = await scaricaVoce('PDF · brano intero');
+  controlla('PDF del brano intero: più pagine A4', intero.dati.subarray(0, 8).toString() === '%PDF-1.4' && pagine(intero.dati) > 1, `${pagine(intero.dati)} pagine, ${intero.dati.length} byte`);
+  controlla('nome del file pulito', intero.nome === 'Maratona città - Banco di prova.pdf', intero.nome);
+  controlla('una immagine per pagina', estrai(intero.dati, '50-pagina') === pagine(intero.dati));
+  const png = await scaricaVoce('Immagine PNG · brano intero');
+  controlla('PNG del brano intero', png.dati.subarray(1, 4).toString() === 'PNG' && misure(png.dati).w > 1000 && misure(png.dati).h > 3000, JSON.stringify(misure(png.dati)));
+
+  // il loop: solo le sue battute
+  await p.click('#btn-loop'); await p.waitForTimeout(400);
+  const loop = await scaricaVoce('PDF · loop');
+  controlla('PDF del loop: una pagina', pagine(loop.dati) === 1 && /battuta 1\.pdf$/.test(loop.nome), loop.nome);
+  estrai(loop.dati, '51-loop');
+  const gp = await scaricaVoce('File Guitar Pro');
+  controlla('scaricato il file Guitar Pro', gp.nome.endsWith('.gp') && gp.dati.subarray(0, 2).toString() === 'PK', gp.nome);
+
+  // il fondo è bianco anche con il tema scuro
+  const chiaro = await p.evaluate(async b64 => {
+    const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode();
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+    const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data; let bianchi = 0, scuri = 0;
+    for (let k = 0; k < d.length; k += 4) { if (d[k] > 250) bianchi++; else if (d[k] < 80) scuri++; }
+    return { bianchi: bianchi / (d.length / 4), scuri: scuri / (d.length / 4) };
+  }, png.dati.toString('base64'));
+  controlla('fondo bianco e note scure anche col tema scuro', chiaro.bianchi > 0.8 && chiaro.scuri > 0.002, JSON.stringify(chiaro));
+
+  // dalla libreria
+  await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('#elenco .riga');
+  await p.locator(`#elenco .riga:has(a[href="#/brano/${lungo}"]) [aria-label^="Azioni su"]`).click();
+  const attesa = p.waitForEvent('download');
+  await p.locator('.finestra .scelta', { hasText: 'Scarica il file' }).click();
+  controlla('dal menu della libreria si scarica il file', (await attesa).suggestedFilename().endsWith('.gp'));
+  await p.context().close();
+
+  // ritornelli, cambi di tempo, più tracce e pentagramma
+  const r = await nuovaPagina({ viewport: { width: 1366, height: 768 } });
+  await entra(r);
+  await r.goto(URL0 + '/apps/guitarslice/index.html');
+  await r.waitForSelector('#elenco .riga');
+  const ris = await r.evaluate(async b64 => {
+    const { esporta } = await import('./js/esporta.js');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const out = await esporta('png', { bytes, titolo: 'Prova', artista: '', sotto: 'Ritornello · battute 1–4', traccia: 0, pentagramma: true, intervallo: { da: 0, a: 3 } });
+    const testo = new Uint8Array(await out.blob.arrayBuffer());
+    let t = ''; for (const x of testo) t += String.fromCharCode(x);
+    return { dati: btoa(t), resti: document.querySelectorAll('.at-surface').length };
+  }, fs.readFileSync(path.join(brani, 'ritornello.gp')).toString('base64'));
+  fs.writeFileSync(path.join(foto, '54-ritornello.png'), Buffer.from(ris.dati, 'base64'));
+  controlla('parte con ritornello e pentagramma, senza resti nella pagina', misure(Buffer.from(ris.dati, 'base64')).h > 500 && ris.resti === 0, JSON.stringify(misure(Buffer.from(ris.dati, 'base64'))));
+  await r.context().close();
+
+  // tablet ad alta densità: stessa larghezza del file
+  const t = await nuovaPagina({ viewport: { width: 800, height: 1280 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await entra(t);
+  await t.goto(URL0 + '/apps/guitarslice/index.html#/brano/' + lungo);
+  await attendiSpartito(t); await attendiAudio(t); await t.waitForTimeout(600);
+  await scatta(t, '52-tablet-barra');
+  await t.locator('#btn-esporta').tap(); await t.waitForTimeout(300);
+  await scatta(t, '53-tablet-esporta');
+  const a2 = t.waitForEvent('download', { timeout: 60000 });
+  await t.locator('.finestra .scelta', { hasText: 'Immagine PNG · brano intero' }).tap();
+  const d2 = await a2, dove = path.join(foto, 'scaricato-tablet.png');
+  await d2.saveAs(dove);
+  controlla('tablet: immagine della stessa larghezza del PC', Math.abs(misure(fs.readFileSync(dove)).w - misure(png.dati).w) < 40, JSON.stringify(misure(fs.readFileSync(dove))));
+  const guai = await t.evaluate(() => [...document.querySelectorAll('#player .barra-alta button, #player .barra-alta a.tondo')].filter(x => x.offsetParent)
+    .filter(x => { const r = x.getBoundingClientRect(); return r.width < 43.5 || r.right > innerWidth + 1; }).map(x => x.id));
+  controlla('tablet verticale: barra in alto in ordine', !guai.length, guai.join(', '));
+  await t.context().close();
 }
 
 console.log('\nerrori in console:', errori.length ? '\n' + [...new Set(errori)].join('\n') : 'nessuno');
