@@ -189,6 +189,122 @@
     return { canvas: c, layout: L };
   }
 
+  /* ---------- foto 10×15 (laboratori fotografici, es. FreePrints) ----------
+     Foto orizzontale 1800 × 1200 px (3:2, 300 dpi) con 2 carte affiancate, segni di taglio e un righello di 50 mm.
+     Molti laboratori ingrandiscono un po' la foto per stamparla senza bordi: si misura il righello sulla stampa,
+     si scrive il valore e tutto il disegno viene ridotto (o ingrandito) di 50 / misura attorno al centro. */
+  const PHOTO = { W: 1800, H: 1200, per: 2, gapMm: 4, ruler: 50, min: 47, max: 53, batch: 45 };
+  function photoScale(measured) {
+    const m = parseFloat(String(measured).replace(',', '.'));
+    return m >= PHOTO.min && m <= PHOTO.max ? PHOTO.ruler / m : 1;
+  }
+  function photoSheet(cards, measured) {
+    const s = photoScale(measured), gap = Math.round(PHOTO.gapMm * MM), b = BLEED;
+    const c = document.createElement('canvas'); c.width = PHOTO.W; c.height = PHOTO.H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, PHOTO.W, PHOTO.H); x.imageSmoothingQuality = 'high';
+    x.translate(PHOTO.W / 2, PHOTO.H / 2); x.scale(s, s); x.translate(-PHOTO.W / 2, -PHOTO.H / 2);
+    const x0 = Math.floor((PHOTO.W - 2 * CARD.w - gap) / 2), y0 = Math.floor((PHOTO.H - CARD.h) / 2), y1 = y0 + CARD.h;
+    const px = i => x0 + i * (CARD.w + gap), xs = [];
+    cards.slice(0, PHOTO.per).forEach((cv, i) => {
+      const extra = (cv.width - CARD.w) / 2;
+      x.save(); x.beginPath(); x.rect(px(i) - b, y0 - b, CARD.w + 2 * b, CARD.h + 2 * b); x.clip();
+      x.drawImage(cv, px(i) - extra, y0 - extra); x.restore();
+      xs.push(px(i), px(i) + CARD.w);
+    });
+    const right = xs[xs.length - 1], a = b + 6, t = 3, lv = 28, lh = Math.round(3.5 * MM);
+    x.fillStyle = '#333333';
+    xs.forEach(v => { x.fillRect(v - 1, y0 - a - lv, t, lv); x.fillRect(v - 1, y1 + a, t, lv); });
+    [y0, y1].forEach(v => { x.fillRect(x0 - a - lh, v - 1, lh, t); x.fillRect(right + a, v - 1, lh, t); });
+    /* righello verticale nel margine sinistro: 50 mm tra i bordi esterni delle due tacche lunghe */
+    const len = PHOTO.ruler * MM, rx = x0 - b - 14, ry = (PHOTO.H - len) / 2;
+    x.fillRect(rx - 3, ry, 3, len);
+    for (let mm = 0; mm <= PHOTO.ruler; mm += 5) {
+      const l = mm % 50 === 0 ? 34 : mm % 10 === 0 ? 20 : 12, y = mm === 0 ? ry : mm === PHOTO.ruler ? ry + len - 3 : ry + mm * MM - 1.5;
+      x.fillRect(rx - l, y, l, 3);
+    }
+    x.save(); x.translate(rx - 28, PHOTO.H / 2); x.rotate(-Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.font = '600 24px sans-serif'; x.fillText('50 mm', 0, 0); x.restore();
+    return c;
+  }
+
+  /* Riquadro «Foto 10×15» della sezione Stampa, uguale per Postcard e Citazioni. o:
+       name   prefisso dei file              all()       indici di tutte le carte numerate, in ordine
+       num(i) numero della carta             selected()  indici delle carte spuntate
+       ensure(idx, say) copertine da Notion  card(i)     → { c: canvas con abbondanza, over }
+       zip(files) → Blob · save(blob, nome) · status(testo, avviso)
+     Rende { refresh }, da chiamare quando cambiano i dati. */
+  const PHOTO_KEY = 'audiobook-card-foto';
+  function photoPanel(box, o) {
+    const st = (() => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const field = (text, input) => { const l = el('label', 'f', text); l.appendChild(input); return l; };
+    const opt = (sel, v, t) => { const n = el('option', '', t); n.value = v; sel.appendChild(n); };
+    const save = () => { try { localStorage.setItem(PHOTO_KEY, JSON.stringify({ ruler: ruler.value, out: out.value })); } catch (e) {} };
+
+    const ruler = el('input'); ruler.type = 'number'; ruler.min = PHOTO.min; ruler.max = PHOTO.max; ruler.step = '0.1'; ruler.inputMode = 'decimal';
+    ruler.value = photoScale(st.ruler) !== 1 ? st.ruler : '50';
+    const out = el('select'); opt(out, 'zip', 'Un file ZIP (PC)'); opt(out, 'jpg', 'Foto singole (telefono)');
+    out.value = st.out || (window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'jpg' : 'zip');
+    const batch = el('select'), info = el('p', 'hint');
+    const bBatch = el('button', 'btn sm primary', 'Scarica il gruppo'), bSel = el('button', 'btn sm', '10×15 con le selezionate');
+    bBatch.type = bSel.type = 'button';
+    const row = b => { const d = el('div', 'btns'); d.appendChild(b); return d; };
+    box.textContent = '';
+    box.append(el('h3', 'abc-sub', 'Foto 10×15'),
+      el('p', 'hint', 'Per i laboratori fotografici come FreePrints: 2 carte per foto, segni di taglio e un righello di 50 mm. Scegli carta opaca e controlla che l’app non ritagli la foto.'),
+      field('Righello misurato sulla stampa (mm)', ruler), info,
+      field('Scarica come', out), field('Gruppi da ' + PHOTO.batch + ' foto (in ordine di numero)', batch), row(bBatch), row(bSel),
+      el('p', 'hint', 'Per la prima prova spunta 6–8 carte in elenco e usa «10×15 con le selezionate».'));
+
+    const describe = () => {
+      const v = parseFloat(ruler.value), ok = v >= PHOTO.min && v <= PHOTO.max, s = photoScale(ruler.value);
+      info.className = ok ? 'hint' : 'hint warn';
+      info.textContent = !ok ? 'Scrivi una misura tra ' + PHOTO.min + ' e ' + PHOTO.max + ' mm. Fino ad allora non viene applicata nessuna correzione.'
+        : s === 1 ? 'Lascia 50 per la prova. Poi misura il righello sulla foto stampata: se non è 50 mm, scrivi qui il valore e le carte usciranno a misura.'
+          : 'Correzione attiva: le carte vengono disegnate al ' + (s * 100).toFixed(1).replace('.', ',') + '%.';
+    };
+    ruler.addEventListener('input', () => { describe(); save(); }); out.addEventListener('change', save);
+
+    const size = PHOTO.batch * PHOTO.per;
+    const groups = () => { const L = o.all(), g = []; for (let k = 0; k < L.length; k += size) g.push(L.slice(k, k + size)); return g; };
+    function refresh() {
+      const G = groups(), prev = +batch.value || 0; batch.textContent = '';
+      if (!G.length) opt(batch, '', 'Nessuna carta disponibile');
+      G.forEach((g, k) => opt(batch, k, 'Gruppo ' + (k + 1) + ' · N° ' + o.num(g[0]) + '–' + o.num(g[g.length - 1]) + ' (' + Math.ceil(g.length / PHOTO.per) + ' foto)'));
+      if (G.length) batch.value = prev < G.length ? prev : 0;
+      bBatch.disabled = !G.length;
+    }
+    async function run(btn, idx, tag) {
+      if (!idx || !idx.length) { o.status('Seleziona almeno una carta.', true); return; }
+      const label = btn.textContent; bBatch.disabled = bSel.disabled = true; let over = 0;
+      const single = out.value === 'jpg', files = [], n = Math.ceil(idx.length / PHOTO.per);
+      try {
+        btn.textContent = 'Copertine da Notion…'; await o.ensure(idx, t => { btn.textContent = t; });
+        for (let k = 0; k < n; k++) {
+          btn.textContent = 'Foto ' + (k + 1) + ' di ' + n + '…';
+          const cvs = [];
+          for (const i of idx.slice(k * PHOTO.per, (k + 1) * PHOTO.per)) { const r = await o.card(i); if (r.over) over++; cvs.push(r.c); }
+          const sc = photoSheet(cvs, ruler.value);
+          const blob = await new Promise((ok, no) => sc.toBlob(v => v ? ok(v) : no(new Error('memoria insufficiente')), 'image/jpeg', 0.96));
+          const name = o.name + '-10x15-' + tag + String(k + 1).padStart(3, '0') + '.jpg';
+          cvs.concat(sc).forEach(c => { c.width = c.height = 0; });          // libera memoria: conta sul telefono
+          if (single) { o.save(blob, name); await new Promise(r => setTimeout(r, 400)); }
+          else files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
+        }
+        if (!single) o.save(o.zip(files), o.name + '-foto-10x15' + (tag ? '-' + tag.replace(/-$/, '') : '') + '.zip');
+        o.status((single ? 'Download completato: ' : 'ZIP scaricato: ') + n + ' foto 10×15 con ' + idx.length + (idx.length === 1 ? ' carta' : ' carte') + '.'
+          + (single && n > 1 ? ' Se il browser chiede di scaricare più file, consenti.' : '')
+          + (idx.length % PHOTO.per ? ' L’ultima foto ha una carta sola.' : '')
+          + (over ? ' ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : ''), over);
+      } catch (e) { o.status('Esportazione non riuscita: ' + e.message, true); }
+      finally { btn.textContent = label; bSel.disabled = false; bBatch.disabled = !groups().length; }
+    }
+    bBatch.addEventListener('click', () => { const k = +batch.value || 0; run(bBatch, groups()[k], 'gruppo' + (k + 1) + '-'); });
+    bSel.addEventListener('click', () => run(bSel, o.selected(), ''));
+    describe(); refresh();
+    return { refresh };
+  }
+
   /* Riquadro «Cornice» per il libro corrente: Automatico + i 10 colori della palette.
      get() → { title, img } del libro corrente; onPick() ridisegna l'anteprima. */
   function picker(box, get, onPick) {
@@ -208,7 +324,7 @@
   }
 
   window.ABCard = { MM, CARD, WIN, BORDER, BLEED, OUTER_R, AVORIO, PALETTE, A4, GAPS, PER_SHEET: A4.cols * A4.rows,
-    colorFor, setPick, autoId, frame, guides, layout, sheet, picker };
+    colorFor, setPick, autoId, frame, guides, layout, sheet, PHOTO, photoSheet, photoPanel, picker };
 
   /* sezione corrente, per riaprire Audiobook card dove la si era lasciata */
   try { const sec = document.documentElement.getAttribute('data-abc'); if (sec) localStorage.setItem('audiobook-card-sezione', sec); } catch (e) {}

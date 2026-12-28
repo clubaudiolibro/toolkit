@@ -219,6 +219,7 @@
           <button class="btn sm" id="dlA4" type="button">A4 con le selezionate</button>
         </div>
         <p class="hint">«A4 con le selezionate» usa le cartoline spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
+        <div class="abc-photo" id="photoBox"></div>
       </div>
     </details>
 
@@ -1333,6 +1334,15 @@ $('dlSheet').addEventListener('click', () => runPrint($('dlSheet'), (groups, say
 $('dlSheetsAll').addEventListener('click', () => runPrint($('dlSheetsAll'), (groups, say) =>
   buildA4(groups, say, 'postcard-fogli-A4-1-' + groups[groups.length - 1].n + '.zip'), sheetPicker('all')));
 
+/* ---------- foto 10×15 con 2 carte (ABCard.photoPanel) ---------- */
+const photoUI = ABCard.photoPanel($('photoBox'), {
+  name: 'postcard', all: listenedIdx, num: i => parseInt(items[i].num, 10),
+  selected: () => Array.from(checked).filter(i => i < items.length).sort((a, b) => a - b),
+  ensure: async (idx, say) => { if (window.NotionCovers) await window.NotionCovers.ensure(idx, say); },
+  card: i => cardCanvas(items[i]), zip: makeZip, save: saveBlob,
+  status: (t, warn) => { $('status').textContent = t; $('status').className = warn ? 'hint warn' : 'hint'; }
+});
+
 /* ================= CSV ================= */
 function parseCSV(text) {
   text = text.replace(/^\ufeff/, '');
@@ -1449,7 +1459,7 @@ function loadRows(rows,fileName) {
   if(checked.size)current=[...checked][0];
   const missing=items.filter(it=>!numberLabel(it.num)).length;
   $('csvMsg').textContent='Caricati '+out.length+' audiolibri da '+fileName+'. Selezionati per lo ZIP quelli con numero ascolto valido.'+(missing?' '+missing+' senza numero (nascosti dall’elenco, mostrabili togliendo il filtro).':'');
-  renderList();syncEditor();drawPreview();refreshSheets();
+  renderList();syncEditor();drawPreview();refreshSheets();photoUI.refresh();
 }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });
 
