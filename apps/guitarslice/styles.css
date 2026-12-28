@@ -15,7 +15,7 @@ a{color:inherit;text-decoration:none}
 .tondo.acceso{color:var(--tk-accent-text)}
 .tondo.pieno{background:var(--tk-surface-2);box-shadow:inset 0 0 0 1.5px var(--tk-line)}
 .tondo:disabled{opacity:.4;cursor:default;background:transparent;color:var(--tk-text)}
-:is(.tondo,.play,.voce,.riga-apri,.apri,.traccia,.scelta,#vel-valore):focus-visible{outline:3px solid var(--tk-accent-fill);outline-offset:-3px}
+:is(.tondo,.play,.ms,.voce,.riga-apri,.apri,.traccia,.scelta,#vel-valore):focus-visible{outline:3px solid var(--tk-accent-fill);outline-offset:-3px}
 
 /* ================= Libreria ================= */
 #libreria{max-width:1200px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top,0) 16px 32px}
@@ -75,11 +75,10 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 #spartito .at-highlight *{fill:var(--tk-accent-text);stroke:var(--tk-accent-text)}
 
 #pannello{width:320px;flex:none;overflow:auto;padding:8px 16px 24px;background:var(--tk-surface);border-left:1px solid var(--tk-line)}
-.pannello-testa{display:flex;align-items:center;justify-content:space-between}
+.pannello-testa{position:sticky;top:-8px;z-index:1;margin:0 -16px;padding:4px 16px;background:var(--tk-surface);display:flex;align-items:center;justify-content:space-between}
 .pannello-testa h2{font-size:20px;font-weight:800}
 #pannello section{margin-top:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 #pannello .tk-seg > button{min-height:44px}
-#tracce{display:flex;flex-direction:column;gap:6px;align-self:stretch}
 .traccia{min-height:48px;padding:8px 14px;border:0;border-radius:var(--tk-radius-field);background:var(--tk-surface-2);color:var(--tk-text);font:700 .95rem/1.3 var(--tk-font);text-align:left;cursor:pointer}
 .traccia[aria-pressed="true"]{background:var(--tk-accent-soft);color:var(--tk-accent-text)}
 .passi{display:flex;align-items:center;gap:12px}
@@ -159,8 +158,11 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 #volume,.canale input{display:block;width:100%;height:44px;margin:0;accent-color:var(--tk-accent)}
 #mixer-tracce{display:flex;flex-direction:column;gap:8px;align-self:stretch}
 .canale{background:var(--tk-surface-2);border-radius:var(--tk-radius);padding:8px 12px 2px}
-.canale-testa{display:flex;align-items:center;gap:6px}
-.canale-testa span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canale-testa{display:flex;align-items:center;gap:4px}
+.canale-testa span{flex:1;min-width:0;margin-right:4px;font-weight:700;font-size:.95rem;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.canale .ms{display:grid;place-items:center;flex:none;width:44px;min-width:44px;padding:0}
+.canale .ms svg{width:22px;height:22px}
+.canale .ms:disabled{opacity:.4;cursor:default}
 .ms{min-width:52px;height:44px;padding:0 10px;border:0;border-radius:var(--tk-radius-pill);background:var(--tk-surface);color:var(--tk-text);font:700 .85rem/1 var(--tk-font);cursor:pointer}
 .ms[aria-pressed="true"]{background:var(--tk-accent-fill);color:var(--tk-on-accent)}
 #note{padding:12px 14px;resize:vertical;min-height:120px;background:var(--tk-surface-2);font-size:1rem}
@@ -203,6 +205,7 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
   .libreria-corpo{grid-template-columns:232px minmax(0,1fr)}
   .testata h1{font-size:24px}
   .brano{flex-direction:column;gap:0;align-items:flex-start;line-height:1.3}
+  .brano :is(h1,p){max-width:100%}
   .palco{position:relative}
   #pannello{position:absolute;top:0;right:0;bottom:0;width:300px;z-index:5;box-shadow:var(--tk-shadow-float)}
   #stato-audio{font-size:.8rem;white-space:normal;line-height:1.2}
@@ -211,4 +214,33 @@ body.in-player{overflow:hidden;overscroll-behavior:none}
 @media (max-width:639px){
   .libreria-corpo{grid-template-columns:minmax(0,1fr)}
   #lato{position:static}
+
+  .testata .home-label{display:none}
+  .testata form{order:1;flex:1 0 100%}
+
+  /* player sul telefono: titolo su una riga sua, comandi su due righe, pannelli dal basso */
+  .barra-alta{flex-wrap:wrap;gap:0 4px}
+  #btn-indietro{margin-right:auto}
+  .brano{order:1;flex:0 0 100%;flex-direction:row;align-items:baseline;gap:8px;padding:0 8px 6px}
+  .brano h1{flex:0 1 auto;min-width:0}
+  .brano p{flex:1 1 0;min-width:0}
+  .barra-bassa{padding-left:8px;padding-right:8px}
+  .linea span{min-width:0!important}
+  .comandi{flex-wrap:wrap;gap:0}
+  .comandi .tondo{width:44px;height:44px}
+  .play{width:60px;height:44px}
+  .velocita{gap:0}
+  #vel-valore{min-width:52px;height:44px;padding:0;font-size:1rem}
+  .comandi .gruppo:last-child{flex:0 0 100%;justify-content:space-around;margin-top:4px}
+  #stato-audio{order:1;flex:0 0 100%}
+  #stato-audio:empty{display:none}
+  #pannello{top:auto;left:0;width:auto;max-height:68%;border-left:0;border-radius:var(--tk-radius-lg) var(--tk-radius-lg) 0 0}
+  .palco:has(>#pannello:not([hidden])) #video{top:4px;right:8px;bottom:auto;max-width:calc(100% - 16px)}
+  .palco:has(#video:not([hidden]))>#pannello{max-height:max(180px,calc(100% - 256px))}
+  #pannello section{margin-top:12px}
+  #pannello .modo-mixer section{margin-top:0}
+  #pannello .modo-mixer section:first-child{flex-direction:row;align-items:center;gap:12px}
+  .modo-mixer section:first-child h3{flex:none}
+  .modo-mixer section:last-child h3{display:none}
+  #avviso{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 }

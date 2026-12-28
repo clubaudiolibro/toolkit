@@ -90,7 +90,7 @@ export async function apri(id, parteId = null) {
     pronto: false, fine: 0, tempo: 0, tick: 0, suona: false, note: '', memoria: null, corsa: null,
     stato: { velocita: 100, traccia: 0, zoom: window.innerWidth < 900 ? 1.1 : 1.2, vista: 'pagina', pentagramma: false, segui: true, volume: 100, mixer: [] },
   };
-  $('#note').value = ''; $('#note').disabled = true; $('#tracce').replaceChildren(); $('#mixer-tracce').replaceChildren(); $('#lista-parti').replaceChildren();
+  $('#note').value = ''; $('#note').disabled = true; $('#mixer-tracce').replaceChildren(); $('#lista-parti').replaceChildren();
   intestazione(null);
   disegnaFascia();
   disegnaStato();
@@ -159,7 +159,6 @@ function collega(s) {
 
   preparaRighi(s.score, s.stato.pentagramma);
   api.renderScore(s.score, [s.stato.traccia]);
-  disegnaTracce();
   disegnaMixer();
   disegnaStato();
 
@@ -284,7 +283,7 @@ function disegnaStato() {
   $('#btn-esporta').disabled = !s.score;
   $('#btn-sorgente').setAttribute('aria-pressed', String(video));
   $('#mixer-nota').hidden = !video;
-  $('#mixer-tracce').querySelectorAll('button, input').forEach(x => { x.disabled = video; });
+  $('#mixer-tracce').querySelectorAll('button:not(.vedi), input').forEach(x => { x.disabled = video; });
   if (s.suona) $('#video').classList.remove('ridotto');        // mentre suona il video si deve vedere
   $('#video-riduci').disabled = s.suona;
   $('#azioni-loop').hidden = !(s.pronto && s.stato.loop);
@@ -342,42 +341,47 @@ function scriviStato() {
     : c ? `Progressiva fino al ${ultima}%${s.stato.velocita === ultima ? '' : ` · giro ${c.giro % c.piano.ripetizioni + 1} di ${c.piano.ripetizioni}`}` : '';
 }
 
+/** Una scheda per traccia: muto, solo, tablatura da vedere e volume. */
 function disegnaMixer() {
   const s = sessione;
   $('#mixer-tracce').replaceChildren(...s.score.tracks.map((t, i) => {
     const c = s.stato.mixer[i], nome = t.name || 'Traccia ' + (i + 1);
-    const tastino = (chiave, testo, etichetta, azione) => h('button', { type: 'button', class: 'ms', 'aria-pressed': String(c[chiave]), 'aria-label': etichetta + ' ' + nome, title: etichetta, onclick: e => {
+    const tastino = (chiave, disegno, etichetta, azione) => h('button', { type: 'button', class: 'ms', 'aria-pressed': String(c[chiave]), 'aria-label': etichetta + ' ' + nome, title: etichetta, html: icona(disegno), onclick: e => {
       c[chiave] = !c[chiave];
       e.currentTarget.setAttribute('aria-pressed', String(c[chiave]));
       if (s.pronto) azione(c[chiave]);
       ricorda();
-    } }, testo);
-    return h('div', { class: 'canale' },
-      h('div', { class: 'canale-testa' }, h('span', {}, nome),
-        tastino('m', 'Muto', 'Silenzia', v => s.api.changeTrackMute([t], v)),
-        tastino('s', 'Solo', 'Ascolta solo', v => s.api.changeTrackSolo([t], v))),
+    } });
+    return h('div', { class: 'canale', role: 'group', 'aria-label': nome },
+      h('div', { class: 'canale-testa' }, h('span', { title: nome }, nome),
+        tastino('m', 'muto', 'Silenzia', v => s.api.changeTrackMute([t], v)),
+        tastino('s', 'cuffie', 'Ascolta solo', v => s.api.changeTrackSolo([t], v)),
+        h('button', { type: 'button', class: 'ms vedi', 'aria-label': 'Mostra la tablatura di ' + nome, title: 'Mostra questa tablatura', html: icona('spartito'), onclick: () => vediTraccia(i) })),
       h('input', { type: 'range', min: 0, max: 150, step: 5, value: c.v, 'aria-label': 'Volume ' + nome, oninput: e => {
         c.v = +e.target.value;
         if (s.pronto) s.api.changeTrackVolume([t], c.v / 100);
         ricorda();
       } }));
   }));
+  segnaTraccia();
 }
 
 const ricorda = () => sessione?.memoria?.segna();
 
-function disegnaTracce() {
+/** Accende il pulsante della traccia di cui si vede la tablatura (una alla volta). */
+function segnaTraccia() {
+  $('#mixer-tracce').querySelectorAll('.vedi').forEach((b, i) => b.setAttribute('aria-pressed', String(i === sessione.stato.traccia)));
+}
+
+function vediTraccia(i) {
   const s = sessione;
-  $('#tracce').replaceChildren(...s.score.tracks.map((t, i) =>
-    h('button', { type: 'button', class: 'traccia', 'aria-pressed': String(i === s.stato.traccia), onclick: () => {
-      if (!s.api) return;
-      s.stato.traccia = i;
-      s.api.renderTracks([s.score.tracks[i]]);
-      disegnaTracce();
-      // dentro una parte la scelta della traccia appartiene alla parte
-      if (s.parte) dati.modificaParte(s.parte.id, { traccia: i }).then(p => aggiornaParte(s, p), e => avviso(e.message, true));
-      else ricorda();
-    } }, t.name || 'Traccia ' + (i + 1))));
+  if (!s?.api || i === s.stato.traccia) return;
+  s.stato.traccia = i;
+  s.api.renderTracks([s.score.tracks[i]]);
+  segnaTraccia();
+  // dentro una parte la scelta della traccia appartiene alla parte
+  if (s.parte) dati.modificaParte(s.parte.id, { traccia: i }).then(p => aggiornaParte(s, p), e => avviso(e.message, true));
+  else ricorda();
 }
 
 /* ---------- comandi ---------- */
@@ -547,7 +551,7 @@ function pannello(modo) {
   p.hidden = !modo;
   if (modo) {
     p.dataset.modo = modo;
-    $('#pannello-titolo').textContent = { mixer: 'Mixer', parti: 'Parti', sync: 'Sincronizzazione', impostazioni: 'Impostazioni' }[modo];
+    $('#pannello-titolo').textContent = { mixer: 'Tracce e volume', parti: 'Parti', sync: 'Sincronizzazione', impostazioni: 'Impostazioni' }[modo];
     if (modo === 'parti') disegnaParti();     // il menu delle parti dipende dal loop attuale
   }
   $('#btn-parti').setAttribute('aria-expanded', String(modo === 'parti'));
@@ -761,7 +765,7 @@ function ridisegna(s) {
   if (s.api.playbackRange) s.api.tickPosition = s.api.playbackRange.startTick;
   $('#scorre').scrollTo(0, 0);
   disegnaFascia();
-  disegnaTracce();
+  segnaTraccia();
   disegnaParti();
   disegnaStato();
   avanzamento();

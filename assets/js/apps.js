@@ -82,7 +82,7 @@ const APPS = [
     description: "Il tuo player di tablature Guitar Pro: carichi dal PC, organizzi in cartelle e suoni dal tablet, a qualsiasi velocità.",
     url: "./apps/guitarslice/index.html",
     category: "chitarra",
-    version: "1.4",
+    version: "1.5",
     tags: ["Guitar Pro", "Player", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 10h4M3 14h4M3 18h18"/><path d="M10 9v6l6-3z"/><path d="M19 10h2M19 14h2"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-28", app: "guitarslice", version: "1.5", text: "Un solo pannello per le tracce: accanto a muto e solo (ora icone) c’è il pulsante per scegliere quale tablatura vedere. Sistemata l’interfaccia sul telefono." },
   { date: "2026-12-27", app: "guitarslice", version: "1.4", text: "Fase 5: esportazione dello spartito in PDF e PNG (brano intero, parte o loop) e scaricamento del file Guitar Pro." },
   { date: "2026-12-27", app: "guitarslice", version: "1.3", text: "Fase 4: video di YouTube come sorgente audio, con sincronizzazione battuta per battuta (anche nei ritornelli) e ritocco dei punti." },
   { date: "2026-12-27", app: "guitarslice", version: "1.2", text: "Fase 3: parti e assoli salvati da un loop, vista Focus sulle sole battute, sezione «Assoli e parti», nuova tablatura da un pezzo di brano e sostituzione del file senza perdere parti e note." },
