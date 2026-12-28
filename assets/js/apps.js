@@ -40,7 +40,7 @@ const APPS = [
     description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 o foto 10×15 da stampare.",
     url: "./apps/audiobook-card/index.html",
     category: "audiolibri",
-    version: "1.3",
+    version: "1.4",
     tags: ["Postcard", "Citazioni", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="8" rx="1"/><path d="M8.5 17.5h7"/></svg>'
   },
@@ -62,7 +62,7 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.9",
+    version: "1.10",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -137,6 +137,8 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-28", app: "audiobook-card", version: "1.4", text: "Postcard: 9 profili colore per la stampa e «prova colori» in foto 10×15 per confrontarli sulla carta vera." },
+  { date: "2026-12-28", app: "postcard-audiolibri", version: "1.10", text: "Postcard: 9 profili colore per la stampa e «prova colori» in foto 10×15 per confrontarli sulla carta vera." },
   { date: "2026-12-28", app: "audiobook-card", version: "1.3", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
   { date: "2026-12-28", app: "citazioni", version: "3.7", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
   { date: "2026-12-28", app: "postcard-audiolibri", version: "1.9", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
