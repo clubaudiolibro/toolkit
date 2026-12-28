@@ -147,6 +147,25 @@
     return c;
   }
 
+  /* Correzione dei toni per la stampa su un canvas già disegnato. g: gamma (> 1 apre le ombre, nero e bianco restano fermi),
+     sat: saturazione, con: contrasto attorno al grigio medio (1 = invariato). */
+  function tone(canvas, { g = 1, sat = 1, con = 1 }) {
+    if (g === 1 && sat === 1 && con === 1) return canvas;
+    const x = canvas.getContext('2d'), im = x.getImageData(0, 0, canvas.width, canvas.height), d = im.data;
+    const lut = new Float32Array(256); for (let i = 0; i < 256; i++) lut[i] = Math.max(0, Math.min(255, (Math.pow(i / 255, 1 / g) - 0.5) * con * 255 + 127.5));
+    for (let i = 0; i < d.length; i += 4) {
+      const r = lut[d[i]], v = lut[d[i + 1]], b = lut[d[i + 2]], y = 0.299 * r + 0.587 * v + 0.114 * b;
+      d[i] = y + (r - y) * sat; d[i + 1] = y + (v - y) * sat; d[i + 2] = y + (b - y) * sat;   // Uint8Clamped: arrotonda e limita da solo
+    }
+    x.putImageData(im, 0, 0); return canvas;
+  }
+  /* sigla piccola al centro della cornice in basso: resta sulla carta anche dopo il taglio (prova colori) */
+  function mark(canvas, text, ink) {
+    const x = canvas.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = ink; x.font = '700 24px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, canvas.width / 2, (canvas.height + CARD.h) / 2 - BORDER / 2); x.restore(); return canvas;
+  }
+
   /* guide a schermo sulla carta con abbondanza: rosa = taglio, azzurro = zona sicura dei testi (5 mm) */
   function guides(canvas, scale) {
     const x = canvas.getContext('2d'), s = scale || 1, line = (inset, color) => {
@@ -232,7 +251,7 @@
        num(i) numero della carta             selected()  indici delle carte spuntate
        ensure(idx, say) copertine da Notion  card(i)     → { c: canvas con abbondanza, over }
        zip(files) → Blob · save(blob, nome) · status(testo, avviso)
-     Rende { refresh }, da chiamare quando cambiano i dati. */
+     Rende { refresh, run }: refresh va chiamata quando cambiano i dati. */
   const PHOTO_KEY = 'audiobook-card-foto';
   function photoPanel(box, o) {
     const st = (() => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}') || {}; } catch (e) { return {}; } })();
@@ -274,16 +293,17 @@
       if (G.length) batch.value = prev < G.length ? prev : 0;
       bBatch.disabled = !G.length;
     }
-    async function run(btn, idx, tag) {
+    /* x (facoltativo): { ensure: indici per le copertine, card: disegno di un elemento dell'elenco } per elenchi speciali (prova colori) */
+    async function run(btn, idx, tag, x = {}) {
       if (!idx || !idx.length) { o.status('Seleziona almeno una carta.', true); return; }
-      const label = btn.textContent; bBatch.disabled = bSel.disabled = true; let over = 0;
+      const label = btn.textContent; bBatch.disabled = bSel.disabled = btn.disabled = true; let over = 0;
       const single = out.value === 'jpg', files = [], n = Math.ceil(idx.length / PHOTO.per);
       try {
-        btn.textContent = 'Copertine da Notion…'; await o.ensure(idx, t => { btn.textContent = t; });
+        btn.textContent = 'Copertine da Notion…'; await o.ensure(x.ensure || idx, t => { btn.textContent = t; });
         for (let k = 0; k < n; k++) {
           btn.textContent = 'Foto ' + (k + 1) + ' di ' + n + '…';
           const cvs = [];
-          for (const i of idx.slice(k * PHOTO.per, (k + 1) * PHOTO.per)) { const r = await o.card(i); if (r.over) over++; cvs.push(r.c); }
+          for (const i of idx.slice(k * PHOTO.per, (k + 1) * PHOTO.per)) { const r = await (x.card || o.card)(i); if (r.over) over++; cvs.push(r.c); }
           const sc = photoSheet(cvs, ruler.value);
           const blob = await new Promise((ok, no) => sc.toBlob(v => v ? ok(v) : no(new Error('memoria insufficiente')), 'image/jpeg', 0.96));
           const name = o.name + '-10x15-' + tag + String(k + 1).padStart(3, '0') + '.jpg';
@@ -297,12 +317,12 @@
           + (idx.length % PHOTO.per ? ' L’ultima foto ha una carta sola.' : '')
           + (over ? ' ' + over + (over === 1 ? ' carta con testo al limite: controllala.' : ' carte con testo al limite: controllale.') : ''), over);
       } catch (e) { o.status('Esportazione non riuscita: ' + e.message, true); }
-      finally { btn.textContent = label; bSel.disabled = false; bBatch.disabled = !groups().length; }
+      finally { btn.textContent = label; btn.disabled = bSel.disabled = false; bBatch.disabled = !groups().length; }
     }
     bBatch.addEventListener('click', () => { const k = +batch.value || 0; run(bBatch, groups()[k], 'gruppo' + (k + 1) + '-'); });
     bSel.addEventListener('click', () => run(bSel, o.selected(), ''));
     describe(); refresh();
-    return { refresh };
+    return { refresh, run: (btn, list, tag, x) => run(btn, list, tag, x) };
   }
 
   /* Riquadro «Cornice» per il libro corrente: Automatico + i 10 colori della palette.
@@ -324,7 +344,7 @@
   }
 
   window.ABCard = { MM, CARD, WIN, BORDER, BLEED, OUTER_R, AVORIO, PALETTE, A4, GAPS, PER_SHEET: A4.cols * A4.rows,
-    colorFor, setPick, autoId, frame, guides, layout, sheet, PHOTO, photoSheet, photoPanel, picker };
+    colorFor, setPick, autoId, frame, guides, layout, sheet, PHOTO, photoSheet, photoPanel, tone, mark, picker };
 
   /* sezione corrente, per riaprire Audiobook card dove la si era lasciata */
   try { const sec = document.documentElement.getAttribute('data-abc'); if (sec) localStorage.setItem('audiobook-card-sezione', sec); } catch (e) {}

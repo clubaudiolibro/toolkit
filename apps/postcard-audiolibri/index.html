@@ -220,6 +220,15 @@
         </div>
         <p class="hint">«A4 con le selezionate» usa le cartoline spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
         <div class="abc-photo" id="photoBox"></div>
+        <div class="abc-photo">
+          <h3 class="abc-sub">Colori di stampa</h3>
+          <label class="f">Profilo usato nei file da stampare
+            <select id="printProfile"></select>
+          </label>
+          <p class="hint">Vale per i fogli A4 e le foto 10×15 delle Postcard. L’anteprima e le immagini social non cambiano.</p>
+          <div class="btns"><button class="btn sm" id="dlProof" type="button">Scarica la prova colori</button></div>
+          <p class="hint">Spunta 5 libri in elenco (scuro, chiaro, molto colorato, spento, con un volto): ottieni ogni carta nei 9 profili, 45 carte in 23 foto 10×15. La sigla P1–P9 è sulla cornice in basso.</p>
+        </div>
       </div>
     </details>
 
@@ -419,7 +428,7 @@ const DEFAULTS = {
   size: '1080x1350', fmt: 'png', jq: 92,
   font: 'Poppins', titleUpper: true, genreMode: 'first', dateFmt: 'num',
   blur: 5.5, veil: 30, autoPal: true, accent: '#8a2a18', coverOn: true,
-  extra: '', extraPos: 'br', bleed: true, guides: false, a4gap: '4'
+  extra: '', extraPos: 'br', bleed: true, guides: false, a4gap: '4', printProfile: '1'
 };
 const $ = id => document.getElementById(id);
 const LS_KEY = 'postcard-settings-v3', TPL_KEY = 'postcard-templates-v3';
@@ -810,10 +819,11 @@ async function renderCard(canvas, item, s, scale = 1) {
     ctx.fillStyle = g; ctx.fillRect(FX, FY, FW, FH);
   }
   ctx.fillStyle = 'rgba(0,0,0,' + (s.veil / 100) + ')'; ctx.fillRect(FX, FY, FW, FH);
+  const fadeK = s.fade ?? 1;               // forza delle dissolvenze: ridotta solo dai profili di stampa
   const fadeT = card ? 280 * DH / 1350 : 280, fadeB = card ? 420 * DH / 1350 : 420;   // dissolvenze proporzionali all'altezza
-  let g = ctx.createLinearGradient(0, 0, 0, fadeT); g.addColorStop(0, 'rgba(0,0,0,.92)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  let g = ctx.createLinearGradient(0, 0, 0, fadeT); g.addColorStop(0, 'rgba(0,0,0,' + .92 * fadeK + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(FX, FY, FW, fadeT - FY);
-  g = ctx.createLinearGradient(0, DH - fadeB, 0, DH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.95)');
+  g = ctx.createLinearGradient(0, DH - fadeB, 0, DH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + .95 * fadeK + ')');
   ctx.fillStyle = g; ctx.fillRect(FX, DH - fadeB, FW, FY + FH - (DH - fadeB));
 
   /* dati */
@@ -1251,8 +1261,27 @@ async function runPrint(btn, job, pick) {
   finally { all.forEach(b => b.disabled = false); btn.textContent = label; }
 }
 /* le carte per la stampa usano sempre il formato carta con cornice e abbondanza, qualunque sia la dimensione scelta nel pannello */
-const cardCanvas = async item => {
-  const c = document.createElement('canvas'), r = await renderOut(c, item, Object.assign({}, S, { size: CARD.id }), 1, { bleed: true });
+/* Profili colore per la stampa: le carte stampate escono più scure che a schermo. veil = scurimento sfondo (%), fade = forza
+   delle dissolvenze nere in alto e in basso, g / sat / con = ABCard.tone su tutta la carta. P1 = disegno a schermo, invariato.
+   L'ordine è quello delle sigle P1–P9 stampate nella prova colori: non cambiarlo. */
+const PROFILES = [
+  { n: 'Come a schermo' },
+  { n: 'Velo leggero', veil: 10 },
+  { n: 'Sfumature leggere', fade: .55 },
+  { n: 'Sfondo chiaro', veil: 10, fade: .55 },
+  { n: 'Sfondo molto chiaro', veil: 0, fade: .3 },
+  { n: 'Ombre aperte', g: 1.25 },
+  { n: 'Sfondo chiaro, ombre aperte', veil: 10, fade: .55, g: 1.25 },
+  { n: 'Sfondo chiaro, colori vivi', veil: 10, fade: .55, sat: 1.2, con: 1.05 },
+  { n: 'Sfondo chiaro, ombre aperte, colori vivi', veil: 10, fade: .55, g: 1.25, sat: 1.2, con: 1.05 }
+];
+const cardCanvas = async (item, prof = +S.printProfile, sigla = '') => {
+  const p = PROFILES[prof - 1] || PROFILES[0], s = Object.assign({}, S, { size: CARD.id });
+  if (p.veil != null) s.veil = p.veil;
+  if (p.fade != null) s.fade = p.fade;
+  const c = document.createElement('canvas'), r = await renderOut(c, item, s, 1, { bleed: true });
+  ABCard.tone(c, p);
+  if (sigla) ABCard.mark(c, sigla, ABCard.colorFor(item.t, s.coverOn ? await coverFor(bookKey(item.t)) : null).ink);
   return { c, over: r.overflow };
 };
 const pngDpi = async c => dpiBytes(await new Promise(res => c.toBlob(res, 'image/png')));
@@ -1341,6 +1370,16 @@ const photoUI = ABCard.photoPanel($('photoBox'), {
   ensure: async (idx, say) => { if (window.NotionCovers) await window.NotionCovers.ensure(idx, say); },
   card: i => cardCanvas(items[i]), zip: makeZip, save: saveBlob,
   status: (t, warn) => { $('status').textContent = t; $('status').className = warn ? 'hint warn' : 'hint'; }
+});
+/* prova colori: ogni libro spuntato nei 9 profili, uno accanto all'altro */
+$('dlProof').addEventListener('click', () => {
+  const sel = Array.from(checked).filter(i => i < items.length).sort((a, b) => a - b);
+  if (!sel.length || sel.length > 10) {
+    $('status').textContent = 'Per la prova colori spunta da 1 a 10 libri (consigliati 5). Ora sono ' + sel.length + ': usa «Nessuna» e poi spunta quelli che vuoi.';
+    $('status').className = 'hint warn'; $('status').scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+  }
+  photoUI.run($('dlProof'), sel.flatMap(i => PROFILES.map((_, k) => ({ i, p: k + 1 }))), 'prova-colori-',
+    { ensure: sel, card: x => cardCanvas(items[x.i], x.p, 'P' + x.p) });
 });
 
 /* ================= CSV ================= */
@@ -1540,7 +1579,8 @@ function fillFontSelect(sel) {
   FONTS.forEach(f => { const o = document.createElement('option'); o.value = f.n; o.textContent = f.n; o.style.fontFamily = fam(f.n); sel.appendChild(o); });
 }
 fillFontSelect($('font'));
-const FIELDS = ['size', 'fmt', 'font', 'genreMode', 'dateFmt', 'accent', 'extra', 'extraPos', 'a4gap'];
+PROFILES.forEach((p, k) => { const o = document.createElement('option'); o.value = k + 1; o.textContent = 'P' + (k + 1) + ' · ' + p.n; $('printProfile').appendChild(o); });
+const FIELDS = ['size', 'fmt', 'font', 'genreMode', 'dateFmt', 'accent', 'extra', 'extraPos', 'a4gap', 'printProfile'];
 const CHECKS = ['titleUpper', 'autoPal', 'coverOn', 'bleed', 'guides'];
 const RANGES = ['jq', 'veil', 'blur'];
 const FMT = { jq: v => v + '%', veil: v => v + '%', blur: v => v };
