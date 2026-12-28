@@ -181,7 +181,9 @@ controlla('clic su una nota sposta la posizione', (await pc.locator('#battuta').
 await pc.click('#btn-impostazioni');
 await pc.waitForTimeout(600);
 await scatta(pc, '06-impostazioni-pc');
-await pc.locator('#tracce button', { hasText: 'Basso' }).click();
+await pc.click('#btn-mixer');
+await pc.locator('.canale .vedi').nth(1).click();
+await pc.click('#btn-impostazioni');
 await pc.waitForTimeout(1500);
 await pc.locator('#seg-pentagramma [data-v=si]').click();
 await pc.waitForTimeout(1500);
@@ -191,7 +193,8 @@ await pc.waitForTimeout(1500);
 await scatta(pc, '08-riga-continua');
 await pc.locator('#seg-vista [data-v=pagina]').click();
 await pc.locator('#seg-pentagramma [data-v=no]').click();
-await pc.locator('#tracce button', { hasText: 'Chitarra' }).click();
+await pc.click('#btn-mixer');
+await pc.locator('.canale .vedi').nth(0).click();
 await pc.click('#chiudi-pannello');
 await pc.click('#player [data-tk-theme]');
 await pc.waitForTimeout(2000);
@@ -390,8 +393,10 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
   await p.locator('#note').press('Space'); await p.waitForTimeout(200);
   controlla('nelle note lo spazio non avvia il brano', await p.getAttribute('#btn-play', 'aria-label') === 'Riproduci');
   await p.click('#zoom-meno');
-  await p.locator('#tracce button', { hasText: 'Basso' }).click();
   await scatta(p, '25-note');
+  await p.click('#btn-mixer');
+  await canali.nth(1).locator('.vedi').click();
+  controlla('si vede una tablatura alla volta', await p.locator('.vedi[aria-pressed=true]').count() === 1);
   await p.waitForTimeout(1500);
   await p.context().close();
 
@@ -428,7 +433,7 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
   const c = t.locator('.canale');
   controlla('altro dispositivo: mixer e traccia', await c.nth(1).locator('.ms').first().getAttribute('aria-pressed') === 'true'
     && await c.nth(0).locator('.ms').nth(1).getAttribute('aria-pressed') === 'true' && await c.nth(0).locator('input').inputValue() === '60'
-    && await t.locator('#volume').inputValue() === '80' && await t.locator('#tracce button[aria-pressed=true]').textContent() === 'Basso');
+    && await t.locator('#volume').inputValue() === '80' && await c.nth(1).locator('.vedi').getAttribute('aria-pressed') === 'true');
   controlla('altro dispositivo: note', (await t.locator('#note').inputValue()).startsWith('Attenzione al ritornello'));
   await t.context().close();
 
@@ -628,7 +633,8 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
   await p.keyboard.press('0'); await p.waitForTimeout(200);
   controlla('velocità: di nuovo 100%', (await yt()).rate === 1);
   await p.click('#btn-mixer'); await p.waitForTimeout(300);
-  controlla('mixer delle tracce spento, con nota', await p.locator('#mixer-nota').isVisible() && await p.locator('.canale .ms').first().isDisabled());
+  controlla('mixer delle tracce spento, con nota', await p.locator('#mixer-nota').isVisible() && await p.locator('.canale .ms').first().isDisabled()
+    && await p.locator('.canale .vedi').first().isEnabled());
   await p.locator('#volume').fill('60'); await p.waitForTimeout(200);
   controlla('il volume generale regola il video', (await yt()).volume === 60);
   await p.click('#chiudi-pannello');
@@ -857,6 +863,44 @@ controlla('elimina cartella con tutto: spariscono cartella e file', quanti - poi
     .filter(x => { const r = x.getBoundingClientRect(); return r.width < 43.5 || r.right > innerWidth + 1; }).map(x => x.id));
   controlla('tablet verticale: barra in alto in ordine', !guai.length, guai.join(', '));
   await t.context().close();
+}
+
+/* ================= telefono: niente fuori dallo schermo, niente sovrapposizioni ================= */
+for (const [vw, vh] of [[390, 650], [360, 640], [844, 390]]) for (const tema of ['chiaro', 'scuro']) {
+  const q = await nuovaPagina({ viewport: { width: vw, height: vh }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await q.addInitScript(x => localStorage.setItem('toolbox.theme', x), tema === 'scuro' ? 'dark' : 'light');
+  await entra(q);
+  await q.goto(URL0 + '/apps/guitarslice/index.html');
+  await q.waitForSelector('#elenco .riga');
+  await scatta(q, `tel-${vw}-${tema}-libreria`);
+  await riga(q, 'Prova del ritornello').first().locator('.riga-apri').tap();
+  await attendiSpartito(q); await attendiAudio(q); await q.waitForTimeout(800);
+  await q.evaluate(() => { document.querySelector('#brano-titolo').textContent = 'acdc-you shook me all night long (versione di prova)'; });
+  const guasti = () => q.evaluate(larghezza => {
+    const b = [...document.querySelectorAll('#player button, #player a.tondo, #brano-titolo')].filter(x => x.offsetParent && !x.closest('#pannello'));
+    const r = b.map(x => [x.id || x.className, x.getBoundingClientRect()]), g = [];
+    if (innerWidth > larghezza || document.documentElement.scrollWidth > larghezza) g.push('pagina più larga dello schermo');
+    r.forEach(([n, a], i) => {
+      if (a.right > larghezza + 1 || a.left < -1 || a.bottom > innerHeight + 1) g.push(n + ' fuori');
+      if (n !== 'brano-titolo' && (a.width < 43.5 || a.height < 43.5)) g.push(n + ' piccolo');
+      r.slice(i + 1).forEach(([m, c]) => { if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) g.push(n + ' sopra ' + m); });
+    });
+    const y = id => document.querySelector(id).getBoundingClientRect(), p = y('#btn-play'), v = y('#vel-valore');
+    if (Math.abs(p.top + p.bottom - v.top - v.bottom) > 8) g.push('play e velocità su righe diverse');
+    return g;
+  }, vw);
+  const g = await guasti();
+  await scatta(q, `tel-${vw}-${tema}-player`);
+  controlla(`telefono ${vw}×${vh} ${tema}: comandi in ordine`, !g.length, g.join(', '));
+  for (const [id, nome] of [['#btn-mixer', 'tracce'], ['#btn-impostazioni', 'impostazioni'], ['#btn-parti', 'parti']]) {
+    await q.locator(id).tap(); await q.waitForTimeout(400);
+    await scatta(q, `tel-${vw}-${tema}-${nome}`);
+  }
+  await q.locator('#btn-mixer').tap();
+  await q.locator('.canale .vedi').nth(1).tap(); await q.waitForTimeout(900);
+  controlla(`telefono ${vw}×${vh} ${tema}: si cambia tablatura dal pannello`, await q.locator('.canale .vedi').nth(1).getAttribute('aria-pressed') === 'true');
+  await q.locator('.canale .vedi').nth(0).tap(); await q.waitForTimeout(1500);
+  await q.context().close();
 }
 
 console.log('\nerrori in console:', errori.length ? '\n' + [...new Set(errori)].join('\n') : 'nessuno');

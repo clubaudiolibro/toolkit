@@ -30,7 +30,9 @@ La licenza chiede che resti visibile: non va nascosta né ritagliata (serve il p
 
 **Scorciatoie da PC:** spazio play/pausa · frecce battuta precedente/successiva · `+` `−` velocità (`0` = 100%) · `L` loop · `M` metronomo · `C` conto alla rovescia.
 
-**Video YouTube:** dal pulsante col video nella barra in basso. Con il video il mixer delle tracce, il metronomo e il conto alla rovescia non ci sono, e la velocità è solo quella che YouTube permette. In sincronizzazione: `T` segna la battuta.
+**Tracce:** dal pulsante coi cursori nella barra in basso: per ogni traccia muto, solo (cuffie), tablatura da vedere (spartito, una alla volta) e volume.
+
+**Video YouTube:** dal pulsante col video nella barra in basso. Con il video volume, muto e solo delle tracce, il metronomo e il conto alla rovescia non ci sono, e la velocità è solo quella che YouTube permette. In sincronizzazione: `T` segna la battuta.
 
 **Esportazione:** dal pulsante con la freccia in alto nel brano: PDF (A4, senza righe spezzate) o immagine PNG del brano intero, della parte o del loop, della traccia che stai guardando; e il file Guitar Pro originale (anche dal menu in libreria).
 

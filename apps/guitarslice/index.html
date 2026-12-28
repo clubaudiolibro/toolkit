@@ -85,11 +85,10 @@
         </div>
       </div>
       <aside id="pannello" hidden aria-labelledby="pannello-titolo">
-        <div class="pannello-testa"><h2 id="pannello-titolo">Impostazioni</h2><button type="button" class="tondo" id="chiudi-pannello" aria-label="Chiudi le impostazioni"></button></div>
+        <div class="pannello-testa"><h2 id="pannello-titolo">Impostazioni</h2><button type="button" class="tondo" id="chiudi-pannello" aria-label="Chiudi il pannello"></button></div>
         <div class="modo-sync"><section id="sincro"></section></div>
         <div class="modo-parti"><section><div id="lista-parti"></div></section></div>
         <div class="modo-impostazioni">
-        <section><h3 class="tk-label">Traccia da vedere</h3><div id="tracce"></div></section>
         <section><h3 class="tk-label">Pentagramma</h3>
           <div class="tk-seg" role="group" aria-label="Pentagramma" id="seg-pentagramma"><button type="button" data-v="no">Solo tablatura</button><button type="button" data-v="si">Anche note</button></div></section>
         <section><h3 class="tk-label">Disposizione</h3>
@@ -103,7 +102,7 @@
         </div>
         <div class="modo-mixer">
           <section><h3 class="tk-label">Volume generale</h3><input type="range" id="volume" min="0" max="150" step="5" value="100" aria-label="Volume generale"></section>
-          <section><h3 class="tk-label">Tracce</h3><p class="aiuto" id="mixer-nota" hidden>Con il video si sente l’audio di YouTube: le tracce non si possono regolare.</p><div id="mixer-tracce"></div></section>
+          <section><h3 class="tk-label">Tracce</h3><p class="aiuto" id="mixer-nota" hidden>Con il video si sente l’audio di YouTube: volume, muto e solo non si possono regolare.</p><div id="mixer-tracce"></div></section>
         </div>
       </aside>
     </div>
@@ -131,7 +130,7 @@
           <button type="button" class="tondo" id="btn-sorgente" title="Sorgente audio: suono o video" aria-label="Sorgente audio" aria-pressed="false"></button>
           <button type="button" class="tondo" id="btn-metronomo" title="Metronomo (tasto M)" aria-label="Metronomo" aria-pressed="false"></button>
           <button type="button" class="tondo" id="btn-conto" title="Conto alla rovescia di una battuta (tasto C)" aria-label="Conto alla rovescia" aria-pressed="false"></button>
-          <button type="button" class="tondo" id="btn-mixer" title="Mixer e volume" aria-label="Mixer e volume" aria-expanded="false" aria-controls="pannello"></button>
+          <button type="button" class="tondo" id="btn-mixer" title="Tracce e volume" aria-label="Tracce e volume" aria-expanded="false" aria-controls="pannello"></button>
           <button type="button" class="tondo" id="btn-schermo" title="Schermo intero" aria-label="Schermo intero"></button>
         </div>
       </div>
