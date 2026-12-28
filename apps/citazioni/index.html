@@ -288,6 +288,7 @@
           <button class="btn sm" id="dlA4" type="button">A4 con le selezionate</button>
         </div>
         <p class="hint">«A4 con le selezionate» usa le citazioni spuntate in elenco. Ogni download è uno ZIP con i PNG e un PDF a dimensione reale.</p>
+        <div class="abc-photo" id="photoBox"></div>
       </div>
     </details>
 
@@ -1387,6 +1388,7 @@ function refreshSheets() {
 /* dopo una creazione: se si è appena completato un foglio, lo dice subito (l'avviso su GitHub arriva la notte) */
 function sheetCheck(before) {
   refreshSheets();
+  photoUI.refresh();
   const after = numberedIdx().length;
   if (Math.floor(after / PER_SHEET) > Math.floor(before / PER_SHEET)) {
     const n = Math.floor(after / PER_SHEET);
@@ -1408,6 +1410,14 @@ $('dlSheet').addEventListener('click', () => runPrint($('dlSheet'), (groups, say
   buildA4(groups, say, 'citazioni-foglio-A4-' + String(groups[0].n).padStart(3, '0') + '.zip'), sheetPicker('one')));
 $('dlSheetsAll').addEventListener('click', () => runPrint($('dlSheetsAll'), (groups, say) =>
   buildA4(groups, say, 'citazioni-fogli-A4-1-' + groups[groups.length - 1].n + '.zip'), sheetPicker('all')));
+
+/* ---------- foto 10×15 con 2 carte (ABCard.photoPanel) ---------- */
+const photoUI = ABCard.photoPanel($('photoBox'), {
+  name: 'citazioni', all: numberedIdx, num: i => items[i].nf,
+  selected: () => Array.from(checked).filter(i => i < items.length && isVisible(items[i])).sort((a, b) => a - b),
+  ensure: async (idx, say) => { if (window.CitCloud && CitCloud.ensureCovers) await CitCloud.ensureCovers(idx.map(i => items[i] && items[i].t), say); },
+  card: i => cardCanvas(items[i]), zip: makeZip, save: saveBlob, status: printStatus
+});
 
 /* ================= anteprima ================= */
 let renderToken = 0, renderTimer = null;
@@ -1734,7 +1744,7 @@ function loadRows(rows, fileName) {
 function setItems(out, quiet) {
   items = out; checked = new Set(); items.forEach((it, i) => { if (!it.c) checked.add(i); }); current = 0; fixCurrent(); filter = ''; $('search').value = '';
   if (!quiet) { renderList(); syncEditor(); drawPreview(); }
-  refreshSheets();
+  refreshSheets(); photoUI.refresh();
 }
 function getItems() { return items; }
 $('csvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadDataFile(f); });

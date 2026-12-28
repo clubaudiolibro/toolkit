@@ -37,10 +37,10 @@ const APPS = [
   {
     id: "audiobook-card",
     title: "Audiobook card",
-    description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 da stampare.",
+    description: "Carte collezionabili 63×88 mm dei tuoi audiolibri, con cornice: Postcard degli ascolti e Citazioni dal Kobo, in fogli A4 o foto 10×15 da stampare.",
     url: "./apps/audiobook-card/index.html",
     category: "audiolibri",
-    version: "1.2",
+    version: "1.3",
     tags: ["Postcard", "Citazioni", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="8" rx="1"/><path d="M8.5 17.5h7"/></svg>'
   },
@@ -51,7 +51,7 @@ const APPS = [
     description: "Trasforma le citazioni dei tuoi libri in carte collezionabili da stampare, o in immagini da condividere.",
     url: "./apps/citazioni/index.html",
     category: "audiolibri",
-    version: "3.6",
+    version: "3.7",
     tags: ["Kobo · cloud", "Carte 63×88", "Fogli A4"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.5-1.5 4-4 4.5"/></svg>'
   },
@@ -62,7 +62,7 @@ const APPS = [
     description: "Crea cartoline dei tuoi ascolti con copertina, autore, narratore e durata.",
     url: "./apps/postcard-audiolibri/index.html",
     category: "audiolibri",
-    version: "1.8",
+    version: "1.9",
     tags: ["Notion · cloud", "1:1 · 9:16 · 3:4", "PNG / JPG / ZIP"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 9h1M17 13h1"/><rect x="6" y="8" width="5" height="5" rx="1"/></svg>'
   },
@@ -137,6 +137,9 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-28", app: "audiobook-card", version: "1.3", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
+  { date: "2026-12-28", app: "citazioni", version: "3.7", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
+  { date: "2026-12-28", app: "postcard-audiolibri", version: "1.9", text: "Stampa: nuove foto 10×15 con 2 carte, segni di taglio e righello di 50 mm per correggere la scala dei laboratori fotografici." },
   { date: "2026-12-28", app: "guitarslice", version: "1.5", text: "Un solo pannello per le tracce: accanto a muto e solo (ora icone) c’è il pulsante per scegliere quale tablatura vedere. Sistemata l’interfaccia sul telefono." },
   { date: "2026-12-27", app: "guitarslice", version: "1.4", text: "Fase 5: esportazione dello spartito in PDF e PNG (brano intero, parte o loop) e scaricamento del file Guitar Pro." },
   { date: "2026-12-27", app: "guitarslice", version: "1.3", text: "Fase 4: video di YouTube come sorgente audio, con sincronizzazione battuta per battuta (anche nei ritornelli) e ritocco dei punti." },
