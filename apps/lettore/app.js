@@ -246,6 +246,7 @@ function rotella(e) {
   ultimaRotella = ora; gira(d > 0);
 }
 $('pagina').addEventListener('wheel', rotella, { passive: true });
+$('pagina').addEventListener('click', e => { if (!e.target.closest('button')) scordaTrovato(); });   // margini intorno al testo
 
 /* ---------- segnalibri ---------- */
 /** Segnalibri il cui punto cade nella pagina mostrata. */
@@ -300,6 +301,7 @@ function preparaCapitolo(doc, index) {
   doc.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { modo(false); togliScelta(); } chiudiFogli(); if (!scelto) nascondiAzione(); });
   doc.addEventListener('touchstart', () => modo(true), { capture: true, passive: true });
   doc.addEventListener('contextmenu', e => { if (selezionePropria()) e.preventDefault(); });
+  doc.addEventListener('click', scordaTrovato);
   doc.addEventListener('pointerup', guarda);
   doc.addEventListener('touchend', guarda);
   let tSel;
@@ -431,6 +433,7 @@ function gestiDito(dove, index) {
     if (!g) return;
     clearTimeout(g.timer);
     const { modo, avevo } = g; g = null;
+    if (e.type === 'touchend' && (modo === 'attesa' || modo === 'sceglie')) scordaTrovato();   // qui il clic può non arrivare
     if (modo === 'sceglie') proponiScelta();
     else if (modo === 'attesa' && avevo && e.type === 'touchend') { togliScelta(); nascondiAzione(); }
     else return;
@@ -541,8 +544,11 @@ function disegnaIndice() {
 let ricerca = null, trovato = null, giroRicerca = 0, tRicerca;
 const MASSIMO = 300;
 const segnaTrovato = togli => { if (trovato && vista && !libro.evidenziazioni.some(x => x.cfi === trovato.cfi)) vista.addAnnotation({ value: trovato.cfi, cerca: true }, togli); };
-function scordaTrovato() { segnaTrovato(true); trovato = null; $('risultati').querySelector('[aria-current]')?.removeAttribute('aria-current'); }
-function azzeraRicerca() { giroRicerca++; clearTimeout(tRicerca); ricerca = trovato = null; $('q').value = $('esito').textContent = ''; $('risultati').replaceChildren(); }
+/** Toglie il riquadro intorno alla frase trovata (anche a un tocco o a un clic nella pagina). */
+function scordaTrovato() { segnaTrovato(true); trovato = null; }
+/** Vuota la casella e i risultati, e ferma la ricerca in corso. */
+function svuotaRicerca() { giroRicerca++; clearTimeout(tRicerca); $('q').value = $('esito').textContent = ''; $('risultati').replaceChildren(); }
+function azzeraRicerca() { svuotaRicerca(); ricerca = trovato = null; }
 async function cerca() {
   const mio = ++giroRicerca, frase = $('q').value.trim();
   clearTimeout(tRicerca); scordaTrovato(); $('risultati').replaceChildren(); $('esito').textContent = '';
@@ -555,7 +561,7 @@ async function cerca() {
       if (n === MASSIMO) { $('esito').textContent = 'Più di ' + MASSIMO + ' risultati: ecco i primi. Prova una frase più precisa.'; return; }
       const li = el('li'), b = el('button', 'vai'), t = el('span');
       b.type = 'button'; t.append(r.pre, el('mark', '', r.trovato), r.post); b.append(el('small', '', r.capitolo), t);
-      b.onclick = () => { scordaTrovato(); trovato = r; b.setAttribute('aria-current', 'true'); salta(r.cfi).then(() => { if (trovato === r) segnaTrovato(); }); };
+      b.onclick = () => { scordaTrovato(); trovato = r; svuotaRicerca(); salta(r.cfi).then(() => { if (trovato === r) segnaTrovato(); }); };
       li.append(b); $('risultati').append(li);
       $('esito').textContent = 'Cerco… ' + ++n;
     }
