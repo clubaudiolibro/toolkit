@@ -28,6 +28,7 @@ import * as accordiOrecchio from './js/trainer/views/accordi-orecchio.js';
 import * as costruisci from './js/trainer/views/costruisci.js';
 import * as gradi from './js/trainer/views/gradi.js';
 import * as trovaGradi from './js/trainer/views/trova-gradi.js';
+import * as suonaBrano from './js/trainer/views/suona-brano.js';
 import * as libreria from './js/libreria.js';
 import * as eserciziHome from './js/views/esercizi-home.js';
 import * as catalogo from './js/views/catalogo.js';
@@ -75,7 +76,7 @@ const TABS = [
 ];
 
 const EX_VIEWS = {
-  'trova-nota': trovaNota, 'che-nota': cheNota, 'trova-gradi': trovaGradi, scale, 'scale-maggiori': scaleMaggiori,
+  'trova-nota': trovaNota, 'che-nota': cheNota, 'trova-gradi': trovaGradi, 'suona-brano': suonaBrano, scale, 'scale-maggiori': scaleMaggiori,
   intervalli, 'accordi-orecchio': accordiOrecchio, 'costruisci-accordo': costruisci, gradi,
 };
 

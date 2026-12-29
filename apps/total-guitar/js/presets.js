@@ -7,6 +7,7 @@
  */
 import { EXERCISES } from './trainer/config.js';
 import { TRAIN_SCALES, positionLabel } from './trainer/engine/neck.js';
+import { song } from './trainer/engine/songs.js';
 import { NOTE_BUTTONS, TRAIN_INTERVALS } from './trainer/engine/theory.js';
 
 /** Etichette copiate dalle schermate di Guitar Trainer (intervalli.js, accordi-orecchio.js…). */
@@ -45,6 +46,9 @@ export function describePreset(drill, p = {}) {
         const deg = (p.degrees || []).length ? 'gradi ' + listIt((p.degrees || []).map(String)) : '';
         return [`${noteOf(p.pc)} ${scaleOf(p.scale)}`, zone, deg, answer('mic')].filter(Boolean).join(' · ');
       }
+      case 'suona-brano':
+        if (!p.song) return '';
+        return [(song(p.song) || { title: 'brano a caso' }).title, fretRange(p), answer('tap')].filter(Boolean).join(' · ');
       case 'trova-nota':
         return [fretRange(p), p.from != null ? answer('tap') : null].filter(Boolean).join(' · ');
       case 'che-nota':

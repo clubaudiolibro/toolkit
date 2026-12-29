@@ -528,3 +528,25 @@ body.in-exercise .toast { bottom: calc(24px + var(--safe-b)); }
 .fx-slot.is-info.has-text, .fx-slot.is-info.is-pulse { background: var(--tk-accent-soft); color: var(--tk-accent-text); font-weight: 700; }
 .fx-slot.is-info.is-pulse { box-shadow: inset 0 0 0 3px var(--tk-accent-text); }
 @media (max-width: 640px) { .gp-degree-num { font-size: 2.6rem; } .gp-degree { min-height: 3.2rem; } }
+
+/* ---------- Suona il brano ---------- */
+.ctl > .sb-song, .ctl > .sb-zone { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.sb-song .tk-input { min-height: 56px; font-weight: 700; }
+.sb-zone-neck { pointer-events: none; }
+.sb-zone-neck .fb-svg { max-height: 230px; }
+.sb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; }
+.sb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sb-roll { overflow-x: auto; border-radius: var(--tk-radius); background: var(--tk-surface-2); margin-bottom: 14px; padding: 0 14px; }
+.sb-roll-in { position: relative; height: 146px; }
+.sb-beat { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--tk-line); }
+.sb-beat.is-bar { width: 2px; background: var(--tk-line-strong); }
+.sb-note { position: absolute; height: 34px; display: grid; place-items: center; border-radius: var(--tk-radius-sm); font: 800 17px/1 var(--tk-font); background: var(--tk-surface); color: var(--tk-text); box-shadow: inset 0 0 0 1.5px var(--tk-line-strong); }
+.sb-note.is-done { background: var(--tk-ok-soft); color: var(--tk-ok); box-shadow: inset 0 0 0 1.5px var(--tk-ok); }
+.sb-note.is-now { background: var(--tk-accent-fill); color: var(--tk-on-accent); box-shadow: 0 0 0 4px var(--tk-accent-soft); z-index: 1; }
+.sb-note.is-play { outline: 3px solid var(--tk-text); outline-offset: 1px; z-index: 2; }
+.sb-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+.sb-play .quiz-score { min-width: 5rem; text-align: right; }
+.sb-play .fx-slot { height: 4.2rem; }
+.sb-play .fb-hit:hover { fill: transparent; }
+@media (max-width: 640px) { .sb-roll-in { height: 142px; } .sb-tools .tk-btn { flex: 1; } }
+@media (min-width: 900px) and (max-width: 1399px) and (orientation: landscape) { .view--es .sb-play .fb-svg { max-height: 42vh; } }

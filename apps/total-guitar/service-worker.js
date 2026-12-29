@@ -12,7 +12,7 @@
  * cartella, aggiornando anche l'elenco CORE. All'attivazione vengono cancellate le vecchie cache con prefisso
  * "totalguitar-app-".
  */
-const CACHE_VERSION = 'totalguitar-app-v7';
+const CACHE_VERSION = 'totalguitar-app-v8';
 const APP_CACHE_PREFIX = 'totalguitar-app-';
 
 const CORE = [

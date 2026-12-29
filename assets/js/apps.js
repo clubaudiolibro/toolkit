@@ -72,7 +72,7 @@ const APPS = [
     description: "Tutta la chitarra in un'app: ogni giorno una routine di esercizi pensata per i tuoi obiettivi, con libreria di tablature, esercizi interattivi e progressi.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.6",
+    version: "1.7",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-29", app: "total-guitar", version: "1.7", text: "Nuovo esercizio «Suona il brano» (Fretboard): 50 canzoni popolari da leggere e suonare solo in una zona del manico (almeno 4 tasti), toccando o con la chitarra (microfono). La tonalità cambia ogni volta e tutte le note stanno sempre nella zona. Menu dei brani dal meno al più suonato, con il numero di volte; tabella completa nei Progressi." },
   { date: "2026-12-28", app: "audiobook-card", version: "1.5", text: "Citazioni: 9 profili colore per la stampa e «prova colori» in foto 10×15, come nelle Postcard." },
   { date: "2026-12-28", app: "citazioni", version: "3.8", text: "Citazioni: 9 profili colore per la stampa e «prova colori» in foto 10×15, come nelle Postcard." },
   { date: "2026-12-28", app: "audiobook-card", version: "1.4", text: "Postcard: 9 profili colore per la stampa e «prova colori» in foto 10×15 per confrontarli sulla carta vera." },
