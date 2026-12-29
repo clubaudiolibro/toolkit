@@ -4,6 +4,8 @@
 import { quizRecord, bpmRecords, sessionsOf } from '../engine/stats.js';
 import { bestRuns, DEGREE_SCALES, rootFor } from '../engine/degrees.js';
 import { majorDeck } from '../engine/quiz.js';
+import { playCounts } from '../engine/melody.js';
+import { SONGS } from '../engine/songs.js';
 import { mastered } from '../engine/leitner.js';
 import { positionLabel, TRAIN_SCALES } from '../engine/neck.js';
 import { pct, secs } from '../ui.js';
@@ -47,6 +49,10 @@ export function recordSummary(ex) {
     const runs = Object.entries(bestRuns(list)).filter(([, r]) => r.best).sort((a, b) => a[1].best.ms - b[1].best.ms);
     if (!runs.length) return { main: null, sub: 'Ancora nessuna sessione' };
     return { main: secs(runs[0][1].best.ms), sub: 'miglior tempo · ' + gradiLabel(runs[0][0]) + (runs.length > 1 ? ` · ${runs.length} record` : '') };
+  }
+  if (ex === 'suona-brano') {
+    const n = Object.values(playCounts(list)).filter(c => c.n).length;
+    return { main: n ? `${n} su ${SONGS.length}` : null, sub: n ? `brani suonati · ${list.length} ${list.length === 1 ? 'esecuzione' : 'esecuzioni'}` : 'Ancora nessun brano suonato' };
   }
   if (ex === 'scale-maggiori') {
     const m = mastered(majorDeck(), cardStates());

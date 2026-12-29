@@ -24,6 +24,7 @@ import * as accordiOrecchio from '../trainer/views/accordi-orecchio.js';
 import * as costruisci from '../trainer/views/costruisci.js';
 import * as gradi from '../trainer/views/gradi.js';
 import * as trovaGradi from '../trainer/views/trova-gradi.js';
+import * as suonaBrano from '../trainer/views/suona-brano.js';
 import { openViewer } from '../tabshelf/viewer.js';
 import { thumbUrl } from '../tabshelf/storage.js';
 import { updateDocument } from '../tabshelf/actions.js';
@@ -37,7 +38,7 @@ import { el, icon, toast, ready, attempt, textArea, confirmBox } from '../tg-ui.
 import { kindIcon, clock, hostOf, svgIcon } from './sessione-ui.js';
 
 const DRILL_VIEWS = {
-  'trova-nota': trovaNota, 'che-nota': cheNota, 'trova-gradi': trovaGradi, scale, 'scale-maggiori': scaleMaggiori,
+  'trova-nota': trovaNota, 'che-nota': cheNota, 'trova-gradi': trovaGradi, 'suona-brano': suonaBrano, scale, 'scale-maggiori': scaleMaggiori,
   intervalli, 'accordi-orecchio': accordiOrecchio, 'costruisci-accordo': costruisci, gradi,
 };
 const EXTRA_MINUTES = [5, 10, 15, 20, 30];

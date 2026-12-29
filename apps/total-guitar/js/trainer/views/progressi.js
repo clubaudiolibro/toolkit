@@ -14,6 +14,7 @@ import { lineChart } from '../chart.js';
 import { createFretboard } from '../fretboard.js';
 import { recordSummary, configLabel, gradiLabel, cardStates } from './records.js';
 import { bestRuns } from '../engine/degrees.js';
+import { playCounts, byPlays } from '../engine/melody.js';
 import { weakStats } from './neck-common.js';
 import { kpi, fmtNote } from './common.js';
 import { MODES } from './intervalli.js';
@@ -114,6 +115,14 @@ const DETAILS = {
     const paint = c => { chartBox.textContent = ''; chartBox.appendChild(lineChart(series(list.filter(s => s.config === c), s => (s.metriche.ms ? Math.round(s.metriche.ms / 100) / 10 : null)), { min: 0, format: secFmt, label: 'Tempo totale' })); };
     view.appendChild(section('Storico dei tempi', chips('Configurazione', configs.map(c => [c, gradiLabel(c)]), configs[0], paint), chartBox));
     paint(configs[0]);
+  },
+
+  'suona-brano'(view, list) {
+    const c = playCounts(list);
+    const tb = el('tbody', {}, byPlays(c).map(s => el('tr', {}, el('th', { scope: 'row', text: s.title }), el('td', { class: 'num strong', text: String(c[s.id].n) }), el('td', { class: 'num', text: c[s.id].n ? pct(c[s.id].best) : '–' }))));
+    view.appendChild(section('Quante volte li hai suonati', el('p', { class: 'muted', text: 'Dal meno al più suonato. Contano solo i brani finiti.' }),
+      el('table', { class: 'stat-table' }, el('thead', {}, el('tr', {}, el('th', { text: 'Brano' }), el('th', { class: 'num', text: 'Volte' }), el('th', { class: 'num', text: 'Miglior precisione' }))), tb)));
+    view.appendChild(section('Precisione nel tempo', lineChart(accSeries(list), { min: 0, max: 100, format: pctFmt, label: 'Precisione' })));
   },
 
   scale(view, list) {

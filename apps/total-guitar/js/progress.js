@@ -14,6 +14,7 @@
 export const MATCH_FIELDS = {
   scale: ['scale', 'pos', 'sub'],                 // come il record di Guitar Trainer: la tonica non conta
   'trova-gradi': ['pc', 'scale', 'all', 'shapes', 'degrees'],
+  'suona-brano': ['song', 'from', 'to'],
   'trova-nota': ['strings', 'from', 'to'],
   'che-nota': ['strings', 'from', 'to'],
   intervalli: ['mode', 'ids'],
