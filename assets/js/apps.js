@@ -124,7 +124,7 @@ const APPS = [
     description: "Leggi gli ePub nel browser: riprendi da dove eri arrivato, metti segnalibri ed evidenzi le frasi, che entrano da sole nelle Citazioni.",
     url: "./apps/lettore/index.html",
     category: "utility",
-    version: "1.5",
+    version: "1.6",
     tags: ["Indice e ricerca", "Segnalibri", "Citazioni"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.8-5-2.2-9-2.2v13c4 0 7 .4 9 2.2 2-1.8 5-2.2 9-2.2v-13c-4 0-7 .4-9 2.2zM12 7v13"/></svg>'
   }
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-29", app: "lettore", version: "1.6", text: "Ricerca: scelto un risultato la casella si svuota, e la frase trovata resta evidenziata finché non si tocca la pagina." },
   { date: "2026-12-29", app: "total-guitar", version: "1.7", text: "Nuovo esercizio «Suona il brano» (Fretboard): 50 canzoni popolari da leggere e suonare solo in una zona del manico (almeno 4 tasti), toccando o con la chitarra (microfono). La tonalità cambia ogni volta e tutte le note stanno sempre nella zona. Menu dei brani dal meno al più suonato, con il numero di volte; tabella completa nei Progressi." },
   { date: "2026-12-28", app: "audiobook-card", version: "1.5", text: "Citazioni: 9 profili colore per la stampa e «prova colori» in foto 10×15, come nelle Postcard." },
   { date: "2026-12-28", app: "citazioni", version: "3.8", text: "Citazioni: 9 profili colore per la stampa e «prova colori» in foto 10×15, come nelle Postcard." },
