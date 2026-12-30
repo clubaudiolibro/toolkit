@@ -1,6 +1,7 @@
 /* Lettore ePub — schermate. L'impaginazione è di foliate-js (cartella foliate/, copia fissa non modificata). */
 import { makeBook } from './foliate/view.js';
 import { Overlayer } from './foliate/overlayer.js';
+import { collapse } from './foliate/epubcfi.js';
 import { ZipReader, BlobReader, TextWriter, configure } from './foliate/vendor/zip.js';
 import { creaRicerca } from './cerca.js';
 import * as Dati from './dati.js';
@@ -163,6 +164,22 @@ function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
   togliScelta(); vista = libro = inizio = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
+/** Un punto salvato può non combaciare più con il testo (per esempio se il browser l'aveva ritoccato: traduzione, lettura
+    ad alta voce). Se la fine non torna basta l'inizio, che è il punto esatto di lettura. */
+function puntiTolleranti(book) {
+  const risolvi = book.resolveCFI?.bind(book); if (!risolvi) return;
+  book.resolveCFI = cfi => {
+    const r = risolvi(cfi);
+    return { ...r, anchor: doc => {
+      try { return r.anchor(doc); } catch (e) {
+        console.warn(e);
+        const p = risolvi(collapse(cfi)).anchor(doc), n = p.startContainer;
+        if (n.nodeType === 3) p.setEnd(n, Math.min(n.length, p.startOffset + 20));   // qualche lettera: un punto vuoto a inizio pagina finirebbe in quella prima
+        return p;
+      }
+    } };
+  };
+}
 async function apri(l) {
   const mio = ++giro;
   smonta();
@@ -177,7 +194,8 @@ async function apri(l) {
     $('libro').replaceChildren(v);
     await v.open(file);
     if (mio !== giro) { v.close(); return; }
-    vista = v; libro = l; ricerca = creaRicerca(v);
+    puntiTolleranti(v.book);
+    vista = v; libro = l; aprendo = true; ricerca = creaRicerca(v);
     v.addEventListener('load', e => preparaCapitolo(e.detail.doc, e.detail.index));
     v.addEventListener('relocate', e => spostato(e.detail));
     v.addEventListener('create-overlay', e => { for (const ev of l.evidenziazioni) if (Math.floor(ev.ordine) === e.detail.index) v.addAnnotation({ value: ev.cfi }); if (trovato?.indice === e.detail.index) segnaTrovato(); });
@@ -187,8 +205,10 @@ async function apri(l) {
     v.renderer.setAttribute('max-inline-size', '680px'); v.renderer.setAttribute('margin', '24px');
     v.renderer.setStyles?.(cssPagina());
     gestiDito(v);
-    await v.init({ lastLocation: l.posizione || null, showTextStart: false });
+    try { await v.init({ lastLocation: l.posizione || null, showTextStart: false }); }
+    catch (e) { if (mio !== giro) return; console.warn(e); await v.goToFraction(Math.min(.9999, l.percentuale || 0)); }   // punto perso: si riparte dalla percentuale
     if (mio !== giro) return;
+    aprendo = false; if (v.lastLocation) spostato(v.lastLocation);
     $('carico').hidden = true;
     citazioniInAttesa();
   } catch (e) {
@@ -205,14 +225,14 @@ function chiudi() {
 $('chiudi').onclick = () => { location.hash = ''; };
 
 /* ---------- posizione ---------- */
-let precedente = '';
+let precedente = '', aprendo = false;   // aprendo: foliate passa dall'inizio del capitolo, che non va salvato come punto di lettura
 function spostato(d) {
   if (!libro) return;
   // al rilascio del dito foliate riallinea la pagina anche se non è cambiata: il pulsante deve restare
   if (d.cfi !== precedente) { inizio = null; togliScelta(); nascondiAzione(); }
   $('capitolo').textContent = d.tocItem?.label?.trim() || '';
   $('percento').textContent = perc(d.fraction);
-  if (d.cfi && d.cfi !== precedente) {
+  if (!aprendo && d.cfi && d.cfi !== precedente) {
     precedente = d.cfi;
     Object.assign(libro, { posizione: d.cfi, percentuale: d.fraction || 0, letto_il: new Date().toISOString() });
     Dati.salva(libro.id, { posizione: libro.posizione, percentuale: libro.percentuale, letto_il: libro.letto_il });
