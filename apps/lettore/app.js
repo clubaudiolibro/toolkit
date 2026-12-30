@@ -171,7 +171,12 @@ function puntiTolleranti(book) {
   book.resolveCFI = cfi => {
     const r = risolvi(cfi);
     return { ...r, anchor: doc => {
-      try { return r.anchor(doc); } catch (e) { console.warn(e); return risolvi(collapse(cfi)).anchor(doc); }
+      try { return r.anchor(doc); } catch (e) {
+        console.warn(e);
+        const p = risolvi(collapse(cfi)).anchor(doc), n = p.startContainer;
+        if (n.nodeType === 3) p.setEnd(n, Math.min(n.length, p.startOffset + 20));   // qualche lettera: un punto vuoto a inizio pagina finirebbe in quella prima
+        return p;
+      }
     } };
   };
 }
