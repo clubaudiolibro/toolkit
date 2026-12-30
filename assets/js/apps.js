@@ -30,7 +30,7 @@ const APPS = [
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion e i grafici del Journal.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.6",
+    version: "1.7",
     tags: ["Notion · cloud", "Copertine", "Grafici"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-30", app: "libreria", version: "1.7", text: "Andamento della lettura: i grafici dei libri finiti in ABK Player, nel Journal (con scelta del libro) e in fondo alla scheda in Sfoglia. Richiede supabase/andamento-letture.sql." },
   { date: "2026-12-29", app: "lettore", version: "1.6", text: "Ricerca: scelto un risultato la casella si svuota, e la frase trovata resta evidenziata finché non si tocca la pagina." },
   { date: "2026-12-29", app: "total-guitar", version: "1.7", text: "Nuovo esercizio «Suona il brano» (Fretboard): 50 canzoni popolari da leggere e suonare solo in una zona del manico (almeno 4 tasti), toccando o con la chitarra (microfono). La tonalità cambia ogni volta e tutte le note stanno sempre nella zona. Menu dei brani dal meno al più suonato, con il numero di volte; tabella completa nei Progressi." },
   { date: "2026-12-28", app: "audiobook-card", version: "1.5", text: "Citazioni: 9 profili colore per la stampa e «prova colori» in foto 10×15, come nelle Postcard." },

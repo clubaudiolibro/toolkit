@@ -92,3 +92,10 @@
   .j-pila{grid-column:span 3;display:grid;gap:16px}
 }
 @media(max-width:899px){.j-pila{display:contents}}
+/* andamento della lettura: il grafico è in styles.css, perché sta anche nella scheda */
+.j-nascosta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.j-card select{width:100%;text-overflow:ellipsis}
+#j-letto{margin-bottom:22px;font-weight:700}
+.j-abbina{margin-top:16px;padding:16px;background:var(--tk-accent-softer);border-radius:var(--tk-radius)}
+.j-abbina label{display:block;font-weight:700;margin-bottom:8px}
+.j-abbina .j-nota:empty{display:none}

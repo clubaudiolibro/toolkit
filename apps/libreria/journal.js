@@ -11,7 +11,7 @@ window.Journal = (function () {
   const STATI = [["Ascoltato", "var(--tk-accent)"], ["In ascolto", "var(--j-corso)"], ["Possibile ascolto", "var(--j-poss)"], ["Scartato", "var(--j-no)"]];
   const MIN_VOTI = 2, PRIMI = 8;
   const U = { tempo: "libri", mappa: "libri", gente: "libri", chi: "ascoltati" }, aperte = new Set();
-  let el, X, L, A, oggi = "", scelta = null, gruppi = new Map(), esc;
+  let el, X, L, A, oggi = "", scelta = null, gruppi = new Map(), esc, letto = null, cambia = null;
 
   const somma = a => a.reduce((s, b) => s + (b.d || 0), 0) / 60;
   const mis = (a, m) => m === "ore" ? somma(a) : a.length;
@@ -162,12 +162,41 @@ window.Journal = (function () {
     }).join("") + altri("fonte", tot), { c: "tutta", nota: L.length - R.length ? `${libri(L.length - R.length)} senza indicazione.` : "" });
   }
 
+  /** Grafici di ABK Player: solo libri ascoltati. `lettura` = libro scelto, `cambia` = codice del grafico di cui si sta scegliendo il libro. */
+  function lettura() {
+    const { per, dubbi } = X.letture(), con = A.filter(b => per.has(b.id)).sort((a, b) => per.get(a.id).fine < per.get(b.id).fine ? 1 : -1);
+    if (!per.size && !dubbi.length) return "";
+    if (!con.some(b => b.id === letto)) letto = con.length ? con[0].id : null;
+    const b = con.find(x => x.id === letto), r = b && per.get(b.id);
+    const opzione = (x, s) => `<option value="${esc(x.id)}"${s ? " selected" : ""}>${esc(x.t)}</option>`;
+    const scegli = x => {
+      const vicino = o => o.d != null && Math.abs(o.d - x.durata_min) <= Math.max(5, x.durata_min * .03), T = X.tutti.filter(o => o.st === "Ascoltato" && !/^r\d+$/.test(o.id)).sort((p, q) => p.t.localeCompare(q.t, "it"));
+      const v = T.filter(vicino), gruppo = (t, l) => l.length ? `<optgroup label="${t}">${l.map(o => opzione(o)).join("")}</optgroup>` : "";
+      return `<div class="j-abbina"><label for="j-libro">Di quale libro è «${esc(x.titolo)}»?</label><select class="tk-input" id="j-libro" data-abbina="${esc(x.libro)}"><option value="">Scegli il libro</option>${gruppo("Durata simile", v)}${gruppo("Tutti gli ascoltati", T.filter(o => !v.includes(o)))}</select><p class="j-nota" id="j-esito" role="status"></p></div>`;
+    };
+    const corpo = (con.length ? `<label class="j-nascosta" for="j-letto">Libro</label><select class="tk-input" id="j-letto">${con.map(x => opzione(x, x === b)).join("")}</select>${X.grafico(r)}` : "") +
+      (cambia && r && cambia === r.libro ? scegli(r) : r ? `<button class="j-altri" type="button" data-cambia="${esc(r.libro)}">Non è questo libro?</button>` : "") + (dubbi.length ? scegli(dubbi[0]) : "");
+    return `<section class="j-sez"><h2>Come hai letto</h2><div class="j-griglia">${carta("lettura", "Andamento della lettura", corpo, { c: "tutta", nota: dubbi.length > 1 ? `Altri ${dubbi.length - 1} da abbinare dopo questo.` : "" })}</div></section>`;
+  }
+  async function cambiato(e) {
+    const s = e.target;
+    if (s.id === "j-letto") { letto = s.value; cambia = null; ridisegna(); $j("j-letto").focus({ preventScroll: true }); }
+    if (s.dataset.abbina && s.value) {
+      const id = s.value, esito = s.parentElement.querySelector("[role=status]");
+      s.disabled = true; esito.textContent = "Salvo…";
+      if (await X.abbina(s.dataset.abbina, id)) { cambia = null; letto = id; ridisegna(); }
+      else { s.disabled = false; s.value = ""; esito.textContent = "Non salvato: controlla la connessione e riprova."; }
+    }
+  }
+  const $j = id => document.getElementById(id);
+
   function ridisegna() {
     gruppi = new Map();
     const Y = anni();
     const sez = (t, dentro, comandi = "") => `<section class="j-sez"><h2>${t}</h2>${comandi}<div class="j-griglia">${dentro}</div></section>`;
     el.innerHTML =
       sez("Quando ascolti", `<div class="j-pila">${perAnno(Y)}${confronto(Y)}</div>${mappa()}`) +
+      lettura() +
       sez("Cosa e chi ascolti", classifica("genere", "Generi", "g", "terzo") + classifica("autore", "Autori", "a", "terzo") + classifica("narr", "Narratori", "n", "terzo"),
         `<div class="j-comandi">${seg("gente", [...LO, ["voto", "Voto medio"]], "Misura")}${seg("chi", [["ascoltati", "Ascoltati"], ["tutti", "Tutti i titoli"]], "Quali libri")}</div>`) +
       sez("Quanto ti è piaciuto", voti() + votoAnno(Y)) +
@@ -186,9 +215,10 @@ window.Journal = (function () {
     if (d.fai === "csv") return X.esporta(L);
     if (d.j) scelta = scelta === d.j ? null : d.j;
     else if (d.u) { U[d.u] = d.v; if (scelta && !["mese", "anno"].includes(scelta.split("·")[0])) scelta = null; }
+    else if (d.cambia) cambia = cambia === d.cambia ? null : d.cambia;
     else if (d.altri) aperte.has(d.altri) ? aperte.delete(d.altri) : aperte.add(d.altri);
     else return;
-    const chi = d.j ? `[data-j="${CSS.escape(d.j)}"]` : d.u ? `[data-u="${d.u}"][data-v="${d.v}"]` : `[data-altri="${d.altri}"]`;
+    const chi = d.j ? `[data-j="${CSS.escape(d.j)}"]` : d.u ? `[data-u="${d.u}"][data-v="${d.v}"]` : d.cambia ? "#j-libro" : `[data-altri="${d.altri}"]`;
     ridisegna();
     const dopo = id && document.getElementById(id);
     if (dopo) scrollBy(0, dopo.getBoundingClientRect().top - alto);   // la scheda toccata non si sposta
@@ -198,7 +228,7 @@ window.Journal = (function () {
   /** Disegna il Journal in `dove` con i libri `lista` (già filtrati; `tutti` = l'archivio intero, per i duplicati); `aiuti` = funzioni dell'app (vedi disegna.journal in app.js). */
   return function (dove, lista, tutti, aiuti) {
     X = aiuti; esc = X.esc; scelta = null;
-    if (el !== dove) { el = dove; el.addEventListener("click", clic); }
+    if (el !== dove) { el = dove; el.addEventListener("click", clic); el.addEventListener("change", cambiato); }
     const d = new Date(), buoni = senzaDoppi(tutti);
     oggi = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     L = lista.filter(b => buoni.has(b)); A = L.filter(b => b.st === "Ascoltato");
