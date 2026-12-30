@@ -80,6 +80,24 @@ header input{flex:1;height:44px;border:0;border-radius:var(--tk-radius-pill);bac
 .stessa button[aria-current]{outline:3px solid var(--tk-accent-fill);outline-offset:2px}
 .stessa .senza-cop{font-size:12px}
 
+/* ---------- andamento della lettura (scheda e Journal) ---------- */
+.andamento{padding:10px 10px 0 44px}
+.a-area{position:relative;height:160px;touch-action:pan-y;cursor:crosshair}
+.a-area hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--tk-line)}
+.a-area em{position:absolute;right:100%;margin-right:10px;transform:translateY(-50%);font-style:normal;font-size:14px;line-height:1;color:var(--tk-muted)}
+.a-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.a-area .linea{fill:none;stroke:var(--tk-accent);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.a-area .sotto{fill:var(--tk-accent-soft)}
+.a-area>i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:99px;background:var(--tk-accent)}
+.a-segno{position:absolute;top:0;bottom:0;border-left:2px solid var(--tk-line-strong);pointer-events:none}
+.a-segno::after{content:"";position:absolute;left:-1px;top:var(--y);width:12px;height:12px;margin:-6px;border-radius:99px;background:var(--tk-accent);box-shadow:0 0 0 3px var(--tk-surface)}
+.a-segno b{position:absolute;top:-10px;left:0;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:var(--tk-text);color:var(--tk-surface);font-size:14px;white-space:nowrap}
+.a-segno.a-sinistra b{transform:translateX(-100%)}.a-segno.a-destra b{transform:none}
+.a-date{position:relative;height:30px}
+.a-date small{position:absolute;bottom:0;transform:translateX(-50%);font-size:14px;line-height:22px;color:var(--tk-muted);white-space:nowrap}
+.a-date .primo{transform:translateX(-10px)}.a-date .ultimo{transform:translateX(calc(-100% + 10px))}
+.a-nota{font-size:14px;color:var(--tk-muted);padding:6px 0 14px}
+
 /* ---------- griglia, elenco, scaffali ---------- */
 .pagina{max-width:1180px;margin:auto;padding:8px 16px 0}
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}

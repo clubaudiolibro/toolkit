@@ -44,6 +44,7 @@
   const valori = (b, k) => { const x = b[k]; const a = Array.isArray(x) ? x : x == null || x === "" ? [] : [String(x)]; return a.length ? a : [""]; };
   const nomeValore = (k, v) => v === "" ? "Vuoto" : k === "v" ? virgola(v) : v;
 
+  let LETTURE = { per: new Map(), dubbi: [] };   // grafici di ABK Player: vedi andamento.js
   let D = [], L = [], F = {}, testo = "", cur = null, I = 0;
   let vista = ricorda.leggi("vista", "sfoglia"), gruppo = ricorda.leggi("gruppo", "s");
   const VISTE = [["sfoglia", "Sfoglia"], ["griglia", "Griglia"], ["elenco", "Elenco"], ["scaffali", "Scaffali"], ["journal", "Journal"]], GRUPPI = [["s", "Serie"], ["y", "Anno Ascolto"], ["g", "Genere"]];
@@ -220,6 +221,8 @@
       riga("Serie", b.s && voce("s", b.s) + (b.vol ? `<span>volume ${esc(b.vol)}</span>` : "")) + riga("Consigliato da", voci("co", b.co)) + riga("Fisico", voce("fi", b.fi)) +
       riga("File", [b.ep === "Sì" && "epub", b.od === "Sì" && "OneDrive"].filter(Boolean).join(", ")) + riga("Hype", b.hy === "Sì" ? "Sì" : "") + `</dl>` +
       (serie.length > 1 ? `<h3>Nella stessa serie</h3><div class="stessa senza-barra">${serie.map(o => `<button type="button" data-id="${esc(o.id)}" ${o === b ? 'aria-current="true"' : ""} aria-label="${esc(o.t)}" ${colore(o)}>${cop(o)}</button>`).join("")}</div>` : "");
+    const lettura = b.st === "Ascoltato" && LETTURE.per.get(b.id);
+    if (lettura) $("scheda").insertAdjacentHTML("beforeend", `<h3>Andamento della lettura</h3>${Andamento.html(lettura)}`);
     if (serie.length > 1) Dati.prima(serie.map(o => o.file));
   }
   $("scheda").addEventListener("click", e => {
@@ -299,7 +302,8 @@
     journalP.then(() => Journal($("journal"), L, D, {
       esc, cop: b => cop(b), colore, copertine: f => Dati.prima(f), apri: id => apri(D.find(b => b.id === id)),
       filtra(f, griglia) { partenza = null; F = { ...F, ...copia(f) }; if (griglia) vista = "griglia"; applica(); },
-      sync, sincronizza, esporta
+      sync, sincronizza, esporta, letture: () => LETTURE, grafico: r => Andamento.html(r), tutti: D,
+      async abbina(libro, id) { const ok = await Dati.letture.abbina(libro, id); if (ok) LETTURE = Andamento.abbina(Dati.letture.elenco(), D); return ok; }
     }), () => { fatte.journal = false; $("journal").innerHTML = '<p class="vuoto">Non riesco ad aprire il Journal. Controlla la connessione e riprova.</p>'; });
   };
   ["griglia", "elenco", "scaffali"].forEach(v => $(v).addEventListener("click", e => {
@@ -563,6 +567,7 @@
     if (D.length && (document.body.classList.contains("muove") || $("pannello").open)) { inAttesa = a; return; }
     const prima = cur && cur.id, primaVolta = !D.length;
     D = a.libri; quando = a.quando;
+    LETTURE = Andamento.abbina(Dati.letture.elenco(), D);
     cur = prima ? D.find(b => b.id === prima) || null : null;
     $("attesa").hidden = true;
     applica(!primaVolta);
@@ -575,8 +580,16 @@
     leggiPreferiti(Dati.preferiti.elenco());
     if (D.length) barra();
   }
+  /** Grafici nuovi da ABK Player: ridisegna solo dove si vedono, senza spostare chi sfoglia. */
+  async function aggiornaLetture() {
+    if (!await Dati.letture.aggiorna() || !D.length) return;
+    LETTURE = Andamento.abbina(Dati.letture.elenco(), D);
+    if (vista === "sfoglia") { if (cur && !document.body.classList.contains("muove")) scheda(); delete fatte.journal; }
+    else if (vista === "journal" && !$("journal").contains(document.activeElement)) disegna.journal();
+    else delete fatte.journal;
+  }
   async function aggiorna() {
-    aggiornaPreferiti();
+    aggiornaPreferiti(); aggiornaLetture();
     const r = await Dati.rete();
     if (r.esito === "nuovi") ricevi(r.archivio);
     if (r.esito === "nuovi" || r.esito === "uguali") {
@@ -599,7 +612,7 @@
 
   leggiPreferiti(Dati.preferiti.elenco());
   (async () => {
-    const a = await Dati.locale();
+    const [a] = await Promise.all([Dati.locale(), Dati.letture.locale()]);
     if (a) ricevi(a);
     await aggiorna();
     let ultimo = Date.now();   // riaperta dopo un'ora o più: ricontrolla

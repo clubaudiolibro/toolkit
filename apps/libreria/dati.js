@@ -5,7 +5,8 @@
      anche senza rete, e intanto controlla se online c'è qualcosa di nuovo.
    - I preferiti (filtri e ordine con un nome) stanno in localStorage e, se esiste la tabella
      `libreria_preferiti` (supabase/libreria-preferiti.sql), anche su Supabase per gli altri dispositivi.
-   Libri e copertine sono in sola lettura: qui si scrivono solo i preferiti. */
+   - I grafici di lettura arrivano da ABK Player, tabella `andamento_letture` (supabase/andamento-letture.sql).
+   Libri e copertine sono in sola lettura: qui si scrivono solo i preferiti e il libro abbinato a mano a un grafico. */
 "use strict";
 window.Dati = (function () {
   const SPAZIO = "copertine-audiolibri", FORMATO = 1;   // FORMATO: aumentarlo se cambia la forma dei libri salvati
@@ -209,6 +210,55 @@ window.Dati = (function () {
     };
   })();
 
+  /* ---------- andamento delle letture (da ABK Player) ----------
+     Come i libri: subito la copia sul telefono, poi una richiesta minuscola per sapere se c'è qualcosa di nuovo. */
+  const letture = (function () {
+    const TABELLA = "andamento_letture";
+    let copia = null;   // { versione, righe }
+    async function client() {
+      if (!window.Toolbox || !navigator.onLine) return null;
+      const c = await Toolbox.getClient(), { data } = c ? await c.auth.getSession() : {};
+      return data && data.session ? c : null;
+    }
+    return {
+      elenco: () => copia ? copia.righe : [],
+      async locale() { copia = await idb("archivio", "readonly", s => s.get("letture")) || null; },
+      /** → true se sono arrivati grafici nuovi */
+      async aggiorna() {
+        try {
+          const c = await client();
+          if (!c) return false;
+          const { data: u, error, count } = await c.from(TABELLA).select("aggiornato_il", { count: "exact" }).order("aggiornato_il", { ascending: false }).limit(1);
+          if (error) { if (/^(PGRST205|42P01)$/.test(error.code || "")) return false; throw error; }   // tabella non ancora creata
+          const versione = count + "|" + (u.length ? u[0].aggiornato_il : "");
+          if (copia && copia.versione === versione) return false;
+          const righe = [];
+          for (;;) {
+            const { data, error: e } = await c.from(TABELLA).select("libro,titolo,durata_min,fine,a_ore,punti,pagina_id").order("libro").range(righe.length, righe.length + 999);
+            if (e) throw e;
+            righe.push(...data);
+            if (data.length < 1000) break;
+          }
+          copia = { versione, righe };
+          idb("archivio", "readwrite", s => s.put(copia, "letture"));
+          return true;
+        } catch (e) { console.warn("[libreria] letture", e); return false; }   // si riprova alla prossima apertura
+      },
+      /** Ricorda a quale libro (pagina Notion) appartiene un grafico. → true se salvato */
+      async abbina(libro, pagina_id) {
+        try {
+          const c = await client();
+          if (!c) return false;
+          const { data, error } = await c.from(TABELLA).update({ pagina_id, aggiornato_il: new Date().toISOString() }).eq("libro", libro).select("libro");
+          if (error) throw error;
+          if (!data.length) return false;
+          await this.aggiorna();
+          return true;
+        } catch (e) { console.warn("[libreria] abbina", e); return false; }
+      }
+    };
+  })();
+
   /* ---------- «Sincronizza ora» (supabase/audiolibri-sync.sql) ---------- */
   const ESITI = {
     manca_chiave: "Da attivare: manca la chiave di GitHub su Supabase.",
@@ -271,5 +321,5 @@ window.Dati = (function () {
     location.replace(Toolbox.homeUrl() + "?next=" + encodeURIComponent("apps/libreria/"));
   }
 
-  return { preferiti, locale, rete, riaccedi, sincronizza, esporta, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
+  return { preferiti, letture, locale, rete, riaccedi, sincronizza, esporta, precarica, prima, senzaAccenti, mini: f => MINI.get(f), media: f => una("media", MEDIA, f) };
 })();
