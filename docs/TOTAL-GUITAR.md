@@ -2,7 +2,7 @@
 
 App unica per la chitarra dentro il toolkit. Unisce TabShelf (libreria di tablature), Guitar Trainer (esercizi interattivi) e un nuovo motore che a ogni sessione decide cosa esercitare e per quanto tempo.
 
-Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3. Sessione senza timer a scalare: versione 1.4. Fase 4 (Progressi; TabShelf e Guitar Trainer tolti dalla home): versione 1.5. Selezione multipla in «I miei esercizi» e codice di TabShelf e Guitar Trainer spostato dentro Total Guitar: versione 1.6. Esercizio «Suona il brano»: versione 1.7.
+Stato: progetto approvato il 12/12/2026, realizzato a fasi con una pull request per fase. Fase 1 (Libreria + Esercizi nella stessa app): versione 1.0. Fase 2 (Obiettivi, catalogo, database): versione 1.1. Fase 3 (Oggi, motore della routine, sessione): versione 1.2. Nuova struttura Path → Esercizi → Task (al posto di obiettivi e sottobiettivi): versione 1.3. Sessione senza timer a scalare: versione 1.4. Fase 4 (Progressi; TabShelf e Guitar Trainer tolti dalla home): versione 1.5. Selezione multipla in «I miei esercizi» e codice di TabShelf e Guitar Trainer spostato dentro Total Guitar: versione 1.6. Esercizio «Suona il brano»: versione 1.7. Prima nota mostrata e tasti per ricominciare: versione 1.8.
 
 ---
 

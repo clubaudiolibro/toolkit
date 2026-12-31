@@ -9,7 +9,7 @@ import { createFeedback } from '../feedback.js';
 import { createNoteTracker, freqToMidi } from '../engine/pitch.js';
 import { STRINGS, midiToName } from '../engine/theory.js';
 import { SONGS, song as songById } from '../engine/songs.js';
-import { MIN_FRETS, zoneMap, zoneOk, tonicsFor, buildTune, judgeTap, judgeHeard, heardAdvance, playCounts, byPlays, pickLeast } from '../engine/melody.js';
+import { MIN_FRETS, zoneMap, zoneOk, tonicsFor, buildTune, barStart, judgeTap, judgeHeard, heardAdvance, playCounts, byPlays, pickLeast } from '../engine/melody.js';
 import { startMic, micErrorText, micSupported } from '../mic.js';
 import { playNote, unlock, stopAll } from '../audio.js';
 import { setupScreen, kpi, fmtNote } from './common.js';
@@ -102,7 +102,7 @@ export function render(ctx) {
   const showMic = () => { micNote.hidden = micLink.hidden = s.mode !== 'mic'; };
   setupScreen(ctx, {
     title: 'Suona il brano',
-    intro: 'Leggi le note di una canzone e trovale sul manico, usando solo la zona evidenziata. Vai al tuo passo: il tempo non conta.',
+    intro: 'Leggi le note di una canzone e trovale sul manico, usando solo la zona evidenziata. La prima nota te la mostra il manico, così parti dall\'ottava giusta; per le altre, un blocco più in alto è un suono più acuto. Vai al tuo passo: il tempo non conta.',
     controls: [
       ctl('Brano', el('div', { class: 'sb-song' }, songSel, songInfo)),
       ctl('Zona del manico', el('div', { class: 'sb-zone' }, zoneBox, range, neckBox), `Almeno ${MIN_FRETS} tasti: con meno mancherebbero delle note.`),
@@ -183,7 +183,9 @@ async function start(ctx, s, avoid = null) {
   const fb = board(s, { sound: false, onTap: (st, f) => tapped(st, f) });
   const listenLabel = el('span', { text: 'Ascolta' });
   const listenBtn = el('button', { type: 'button', class: 'tk-btn', on: { click: () => (listening ? stopListen() : listen()) } }, icon('sound'), listenLabel);
-  const helpBtn = el('button', { type: 'button', class: 'tk-btn', on: { click: () => { helped = true; hint = true; paintNeck(); } } }, icon('target'), el('span', { text: 'Mostra dove' }));
+  const helpBtn = el('button', { type: 'button', class: 'tk-btn', on: { click: () => { if (done) return; if (i) fail(); hint = true; paintNeck(); } } }, icon('target'), el('span', { text: 'Mostra dove' }));
+  const barBtn = el('button', { type: 'button', class: 'tk-btn', on: { click: () => restart(barStart(N, i, song.bar, lead)) } }, icon('undo'), el('span', { text: 'Ricomincia battuta' }));
+  const songBtn = el('button', { type: 'button', class: 'tk-btn', on: { click: () => { if (!done) { errors = 0; t0 = 0; score.fill(null); restart(0); } } } }, icon('repeat'), el('span', { text: 'Ricomincia brano' }));
   card.append(
     el('div', { class: 'quiz-head' }, progress, errorsOut), bar,
     el('div', { class: 'sb-head' }, el('h2', { text: song.title }),
@@ -193,10 +195,12 @@ async function start(ctx, s, avoid = null) {
         el('span', { class: 'tk-badge tk-badge--neutral', text: song.meter || `${song.bar}/4` }))),
     scroller, fb.el);
   if (mode === 'mic') card.appendChild(heard);
-  card.append(el('div', { class: 'sb-tools' }, listenBtn, helpBtn), fx.slot);
+  card.append(el('div', { class: 'sb-tools' }, listenBtn, helpBtn, barBtn, songBtn), fx.slot);
 
   /* ---- stato del giro ---- */
-  let i = 0, errors = 0, first = 0, helped = false, missed = false, hint = false, t0 = 0, done = false;
+  let i = 0, errors = 0, hint = false, t0 = 0, done = false;
+  const score = N.map(() => null);                                 // per nota: true = al primo colpo, false = no; vale il primo tentativo, anche se si rifà la battuta
+  const fail = () => { score[i] = score[i] ?? false; };
   let prev = null, deafUntil = 0;                                  // nota appena indovinata; istante fino a cui il microfono non conta
   let listening = false, timers = [], flashTimer = null, endTimer = null;
   let wrong = [], right = [];
@@ -213,7 +217,7 @@ async function start(ctx, s, avoid = null) {
 
   function paintNeck() {
     const marks = [
-      ...(hint && !done ? zone.get(N[i].midi).map(p => ({ ...p, role: 'target', label: fmtNote(N[i].name) })) : []),
+      ...((hint || i === 0) && !done ? zone.get(N[i].midi).map(p => ({ ...p, role: 'target', label: fmtNote(N[i].name) })) : []),
       ...right.map(p => ({ ...p, role: 'ok', label: '' })),
       ...wrong.map(p => ({ ...p, role: 'wrong', label: '' })),
     ];
@@ -234,16 +238,16 @@ async function start(ctx, s, avoid = null) {
     blocks.forEach((b, k) => {
       b.classList.toggle('is-done', k < i);
       b.classList.toggle('is-now', k === i);
-      if (k < i) b.textContent = fmtNote(N[k].name);
+      b.textContent = k < i || k === 0 || s.names ? fmtNote(N[k].name) : '';
     });
     if (i < N.length) follow(i);
   }
 
   function good(spots, count = 1) {
-    first += count - 1 + (!missed && !helped ? 1 : 0);
+    for (let k = i; k < i + count; k++) score[k] = score[k] ?? true;
     i += count;
     prev = N[i - 1].midi;
-    helped = false; missed = false; hint = false;
+    hint = false;
     fx.clear();
     if (i >= N.length) done = true;
     flashNeck(spots, [], OK_MS);
@@ -251,11 +255,20 @@ async function start(ctx, s, avoid = null) {
     if (done) { onFrame = null; endTimer = setTimeout(finish, 700); }
   }
   function bad(text, spots) {
-    errors++; missed = true;
+    errors++; fail();
     errorsOut.textContent = errorsText(errors);
     fx.flash('wrong');
     fx.say('wrong', text);
     flashNeck([], spots, WRONG_MS);
+  }
+  /** Riparte dalla nota k. `prev` resta: se l'ultima nota suona ancora, il microfono non la conta come errore. */
+  function restart(k) {
+    if (done) return;
+    if (listening) stopListen();
+    i = k; hint = false;
+    clearTimeout(flashTimer); right = []; wrong = [];
+    fx.clear();
+    paint(); paintNeck();
   }
   const named = new Map(N.map(n => [n.midi % 12, n.name]));         // nomi come nel brano (Bb e non A#)
   const nameOf = midi => fmtNote(named.get(midi % 12) || midiToName(midi).replace(/-?\d+$/, ''));
@@ -308,7 +321,7 @@ async function start(ctx, s, avoid = null) {
 
   /* ---- fine ---- */
   function finish() {
-    const ms = Math.round(performance.now() - t0);
+    const ms = Math.round(performance.now() - t0), first = score.filter(Boolean).length;
     cleanup();
     store.addSession({
       esercizio: EX, config: song.id, impostazioni: { ...s, tonalita: tune.root },
@@ -333,5 +346,5 @@ async function start(ctx, s, avoid = null) {
         el('a', { class: 'tk-btn', href: '#/progressi/' + EX, text: 'Progressi' }))));
   }
 
-  paint();
+  paint(); paintNeck();
 }

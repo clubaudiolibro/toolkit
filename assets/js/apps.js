@@ -72,7 +72,7 @@ const APPS = [
     description: "Tutta la chitarra in un'app: ogni giorno una routine di esercizi pensata per i tuoi obiettivi, con libreria di tablature, esercizi interattivi e progressi.",
     url: "./apps/total-guitar/index.html",
     category: "chitarra",
-    version: "1.7",
+    version: "1.8",
     tags: ["Libreria", "Esercizi", "Tablet"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 7 1.7 7 4.8 0 4.4-4 9.9-7 13.2-3-3.3-7-8.8-7-13.2C5 4.7 7.6 3 12 3z"/><path d="M8.5 8.5h7M9.5 12h5"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-31", app: "total-guitar", version: "1.8", text: "«Suona il brano»: la prima nota è mostrata sul manico, così si parte dall'ottava giusta (senza penalità). Nuovi tasti «Ricomincia battuta» e «Ricomincia brano»." },
   { date: "2026-12-31", app: "lettore", version: "1.8", text: "Ricerca, punto di lettura, segnalibri ed evidenziazioni aprono il capitolo giusto anche negli ePub che dichiarano una copertina mancante (prima: pagina bianca o errore)." },
   { date: "2026-12-30", app: "lettore", version: "1.7", text: "Un libro si apre anche se il punto di lettura salvato non combacia più con il testo: riprende dal punto più vicino, invece di mostrare un errore." },
   { date: "2026-12-30", app: "libreria", version: "1.7", text: "Andamento della lettura: i grafici dei libri finiti in ABK Player, nel Journal (con scelta del libro) e in fondo alla scheda in Sfoglia. Richiede supabase/andamento-letture.sql." },
