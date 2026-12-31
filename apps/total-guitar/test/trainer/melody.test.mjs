@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { SONGS } from '../../js/trainer/engine/songs.js';
-import { parseBars, parseSong, tonicsFor, buildTune, zoneMap, zoneOk, judgeTap, judgeHeard, heardAdvance, playCounts, pickLeast, byPlays } from '../../js/trainer/engine/melody.js';
+import { parseBars, parseSong, tonicsFor, buildTune, barStart, zoneMap, zoneOk, judgeTap, judgeHeard, heardAdvance, playCounts, pickLeast, byPlays } from '../../js/trainer/engine/melody.js';
 import { mod, pitchClass, STRINGS } from '../../js/trainer/engine/theory.js';
 
 assert.equal(SONGS.length, 50);
@@ -33,6 +33,10 @@ assert.equal(heardAdvance(seq, 1, 67, 60), 2, 'ripetizione non distinta');
 assert.equal(heardAdvance(seq, 3, 69, 67), 3);
 assert.equal(heardAdvance(seq, 2, 69, 60), 0, 'una nota diversa saltata resta un errore');
 assert.equal(heardAdvance(seq, 0, 67), 0);
+const fn = parseSong(fra).notes;                  // 1 2 3 1 | 1 2 3 1 | 3 4 5- …
+assert.deepEqual([0, 1, 3, 4, 5, 8, 9].map(i => barStart(fn, i, 4)), [0, 0, 0, 0, 4, 4, 8]);
+const au = parseSong(SONGS[1]).notes;             // levare: 5 5 | 6 5 1 | 7 …
+assert.deepEqual([1, 2, 3, 5, 6].map(i => barStart(au, i, 3, 2)), [0, 0, 2, 2, 5]);
 const c = playCounts([{ config: 'saints', metriche: { accuracy: .5 }, creata_il: '2026-01-01' }, { config: 'saints', metriche: { accuracy: .8 }, creata_il: '2026-01-02' }, { config: 'boh' }]);
 assert.deepEqual(c.saints, { n: 2, best: .8, last: '2026-01-02' });
 assert.equal(byPlays(c)[49].id, 'saints');

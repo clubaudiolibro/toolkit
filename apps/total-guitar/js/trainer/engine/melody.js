@@ -102,6 +102,19 @@ export function heardAdvance(notes, i, midi, prev = null) {
   return j > i && j < notes.length && notes[j].midi === midi ? j - i + 1 : 0;
 }
 
+/**
+ * Da quale nota riparte «Ricomincia battuta» quando si aspetta la nota i: la prima della battuta in corso oppure, se
+ * quella battuta non è ancora iniziata, la prima della precedente. bar = tempi per battuta, lead = tempi mancanti al levare.
+ */
+export function barStart(notes, i, bar, lead = 0) {
+  if (i <= 0) return 0;
+  const barOf = k => Math.floor((notes[k].at + lead) / bar);
+  const b = barOf(i - 1);                         // battuta dell'ultima nota suonata
+  let k = i - 1;
+  while (k > 0 && barOf(k - 1) === b) k--;
+  return k;
+}
+
 /* ---------- Quante volte ---------- */
 
 /** Per ogni brano { n, best (precisione), last (data) }, dalle sessioni finite dell'esercizio (config = id del brano). */
