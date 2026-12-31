@@ -124,7 +124,7 @@ const APPS = [
     description: "Leggi gli ePub nel browser: riprendi da dove eri arrivato, metti segnalibri ed evidenzi le frasi, che entrano da sole nelle Citazioni.",
     url: "./apps/lettore/index.html",
     category: "utility",
-    version: "1.7",
+    version: "1.8",
     tags: ["Indice e ricerca", "Segnalibri", "Citazioni"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.8-5-2.2-9-2.2v13c4 0 7 .4 9 2.2 2-1.8 5-2.2 9-2.2v-13c-4 0-7 .4-9 2.2zM12 7v13"/></svg>'
   }
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2026-12-31", app: "lettore", version: "1.8", text: "Ricerca, punto di lettura, segnalibri ed evidenziazioni aprono il capitolo giusto anche negli ePub che dichiarano una copertina mancante (prima: pagina bianca o errore)." },
   { date: "2026-12-30", app: "lettore", version: "1.7", text: "Un libro si apre anche se il punto di lettura salvato non combacia più con il testo: riprende dal punto più vicino, invece di mostrare un errore." },
   { date: "2026-12-30", app: "libreria", version: "1.7", text: "Andamento della lettura: i grafici dei libri finiti in ABK Player, nel Journal (con scelta del libro) e in fondo alla scheda in Sfoglia. Richiede supabase/andamento-letture.sql." },
   { date: "2026-12-29", app: "lettore", version: "1.6", text: "Ricerca: scelto un risultato la casella si svuota, e la frase trovata resta evidenziata finché non si tocca la pagina." },
