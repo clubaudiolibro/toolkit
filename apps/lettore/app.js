@@ -3,7 +3,7 @@ import { makeBook } from './foliate/view.js';
 import { Overlayer } from './foliate/overlayer.js';
 import { collapse } from './foliate/epubcfi.js';
 import { ZipReader, BlobReader, TextWriter, configure } from './foliate/vendor/zip.js';
-import { creaRicerca } from './cerca.js';
+import { creaRicerca } from './cerca.js?v=1.8';
 import * as Dati from './dati.js';
 
 const $ = id => document.getElementById(id);
@@ -164,13 +164,17 @@ function smonta() {
   if (vista) { try { vista.close(); vista.book?.destroy?.(); } catch (e) { console.warn(e); } vista.remove(); }
   togliScelta(); vista = libro = inizio = null; precedente = ''; azzeraRicerca(); chiudiFogli(); nascondiAzione();
 }
-/** Un punto salvato può non combaciare più con il testo (per esempio se il browser l'aveva ritoccato: traduzione, lettura
-    ad alta voce). Se la fine non torna basta l'inizio, che è il punto esatto di lettura. */
-function puntiTolleranti(book) {
+/** Corregge come foliate ritrova un punto del libro (posizione, segnalibri, evidenziazioni, ricerca).
+    1. Se l'ePub dichiara un capitolo che nel file non c'è (spesso la copertina), foliate lo toglie dai capitoli ma continua a
+       contarlo quando ritrova un punto: si finiva nel capitolo dopo. Qui il numero torna quello giusto.
+    2. Se il punto non combacia con il testo, basta il suo inizio. */
+function correggiPunti(book) {
   const risolvi = book.resolveCFI?.bind(book); if (!risolvi) return;
+  let n = 0;
+  const capitolo = book.resources?.spine?.map(x => book.resources.getItemByID(x.idref) ? n++ : -1);
   book.resolveCFI = cfi => {
     const r = risolvi(cfi);
-    return { ...r, anchor: doc => {
+    return { ...r, index: capitolo?.[r.index] ?? r.index, anchor: doc => {
       try { return r.anchor(doc); } catch (e) {
         console.warn(e);
         const p = risolvi(collapse(cfi)).anchor(doc), n = p.startContainer;
@@ -194,7 +198,7 @@ async function apri(l) {
     $('libro').replaceChildren(v);
     await v.open(file);
     if (mio !== giro) { v.close(); return; }
-    puntiTolleranti(v.book);
+    correggiPunti(v.book);
     vista = v; libro = l; aprendo = true; ricerca = creaRicerca(v);
     v.addEventListener('load', e => preparaCapitolo(e.detail.doc, e.detail.index));
     v.addEventListener('relocate', e => spostato(e.detail));

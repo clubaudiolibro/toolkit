@@ -31,7 +31,9 @@ export function creaRicerca(vista) {
     for (let s = 0; s < sezioni.length; s++) {
       if (!sezioni[s].createDocument) continue;
       if (testi.has(s) && !testi.get(s).includes(q)) continue;
-      const doc = await sezioni[s].createDocument();
+      let doc = await sezioni[s].createDocument();
+      // capitolo scritto male: foliate lo mostra come HTML, quindi va letto così anche qui o i punti non combaciano
+      if (doc?.querySelector('parsererror') && vista.book.loadText) doc = new DOMParser().parseFromString(await vista.book.loadText(sezioni[s].id), 'text/html');
       if (!doc?.body) { testi.set(s, ''); continue; }
       const { t, punti } = leggi(doc);
       testi.set(s, t);
