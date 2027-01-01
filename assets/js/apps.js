@@ -30,7 +30,7 @@ const APPS = [
     description: "Sfoglia tutti gli audiolibri per copertina: carosello, griglia, elenco e scaffali, con i filtri di Notion e i grafici del Journal.",
     url: "./apps/libreria/index.html",
     category: "audiolibri",
-    version: "1.7",
+    version: "1.8",
     tags: ["Notion · cloud", "Copertine", "Grafici"],
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M3.5 8v8M20.5 8v8"/></svg>'
   },
@@ -137,6 +137,7 @@ const APPS = [
           version, text (descrizione brevissima).
    ===================================================================== */
 const CHANGELOG = [
+  { date: "2027-01-01", app: "libreria", version: "1.8", text: "«Fisico» può essere a selezione multipla in Notion: ogni voce ha il suo pulsante nella scheda, il suo filtro e il suo conteggio nel Journal." },
   { date: "2026-12-31", app: "total-guitar", version: "1.8", text: "«Suona il brano»: la prima nota è mostrata sul manico, così si parte dall'ottava giusta (senza penalità). Nuovi tasti «Ricomincia battuta» e «Ricomincia brano»." },
   { date: "2026-12-31", app: "lettore", version: "1.8", text: "Ricerca, punto di lettura, segnalibri ed evidenziazioni aprono il capitolo giusto anche negli ePub che dichiarano una copertina mancante (prima: pagina bianca o errore)." },
   { date: "2026-12-30", app: "lettore", version: "1.7", text: "Un libro si apre anche se il punto di lettura salvato non combacia più con il testo: riprende dal punto più vicino, invece di mostrare un errore." },
