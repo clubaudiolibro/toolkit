@@ -9,7 +9,7 @@
    Libri e copertine sono in sola lettura: qui si scrivono solo i preferiti e il libro abbinato a mano a un grafico. */
 "use strict";
 window.Dati = (function () {
-  const SPAZIO = "copertine-audiolibri", FORMATO = 1;   // FORMATO: aumentarlo se cambia la forma dei libri salvati
+  const SPAZIO = "copertine-audiolibri", FORMATO = 2;   // FORMATO: aumentarlo se cambia la forma dei libri salvati
   const senzaAccenti = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
   /* ---------- memoria del telefono ---------- */
@@ -39,6 +39,7 @@ window.Dati = (function () {
   /* ---------- righe → libri ---------- */
   const lista = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
   const uno = s => { s = String(s || "").trim(); return s === "/" ? "" : s; };     // in Notion "/" vuol dire «nessuno»
+  const senzaBarra = s => lista(s).filter(x => x !== "/");
   const giorno = s => (String(s || "").match(/\d{4}-\d{2}-\d{2}/) || [""])[0];
   const numero = s => { const n = parseFloat(String(s || "").replace(",", ".")); return isFinite(n) ? n : null; };
   const sino = s => /^(yes|true|s[iì])$/i.test(String(s || "").trim()) ? "Sì" : "No";
@@ -52,7 +53,7 @@ window.Dati = (function () {
         id: c.pagina_id || "r" + r.pos, pos: r.pos, num: numero(r.numero), t: r.titolo || "Senza titolo",
         a: lista(r.autore), n: lista(r.narratore), d: minuti(r.durata), g: lista(r.genere), od: sino(r.onedrive), ep: sino(r.epub),
         s: uno(r.serie), vol: uno(r.volume), st: uno(r.stato), co: lista(r.consigliato_da), hy: sino(r.hype), v: numero(r.voto),
-        y: uno(r.anno_ascolto), i: giorno(r.inizio_ascolto), f: giorno(r.fine_ascolto), fi: uno(r.fisico),
+        y: uno(r.anno_ascolto), i: giorno(r.inizio_ascolto), f: giorno(r.fine_ascolto), fi: senzaBarra(r.fisico),
         file: c.file || "", c: /^#[0-9a-f]{6}$/i.test(c.colore || "") ? c.colore : ""
       };
       b.testo = senzaAccenti([b.t, ...b.a, ...b.n, b.s].join(" "));
@@ -117,6 +118,7 @@ window.Dati = (function () {
     const [a, chiavi, valori] = await Promise.all([
       idb("archivio", "readonly", s => s.get("ultimo")), idb("mini", "readonly", s => s.getAllKeys()), idb("mini", "readonly", s => s.getAll())]);
     (chiavi || []).forEach((k, i) => valori && valori[i] && MINI.set(k, indirizzo(valori[i])));
+    if (a && a.formato === 1) { a.libri.forEach(b => { b.fi = senzaBarra(b.fi); }); a.formato = 2; }   // 2 = «Fisico» a selezione multipla: la copia già sul telefono resta valida anche senza rete
     if (!a || a.formato !== FORMATO || !a.libri.length) return null;
     salvato = a;
     return a;

@@ -1,7 +1,7 @@
 /* Libreria — vista «Journal»: i grafici del Diario degli audiolibri sullo stesso elenco L delle altre viste,
    quindi filtri, ricerca e preferiti valgono anche qui. Nessuna libreria esterna: barre e mappe sono HTML.
    Regole ereditate dal Diario: l'anno è quello di Fine Ascolto e, se manca, Anno Ascolto; le ore sommano la durata
-   intera; un libro con più generi, autori o narratori conta per ciascuno; il voto medio richiede almeno 2 voti;
+   intera; un libro con più generi, autori, narratori o voci di Fisico conta per ciascuno; il voto medio richiede almeno 2 voti;
    stesso titolo e stesso primo autore = duplicato, si conta una volta sola (resta la riga più completa);
    maiuscole e apostrofi diversi non creano voci doppie; «/», «-», «?» e simili valgono come vuoto. */
 "use strict";
@@ -145,7 +145,7 @@ window.Journal = (function () {
       v.map(([k, c]) => `<button class="j-riga" ${t(k, c, "style")}><span><i></i>${esc(k)}</span><span>${n0(m.get(k).length)}<small>${pct(m.get(k).length, L.length)}%</small></span></button>`).join(""), { c: "terzo" });
   }
   function fisico() {
-    const m = [...perChiave(L, b => b.fi || "Non indicato")].sort((a, b) => b[1].length - a[1].length);
+    const m = [...perChiave(L, b => b.fi.length ? b.fi : "Non indicato")].sort((a, b) => b[1].length - a[1].length);
     return carta("fisico", "Copia fisica", L.length && m.map(([k, a]) => `<button class="j-riga" ${tasto("fisico", k, k, a, { fi: [k === "Non indicato" ? "" : k] })}><span>${esc(k)}</span><span>${n0(a.length)}<small>${pct(a.length, L.length)}%</small></span><span class="j-pista vuota"><i style="width:${Math.max(1.5, a.length / L.length * 100)}%"></i></span></button>`).join(""), { c: "terzo" });
   }
   function disponibili() {

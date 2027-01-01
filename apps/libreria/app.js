@@ -218,7 +218,7 @@
     const serie = b.s ? D.filter(o => o.s === b.s).sort((x, y) => it.compare(x.vol, y.vol)) : [];
     $("scheda").innerHTML = (k ? `<div class="chiave">${k}</div>` : "") + `<dl>` +
       riga("N°", b.num != null ? String(b.num) : "") + riga("Stato", voce("st", b.st)) + riga("Autore", voci("a", b.a)) + riga("Narratore", voci("n", b.n)) + riga("Genere", voci("g", b.g)) +
-      riga("Serie", b.s && voce("s", b.s) + (b.vol ? `<span>volume ${esc(b.vol)}</span>` : "")) + riga("Consigliato da", voci("co", b.co)) + riga("Fisico", voce("fi", b.fi)) +
+      riga("Serie", b.s && voce("s", b.s) + (b.vol ? `<span>volume ${esc(b.vol)}</span>` : "")) + riga("Consigliato da", voci("co", b.co)) + riga("Fisico", voci("fi", b.fi)) +
       riga("File", [b.ep === "Sì" && "epub", b.od === "Sì" && "OneDrive"].filter(Boolean).join(", ")) + riga("Hype", b.hy === "Sì" ? "Sì" : "") + `</dl>` +
       (serie.length > 1 ? `<h3>Nella stessa serie</h3><div class="stessa senza-barra">${serie.map(o => `<button type="button" data-id="${esc(o.id)}" ${o === b ? 'aria-current="true"' : ""} aria-label="${esc(o.t)}" ${colore(o)}>${cop(o)}</button>`).join("")}</div>` : "");
     const lettura = b.st === "Ascoltato" && LETTURE.per.get(b.id);
